@@ -2734,7 +2734,7 @@ const DAILY_OVERRIDES = {
   // One letter per language; every category exists in DAILY_CAT_DATA and has these letters (M / P / C).
   '2026-12-05': {
     letter: { es: 'M', en: 'P', fr: 'C' },
-    theme: { es: '🎨 Homenaje a Monet: día del arte', en: '🎨 Monet tribute: art day', fr: '🎨 Hommage à Monet\u00a0: l\'art' },
+    theme: { es: '🎨 Homenaje a Monet', en: '🎨 A tribute to Monet', fr: '🎨 Hommage à Monet' }, // v407: short (not only art)
     categories: {
       es: ['Pintor famoso', 'Flor', 'Color', 'Compositor', 'Árbol', 'Instrumento'],
       en: ['Famous painter', 'Flower', 'Colour', 'Composer', 'Tree', 'Instrument'],
@@ -2954,13 +2954,13 @@ function dailyUpdateAltoBtn() {
 // v398: empty (the Cecilia, speed and follow news had expired and were removed). The news list hides itself when empty.
 const NEWS = [
   { id: '2026-12-04-monet', type: 'info', from: '2026-12-04', until: '2026-12-04',
-    es: '🎨 Mañana sábado: homenaje a Monet, reto de arte con 2:30 🛋️',
-    en: '🎨 Tomorrow, Saturday: Monet tribute, an art daily with 2:30 🛋️',
-    fr: '🎨 Demain samedi\u00a0: hommage à Monet, défi d\'art avec 2:30 🛋️' },
+    es: '🎨 Mañana sábado: homenaje a Monet',
+    en: '🎨 Tomorrow, Saturday: a tribute to Monet',
+    fr: '🎨 Demain samedi\u00a0: hommage à Monet' },
   { id: '2026-12-05-monet', type: 'info', from: '2026-12-05', until: '2026-12-05',
-    es: '🎨 Hoy: homenaje a Monet, reto de arte con 2:30 🛋️',
-    en: '🎨 Today: Monet tribute, an art daily with 2:30 🛋️',
-    fr: '🎨 Aujourd\'hui\u00a0: hommage à Monet, défi d\'art avec 2:30 🛋️' },
+    es: '🎨 Hoy: homenaje a Monet',
+    en: '🎨 Today: a tribute to Monet',
+    fr: '🎨 Aujourd\'hui\u00a0: hommage à Monet' },
   { id: '2026-11-27-chilled', type: 'info', from: '2026-11-27', until: '2026-11-29',
     es: '🛋️ Finde tranquilo: 2:30 para pensar y originalidad doble ✨✨',
     en: '🛋️ Chilled weekend: 2:30 to think and double originality ✨✨',
@@ -8607,7 +8607,7 @@ setTimeout(() => updateDailyButtonDate(), 350);
 // Version freshness check — silently reload if a newer version is deployed
 // Runs once on load; does nothing if already on latest or if fetch fails
 (function() {
-  const RUNNING = 'v261203.406';
+  const RUNNING = 'v261203.407';
   if (sessionStorage.getItem('alto_ver_checked') === RUNNING) return; // already checked this session
   sessionStorage.setItem('alto_ver_checked', RUNNING);
   fetch(location.href, { cache: 'no-cache' })
@@ -8631,7 +8631,7 @@ syncMyGroups(); // registered + verified name: bring in groups from the name's o
 </script>
 <footer style="text-align:center;padding:1.5rem 1rem 2rem;font-family:'Special Elite',monospace;font-size:11px;color:#b0a090;letter-spacing:2px;border-top:1px dashed #d4c9b0;margin-top:2rem">
   <div style="margin-bottom:4px">JUGARENFAMILIA.ES · ¡ALTO!</div>
-  <div style="font-size: 11px;opacity:0.5">v261203.406</div>
+  <div style="font-size: 11px;opacity:0.5">v261203.407</div>
   <div id="copyright"></div>
 </footer>
 <script>document.getElementById("copyright").textContent = "© " + new Date().getFullYear() + " JugarEnFamilia.es — Todos los derechos reservados";</script>
