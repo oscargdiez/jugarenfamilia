@@ -2713,6 +2713,8 @@ const DAILY_CAT_DATA = {
 // ── Themed day overrides ──────────────────────────────
 // Add entries keyed by YYYY-MM-DD to override the normal seed-based picker.
 // Each entry: { letter, theme:{es,en,fr}, categories:{es:[...],en:[...],fr:[...]}, rain?:[emojis] }
+// letter: one letter for every language ('B') or one per language ({ es: 'M', en: 'P', fr: 'C' }, v406: trilingual
+// players get the same categories in each language, so a different letter keeps each language its own challenge).
 // Categories must be valid display names (not keys) for each language. All three languages, or the day stays normal
 // for the missing one. `rain`: emojis that fall for ~4 s on the home screen (once per app open) and on the daily
 // result (v389). Preview a future themed day with ?dia=YYYY-MM-DD and a test name starting with __ (saves nothing).
@@ -2727,6 +2729,18 @@ const DAILY_OVERRIDES = {
       fr: ['Instrument', 'Chanteur ou groupe célèbre', 'Compositeur', 'Danse', 'Chanson', 'Genre musical'],
     },
     rain: ['🎵', '🎶', '🎻', '🎺', '🥁', '🎷', '🎸', '🎹'],
+  },
+  // v406: Monet centenary (died 5 Dec 1926), art day. A Saturday: the chilled-weekend rules apply as on any weekend.
+  // One letter per language; every category exists in DAILY_CAT_DATA and has these letters (M / P / C).
+  '2026-12-05': {
+    letter: { es: 'M', en: 'P', fr: 'C' },
+    theme: { es: '🎨 Homenaje a Monet: día del arte', en: '🎨 Monet tribute: art day', fr: '🎨 Hommage à Monet\u00a0: l\'art' },
+    categories: {
+      es: ['Pintor famoso', 'Flor', 'Color', 'Compositor', 'Árbol', 'Instrumento'],
+      en: ['Famous painter', 'Flower', 'Colour', 'Composer', 'Tree', 'Instrument'],
+      fr: ['Peintre célèbre', 'Fleur', 'Couleur', 'Compositeur', 'Arbre', 'Instrument'],
+    },
+    rain: ['🎨', '🖌️', '🪷', '🌸', '🌻'],
   },
   // '2026-10-31': {
   //   letter: 'B',
@@ -2939,6 +2953,14 @@ function dailyUpdateAltoBtn() {
 
 // v398: empty (the Cecilia, speed and follow news had expired and were removed). The news list hides itself when empty.
 const NEWS = [
+  { id: '2026-12-04-monet', type: 'info', from: '2026-12-04', until: '2026-12-04',
+    es: '🎨 Mañana sábado: homenaje a Monet, reto de arte con 2:30 🛋️',
+    en: '🎨 Tomorrow, Saturday: Monet tribute, an art daily with 2:30 🛋️',
+    fr: '🎨 Demain samedi\u00a0: hommage à Monet, défi d\'art avec 2:30 🛋️' },
+  { id: '2026-12-05-monet', type: 'info', from: '2026-12-05', until: '2026-12-05',
+    es: '🎨 Hoy: homenaje a Monet, reto de arte con 2:30 🛋️',
+    en: '🎨 Today: Monet tribute, an art daily with 2:30 🛋️',
+    fr: '🎨 Aujourd\'hui\u00a0: hommage à Monet, défi d\'art avec 2:30 🛋️' },
   { id: '2026-11-27-chilled', type: 'info', from: '2026-11-27', until: '2026-11-29',
     es: '🛋️ Finde tranquilo: 2:30 para pensar y originalidad doble ✨✨',
     en: '🛋️ Chilled weekend: 2:30 to think and double originality ✨✨',
@@ -3003,7 +3025,8 @@ function getDailySetup() {
   // Check for themed day override
   const ov = DAILY_OVERRIDES[key];
   if (ov && ov.categories && ov.categories[LANG]) {
-    return { letter: ov.letter, categories: ov.categories[LANG], key, theme: (ov.theme || {})[LANG] || null };
+    const letter = typeof ov.letter === 'object' ? ov.letter[LANG] : ov.letter; // v406: one letter per language allowed
+    return { letter, categories: ov.categories[LANG], key, theme: (ov.theme || {})[LANG] || null };
   }
   const rng = mulberry32(dailySeed(key, LANG));
 
@@ -8584,7 +8607,7 @@ setTimeout(() => updateDailyButtonDate(), 350);
 // Version freshness check — silently reload if a newer version is deployed
 // Runs once on load; does nothing if already on latest or if fetch fails
 (function() {
-  const RUNNING = 'v261203.405';
+  const RUNNING = 'v261203.406';
   if (sessionStorage.getItem('alto_ver_checked') === RUNNING) return; // already checked this session
   sessionStorage.setItem('alto_ver_checked', RUNNING);
   fetch(location.href, { cache: 'no-cache' })
@@ -8608,7 +8631,7 @@ syncMyGroups(); // registered + verified name: bring in groups from the name's o
 </script>
 <footer style="text-align:center;padding:1.5rem 1rem 2rem;font-family:'Special Elite',monospace;font-size:11px;color:#b0a090;letter-spacing:2px;border-top:1px dashed #d4c9b0;margin-top:2rem">
   <div style="margin-bottom:4px">JUGARENFAMILIA.ES · ¡ALTO!</div>
-  <div style="font-size: 11px;opacity:0.5">v261203.405</div>
+  <div style="font-size: 11px;opacity:0.5">v261203.406</div>
   <div id="copyright"></div>
 </footer>
 <script>document.getElementById("copyright").textContent = "© " + new Date().getFullYear() + " JugarEnFamilia.es — Todos los derechos reservados";</script>
