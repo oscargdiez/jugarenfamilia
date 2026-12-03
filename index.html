@@ -765,6 +765,10 @@ button.lb-star:hover { background: transparent; }
   color: var(--ink-sec); text-align: center; pointer-events: none; }
 #countdown-tips p { position: absolute; left: 22px; right: 22px; top: 0; margin: 0; opacity: 0; transition: opacity .4s ease; }
 #countdown-tips p.on { opacity: 1; }
+/* v405: quiet "Cancelar" in the top-left corner of the daily / Práctica countdown only (not multiplayer) */
+#cd-cancel { display: none; position: absolute; top: calc(6px + env(safe-area-inset-top, 0px)); left: 6px; min-height: 44px; padding: 0 14px;
+  border: none; background: transparent; font-family: 'Special Elite', monospace; font-size: 13px; color: var(--ink-muted); cursor: pointer; }
+#countdown-overlay.daily #cd-cancel { display: block; }
 @media (prefers-reduced-motion: reduce) { #countdown-tips p { transition: none; } }
 /* ── Confetti ── */
 .confetti-stage { position: fixed; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 998; overflow: hidden; }
@@ -1014,6 +1018,7 @@ document.addEventListener('DOMContentLoaded', function() {
   <div id="countdown-number">10</div>
   <div id="countdown-label" id="cd-label">¡VAMOS!</div>
   <div id="countdown-tips"></div><!-- v401: tips / chilled-weekend line, filled by setCountdownTips() -->
+  <button id="cd-cancel" onclick="dailyCancelCountdown()">Cancelar</button><!-- v405: daily / Práctica only (class "daily") -->
 </div>
 <div id="toast"></div>
 <button id="update-bubble" onclick="window.location.reload(true)">↻ <span id="update-bubble-text">Nueva versión</span></button>
@@ -2622,8 +2627,13 @@ function mulberry32(seed) {
 // Every timeout retry went only to Cohere, so each slow answer became DUDOSO (Cocorico, 24 Nov, 06:25 UTC: 4 answers).
 // Removed; Ling alone until a scout finds a new free safety net. A timeout now retries Ling on another provider
 // (AI_PROVIDER_RETRY). If the OpenRouter credit runs out, answers become DUDOSO and ¿Error? is offered.
+// v404 (25 Nov): free safety net again. Scout v6.1 (all free models, then a full run on the best three): ERNIE 5.5 flash
+// preview free = judge 64/66 (Ling 55/66), ¿Error? 40/53 (= Ling), 1.6 s avg, but ~5% "busy" errors (free tier) and a
+// "preview" (may be withdrawn, like Cohere). OpenRouter only moves to it when Ling fails on every provider (or the
+// credit runs out). A paid version exists ($0.28/$1.13 per M) if we ever try it as the main judge (Oscar: not now).
 const AI_MODELS = [
-  'inclusionai/ling-3.0-flash'
+  'inclusionai/ling-3.0-flash',
+  'baidu/ernie-5.5-flash-preview:free'
 ];
 // v397: Ling has two providers (Novita, DeepInfra) that don't always agree at temperature 0 (4-12 Nov: "Electricite" and
 // "Escurridor" overturned for one player and upheld for another on the same day). Ask DeepInfra first; Novita only when
@@ -3055,6 +3065,7 @@ function getPracticeSetup() {
 window.startPractice = function() {
   const _nameCheck = document.getElementById('inp-name')?.value?.trim();
   if (!_nameCheck) { toast(t('toastName')); return; }
+  if (G_daily._judging) { toast(dl().validating || 'Validando…'); return; } // v405: the robot is still judging the last game
   reloadIfOutdated();
   resetGDaily(true);
   window._practiceSetup = getPracticeSetup();
@@ -3139,6 +3150,7 @@ window.startDailyChallenge = async function() {
   if (!_nameCheck) { toast(t('toastName')); return; }
   if (!nameCharsOk(_nameCheck)) return;
   if (!(await nameGateOk(_nameCheck, 'inp-name', () => window.startDailyChallenge()))) return;
+  if (G_daily._judging) { toast(dl().validating || 'Validando…'); return; } // v405: the robot is still judging the last game
 
   reloadIfOutdated();
   resetGDaily(false);
@@ -3240,6 +3252,7 @@ window.startDailyChallenge = async function() {
           G_daily.totalSecs = ipd.totalSecs || 90;
           G_daily.secsRemaining = remaining;
           G_daily.submitted = false;
+          G_daily.runId = Date.now() + '_' + Math.random(); // v405
           // Re-render the play screen and resume
           const card = document.getElementById('daily-inputs-card');
           const letterEl = document.getElementById('daily-letter-display');
@@ -3265,6 +3278,7 @@ window.startDailyChallenge = async function() {
           G_daily.key = ipd.key; G_daily.letter = ipd.letter; G_daily.categories = ipd.categories; G_daily.answers = ipd.answers || {};
           G_daily.secsRemaining = 0; G_daily.totalSecs = ipd.totalSecs || 90;
           G_daily.submitted = false;
+          G_daily.runId = Date.now() + '_' + Math.random(); // v405
           localStorage.removeItem(inProgressKey);
           // Delay to ensure Firebase module is fully initialised
           setTimeout(() => dailySubmit(true), 800);
@@ -3301,6 +3315,7 @@ function initDaily() {
   G_daily.secsRemaining = dailyTotalSecs(setup.key, G_daily.practiceMode); // v401: 150 on chilled weekends
   G_daily.totalSecs = G_daily.secsRemaining;
   G_daily.startTimestamp = null; // set when timer actually starts after countdown
+  G_daily.runId = Date.now() + '_' + Math.random(); // v405: a submission only saves the game it started from
   G_daily.categories = getDailyCatNames(setup.categories);
   G_daily.theme = setup.theme || null;
 
@@ -3417,14 +3432,16 @@ function startDailyCountdown() {
   }
 
   G.screen = 'countdown';
-  overlay.classList.add('open');
+  const cancelEl = document.getElementById('cd-cancel'); // v405
+  if (cancelEl) cancelEl.textContent = CD_CANCEL_T[LANG] || CD_CANCEL_T.es;
+  overlay.classList.add('open', 'daily');
   animateTick();
 
   G_countdownInterval = setInterval(() => {
     n--;
     if (n <= 0) {
       clearInterval(G_countdownInterval);
-      overlay.classList.remove('open');
+      overlay.classList.remove('open', 'daily');
       G.screen = 'daily-play';
       document.querySelectorAll('.daily-cat-input').forEach(inp => { inp.disabled = false; inp.style.opacity = ''; });
       startDailyTimer();
@@ -3436,13 +3453,33 @@ function startDailyCountdown() {
   }, 1000);
 }
 
+// v405: leave the daily / Práctica during its countdown. The clock has not started (no startTimestamp), so nothing
+// was saved: no in-progress copy, no played slot. The daily can be started again later.
+const CD_CANCEL_T = { es: 'Cancelar', en: 'Cancel', fr: 'Annuler' };
+window.dailyCancelCountdown = function() {
+  if (G.screen !== 'countdown' || G_daily.startTimestamp || G_daily.submitted) return;
+  clearInterval(G_countdownInterval);
+  clearTimeout(G_tipTimer);
+  const overlay = document.getElementById('countdown-overlay');
+  if (overlay) overlay.classList.remove('open', 'daily');
+  resetGDaily(false);
+  window.dailyGoHome();
+};
+
 window.dailyCheckInput = function(i, val) {
   G_daily.answers[i] = val.trim();
   if (G_daily.saveProgress) G_daily.saveProgress();
   dailyUpdateAltoBtn();
 };
 
+// v405: _judging stays true from ¡Alto! until the result is saved and shown; starting the daily or Práctica again
+// in that time is refused (Cocoricó, 30 Nov: a restart while the robot judged reset the answers and the clock, and
+// the first submission then saved blank answers with the full clock left).
 window.dailySubmit = async function(fromTimer = false) {
+  try { return await dailySubmitRun(fromTimer); }
+  finally { G_daily._judging = false; }
+};
+async function dailySubmitRun(fromTimer) {
   if (G_daily.submitted || G_daily._submitting) return;
 
   // Guard: at least one answer must be filled
@@ -3464,6 +3501,9 @@ window.dailySubmit = async function(fromTimer = false) {
   G_daily._submitting = true;
   if (G_daily.submitted) { G_daily._submitting = false; return; }
   G_daily.submitted = true;
+  G_daily._judging = true;               // v405
+  const _myRun = G_daily.runId;          // v405: the game this submission belongs to
+  const _secsAtAlto = G_daily.secsRemaining; // v405: time left at ¡Alto!, before the robot's wait
   G_daily.submitTime = Date.now();
   clearInterval(G_daily.timerInterval);
   setTimerBubble(0, false);
@@ -3502,6 +3542,7 @@ window.dailySubmit = async function(fromTimer = false) {
   await Promise.all(Array.from({ length: AI_PARALLEL }, async () => {
     while (nextIdx < G_daily.categories.length) await judgeOne(nextIdx++);
   }));
+  if (G_daily.runId !== _myRun) return; // v405: another game started meanwhile: never save a mix of two games
   G_daily.aiResults = aiResults;
   G_daily.aiInfo = aiInfo;
 
@@ -3509,7 +3550,7 @@ window.dailySubmit = async function(fromTimer = false) {
   // Base: 10 pts per valid answer
   // Speed multiplier: 1.0 (finish at 0s) to 2.0 (finish at 90s), linear
   // v386: speed bonus cut by misses (dailyRecount); speedRaw saved so every later recount starts from scratch
-  const secsLeft = Math.max(0, G_daily.secsRemaining);
+  const secsLeft = Math.max(0, _secsAtAlto);
   const totalSecs = G_daily.totalSecs || 90;
   const speedRaw = Math.round(Math.max(0, Math.min(1, secsLeft / totalSecs)) * 10000) / 10000;
   G_daily.speedRaw = speedRaw;
@@ -3558,14 +3599,18 @@ window.dailySubmit = async function(fromTimer = false) {
     // If another device/tab already took it, show that saved score instead of adding a second one.
     if (safeNameIdx) {
       let _dupKey = null;
-      try {
-        const _tx = await runTransaction(ref(db, 'names/' + safeNameIdx + '/played/' + G_daily.key + '/' + LANG), cur => cur ? undefined : playerKey);
-        if (!_tx.committed) _dupKey = _tx.snapshot.val();
-      } catch(e) { /* offline / error: save as before */ }
+      // v405: one retry after 1.5 s (a phone just back from sleep can fail the first time); still failing → save as before
+      let _tx = null;
+      for (let _a = 0; _a < 2 && !_tx; _a++) {
+        try { _tx = await runTransaction(ref(db, 'names/' + safeNameIdx + '/played/' + G_daily.key + '/' + LANG), cur => cur ? undefined : playerKey); }
+        catch(e) { if (_a === 0) await new Promise(r => setTimeout(r, 1500)); }
+      }
+      if (_tx && !_tx.committed) _dupKey = _tx.snapshot.val();
       if (_dupKey) {
         try { localStorage.removeItem('alto_daily_' + G_daily.key + '_' + LANG); } catch(e) {}
         _playedLangs[LANG] = typeof _dupKey === 'string' ? _dupKey : true;
         toast({ es: 'Ya jugaste hoy con este nombre', en: 'You already played today with this name', fr: 'Tu as déjà joué aujourd\'hui avec ce nom' }[LANG] || 'Ya jugaste hoy con este nombre');
+        G_daily._judging = false; // v405: let the next line through the "still judging" guard
         window.startDailyChallenge(); // shows the score already saved under this name
         return;
       }
@@ -5596,7 +5641,7 @@ function startCountdown(room) {
   }
 
   G.screen = 'countdown';
-  overlay.classList.add('open');
+  overlay.classList.remove('daily'); overlay.classList.add('open'); // v405: no Cancelar in multiplayer
   animateTick();
 
   G_countdownInterval = setInterval(() => {
@@ -5631,7 +5676,7 @@ function startRoundOnce(code) {
 function closeCountdown() {
   clearInterval(G_countdownInterval);
   const overlay = document.getElementById('countdown-overlay');
-  if (overlay) overlay.classList.remove('open');
+  if (overlay) overlay.classList.remove('open', 'daily');
 }
 
 function enterPlaying(room) {
@@ -8539,7 +8584,7 @@ setTimeout(() => updateDailyButtonDate(), 350);
 // Version freshness check — silently reload if a newer version is deployed
 // Runs once on load; does nothing if already on latest or if fetch fails
 (function() {
-  const RUNNING = 'v261125.403';
+  const RUNNING = 'v261203.405';
   if (sessionStorage.getItem('alto_ver_checked') === RUNNING) return; // already checked this session
   sessionStorage.setItem('alto_ver_checked', RUNNING);
   fetch(location.href, { cache: 'no-cache' })
@@ -8563,7 +8608,7 @@ syncMyGroups(); // registered + verified name: bring in groups from the name's o
 </script>
 <footer style="text-align:center;padding:1.5rem 1rem 2rem;font-family:'Special Elite',monospace;font-size:11px;color:#b0a090;letter-spacing:2px;border-top:1px dashed #d4c9b0;margin-top:2rem">
   <div style="margin-bottom:4px">JUGARENFAMILIA.ES · ¡ALTO!</div>
-  <div style="font-size: 11px;opacity:0.5">v261125.403</div>
+  <div style="font-size: 11px;opacity:0.5">v261203.405</div>
   <div id="copyright"></div>
 </footer>
 <script>document.getElementById("copyright").textContent = "© " + new Date().getFullYear() + " JugarEnFamilia.es — Todos los derechos reservados";</script>
