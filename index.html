@@ -2704,7 +2704,7 @@ const DAILY_CAT_DATA = {
   "Modalidad olímpica": {group:"deporte",es:"ABCEFGHJLMNPSTV",en:"ABCEFGJKMPRSTV",fr:"ABCEFGHJLMNPRSTV",name_en:"Olympic discipline",name_fr:"Discipline olympique"},
   "Deportista": {group:"deporte",es:"AFJLMNPRST",en:"AFJKLMNPRST",fr:"AFJLMNPRST",name_en:"Athlete",name_fr:"Sportif"},
   "Equipamiento deportivo": {group:"deporte",es:"ABCEGMPRSTV",en:"ABCGHMNPRST",fr:"ABCEGMPRST",name_en:"Sports equipment",name_fr:"Équipement sportif"},
-  "Nombre": {group:"identidad_sociedad",es:"ABCDEFGHIJLMNOPRSTV",en:"ABCDEFGHIJKLMNOPRSTV",fr:"ABCDEFGHIJLMNOPRSTV",name_en:"First name",name_fr:"Prénom",ren:{from:"2026-12-07",es:"Nombre de persona"}},
+  "Nombre": {group:"identidad_sociedad",es:"ABCDEFGHIJLMNOPRSTV",en:"ABCDEFGHIJKLMNOPRSTV",fr:"ABCDEFGHIJLMNOPRSTV",name_en:"First name",name_fr:"Prénom"},
   "Apellido famoso": {group:"identidad_sociedad",es:"ABCDEFGHIJLMNOPRSTV",en:"ABCDEFGHIJKLMNOPRSTV",fr:"ABCDEFGHIJLMNOPRSTV",name_en:"Famous surname",name_fr:"Nom de famille célèbre",ren:{from:"2026-12-07",es:"Apellido de alguien famoso",en:"Surname of someone famous",fr:"Nom de famille d'une célébrité"}},
   "Profesión": {group:"identidad_sociedad",es:"ABCDEFIMPSTV",en:"ABCDEFJLMNPSTV",fr:"ABCDEFIJMNPSTV",name_en:"Profession",name_fr:"Profession"},
   "Idioma": {group:"identidad_sociedad",es:"ACDEFGHIJLMNPRST",en:"ABCDEFGHIJKLMNPRST",fr:"ABCDEFGHIJLMNPRST",name_en:"Language",name_fr:"Langue"},
@@ -8615,7 +8615,7 @@ setTimeout(() => updateDailyButtonDate(), 350);
 // Version freshness check — silently reload if a newer version is deployed
 // Runs once on load; does nothing if already on latest or if fetch fails
 (function() {
-  const RUNNING = 'v261203.408';
+  const RUNNING = 'v261203.409';
   if (sessionStorage.getItem('alto_ver_checked') === RUNNING) return; // already checked this session
   sessionStorage.setItem('alto_ver_checked', RUNNING);
   fetch(location.href, { cache: 'no-cache' })
@@ -8639,7 +8639,7 @@ syncMyGroups(); // registered + verified name: bring in groups from the name's o
 </script>
 <footer style="text-align:center;padding:1.5rem 1rem 2rem;font-family:'Special Elite',monospace;font-size:11px;color:#b0a090;letter-spacing:2px;border-top:1px dashed #d4c9b0;margin-top:2rem">
   <div style="margin-bottom:4px">JUGARENFAMILIA.ES · ¡ALTO!</div>
-  <div style="font-size: 11px;opacity:0.5">v261203.408</div>
+  <div style="font-size: 11px;opacity:0.5">v261203.409</div>
   <div id="copyright"></div>
 </footer>
 <script>document.getElementById("copyright").textContent = "© " + new Date().getFullYear() + " JugarEnFamilia.es — Todos los derechos reservados";</script>
