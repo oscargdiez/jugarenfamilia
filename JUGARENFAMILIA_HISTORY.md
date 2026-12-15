@@ -2180,3 +2180,19 @@ Ranking: ERNIE 5.5 flash preview (Baidu) 17/18, avg 1.0 s; Ling 3.0 flash 16/18,
   Judges: Ling 3.0 Flash (DeepInfra first, like the game) and the PAID `baidu/ernie-5.5-flash-preview` (no provider pin).
 - Questions: the 66 existing judge cases once + 29 new (20 real cases from 4-14 Dec and 9 controls that must stay ✅, incl. the cheeky Sabrosas torrijas / Round mirror) × 3 for flips = 918 calls, ~50 min. ¿Error? not tested this time (next, shorter run, same A/B/C idea; also decides whether its "ballena jurásica" rule stays — question to Oscar still open).
 - Report: table + a "RESULTS" block (per combination: total, old 66, new, flips, unsure, avg / slowest 10% s, errors, prompt length, providers) and every miss (★ = new case). Checked offline in Node with a fake worker (918 calls, right model and routing per combination, both B edits present, report prints).
+
+### Scout v7.0 results (Oscar, 15 Dec; 153 answers per combination: 66 old ×1 + 29 new ×3)
+| | Ling | ERNIE paid |
+|---|---|---|
+| A (game prompt, 2,618 chars) | 105 (old 58/66, new 47/87), 1.8 s | 133 (61/66, 72/87), 1.3 s |
+| B (A + additions, 3,122) | 118 (54/66, 64/87), 1.9 s | 132 (61/66, 71/87), 1.1 s |
+| C (short rewrite, 1,350) | 98 (51/66, 47/87), 1.5 s | **138 (64/66, 74/87)**, 1.3 s |
+- Flips 4–7 everywhere; no errors. Ling was answered only by Ant Digital that day (not DeepInfra).
+- Reading: the judge matters far more than the prompt. Oscar's hunch held for ERNIE (shortest prompt best) but not for Ling (short prompt loses rules it needs: Guava, Broccoli, Alan accepted again; patches help new cases but lose old ones). C·ERNIE misses left: misspelled names (Sussie 4 ×3, Johnny Walker 1/3, Ribolita 2/3), FR Robin, "Vallas, salto de", Arcon / Almendras fritas / Barberie 1/3, Ichtyosaure 1/3 wrong, Sabrosas torrijas rejected 1/3.
+- Options offered: (1) paid ERNIE as the judge (~$2–3/month), Ling fallback; (2) free ERNIE first, paid when busy, then Ling. **Oscar: option 1.**
+
+### v261215.410: PRODUCTION (Oscar's OK, 15 Dec)
+- `AI_MODELS = ['baidu/ernie-5.5-flash-preview', 'inclusionai/ling-3.0-flash']` (paid ERNIE, Ling fallback; ERNIE free dropped). Provider settings unchanged (DeepInfra first only matters for Ling).
+- `dailyBuildPrompt` = version C exactly (checked character for character against the scout's tested C in ES/EN/FR), with the multiplayer options built in: Estricto adds the strict sentence to step 2 and "Use INVALIDO on any doubt" to the last line; the spelling option replaces step 2's spelling rule with the lenient one; Relajado appends "Relaxed mode: always prefer VALIDO on any close call." Daily (no options) = the tested C. ¿Error? prompt unchanged.
+- Scout v7.1: the game's new `dailyBuildPrompt` copied in (= version C), the old prompt kept as `dailyBuildPromptV409` (versions A and B unchanged; verified identical to v7.0's A/B/C).
+- Tests: `test_judge_prompt.mjs` rewritten for the short prompt (48: start, four steps, language examples per language, accents/surname-first, first-name rule + exception, extinct/spice, no placeholders, daily has no options, < 1,600 chars, Estricto + spelling, Relajado; contest checks and scout-identical checks kept). `robot_scenarios.py`: model list ERNIE then Ling; the "fallback answer" case now answers as Ling (40 green). All unit suites 398 green. Checklist: version v409 ×2 → v410 ×2, 12 screens, init block once, `node --check` clean.
