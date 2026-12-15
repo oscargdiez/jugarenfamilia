@@ -1,5 +1,5 @@
 # JugarEnFamilia.es — Handoff (current state)
-*Last updated: 3 December 2026 — end of Session 35*
+*Last updated: 15 December 2026 — Session 36 (no game change; scout v7.0 delivered)*
 
 > **Two files, two jobs.**
 > - **This file = the CURRENT state only.** Read ALL of it at the start of every session. Each fact appears once and is kept up to date: when something changes, edit it here (replace the old statement) and log the change in the history file.
@@ -9,7 +9,10 @@
 
 ---
 
-## ▶ START HERE (Session 36)
+## ▶ START HERE (Session 37)
+0. **Waiting on Oscar: scout v7.0 results** (`tools/ai_scout.js`, delivered 15 Dec). It tests the daily judge prompt in 3 versions (A today's, B patched, C rewritten at half the length) × 2 judges (Ling, paid ERNIE flash) on the 66 old cases + 29 real 4–14 Dec cases × 3 (flips). When Oscar pastes the RESULTS block: compare accuracy, flips and speed; propose the winner (prefer C if it is as good: shorter, easier to maintain, faster). Then a second, shorter run for ¿Error? (same A/B/C idea) and ask whether its "ballena jurásica" rule stays — **Oscar, 15 Dec: cheeky answers like "Sabrosas torrijas" / "Round mirror" are FINE, no rule against them.** Paid ERNIE only if clearly better (~$2–3/month). Details: history, Session 36.
+   Also from Session 36: second chilled weekend confirmed the first (kept); Monet day was the best day of the period; robot slower since 6 Dec (median ~3–3.8 s; watch); new regular "Mar Diez" (ES, unregistered). **Christmas themed day (24–25 Dec)** needs a plan and a deploy before then.
+## (Session 36 start list, still valid below)
 1. Upload the project zip (with `tests\` and `tools\`), or clone the repo if GitHub is connected. Read this whole file. First thing: `cp index.html index_backup_s36.html`. If `./run_all.sh` says "Permission denied" (the zip drops the run bit), use `bash run_all.sh …`.
 2. **Versions:** production = **v261203.409** (3 Dec). v409: "Nombre" keeps its name (Oscar doesn't like "Nombre de pila"; "Nombre de persona" risked rule 6). v408: **clearer category names from Mon 7 Dec** (8 categories, see Features → Daily; the 22 new categories are still parked). **Check the first exports from 7 Dec:** "Capital de país" should stop Nápoles-type overturns. v407: Monet news and title shortened to just "homenaje a Monet" (no 2:30, not only art). v406: **themed days can have one letter per language** (`letter: {es, en, fr}`) and **Monet day on Sat 5 Dec** (art, ES M / EN P / FR C, with the chilled-weekend rules). v405: **"Cancelar" on the daily / Práctica countdown** (top-left, quiet; back home, nothing saved), **no restart while the robot judges** (a submission only saves its own game; time left taken at ¡Alto!), and the **one-per-name check retried once** before saving anyway. Cause: Cocoricó's two ES dailies on 30 Nov after trying to leave during the countdown. v404: ERNIE 5.5 flash preview free is the backup judge (`AI_MODELS[1]`; Ling stays the judge). v401–v403: chilled weekends, countdown tips, home ❓ = full rulebook. v399–v400: leaving a room for real, late joiners wait, sleeping phones follow the room, host takeover after 45 s offline. Staging `index_tmp.html` is still **v261112.396-tmp** (older): start the next staging build from production as always.
    **Ask Oscar** after the next family game: still any tap that needs two presses? Did leaving / the host leaving / someone arriving late work as expected? Did anyone use "Cancelar"?

@@ -2159,3 +2159,24 @@ Ranking: ERNIE 5.5 flash preview (Baidu) 17/18, avg 1.0 s; Ling 3.0 flash 16/18,
 
 ### v261203.409: PRODUCTION (Oscar's OK, 3 Dec) — "Nombre" kept
 - Flagged risk: "Nombre de persona" could trigger rule 6 (a first name alone is INVALIDO for people). Offered "Nombre de pila"; Oscar doesn't like it: keep "Nombre". The `ren` on "Nombre" removed; 8 categories renamed from 7 Dec. `test_build9_clear_names.mjs` updated (Nombre unchanged, exactly 8 with `ren`; 25 green, only this test run). Checklist: version v408 ×2 → v409 ×2, 12 screens, `node --check` clean.
+
+## Session 36 (15 Dec) — no game change; scout v7.0 (prompt experiment)
+
+### Exports 4–14 Dec (11 days)
+- Monet day (Sat 5 Dec): 17 dailies / 8 players, the best day of the period; valid 4.6 of 6; all three letters worked (Monet ×3, Picasso ×2, Chopin ×3…). Questionable: FR Chocolat ❌ as a colour, EN Prince ✅ as a composer.
+- Second chilled weekend (12–13 Dec) vs weekdays (7–11, 14 Dec): dailies 14 / 13 vs 13; filled 5.4 / 5.5 vs 5.1; valid 4.7 / 4.5 vs 3.9; unique per play 2.6 / 2.0 vs 2.5. Same as the first weekend: kept as is.
+- Clearer names: switched exactly on 7 Dec in ES/EN/FR. 4 Dec showed the old problem (Turín, Tarragona, Teruel ✅ as "Capital"); "Capital de país" on 13 Dec: Oslo ×4 ✅, Oklahoma and Otawa ❌ (one day only).
+- Robot (879 calls): all Ling, no errors, ERNIE never needed; slower since 6 Dec (median 3–3.8 s vs 1.9–2.2 s; 27 calls > 10 s vs 7); 5 timeouts retried on Ant Digital (one 50 s); twice a ¿Error? reply came back as reasoning with no verdict ("cut", kept ❌).
+- New regular: "Mar Diez" 🐙 (ES daily since 8 Dec, not registered; first day as "Mar Diez Casad", name field cut). Oscar EN 14 Dec blank.
+
+### Full pass over every verdict (Oscar: "I spotted many other errors… it accepts cross-language answers")
+- ~30 wrong of ~700. (1) Foreign words accepted: EN Plomb, FR Carmine, Clematis, Arcon (ES Van borderline); many others rightly rejected (Ours, Oignon, Gants, Frene, Basketball, Mandolin, Jirafe). (2) Cheeky / made-up descriptions accepted (Sabrosas torrijas, Round mirror, Ornamental hat, Grooved knife…) — **Oscar: fine, a cheeky licence; no rule against them.** (3) Wrong kind: Brutalista (again), Teodoro overturned on ¿Error?, Almendras fritas, Viva la vida, Turín/Tarragona/Teruel (old "Capital"), Percussion ×2, Funky, Prince, Électrode (¿Error?), Barberie. (4) Inconsistent: Tornillo ✅ once ❌ twice (8 Dec), Orson Wells ✅/❌ (12 Dec); misspellings let through (Sussie 4, Ribolita, Johnny Walker) while Susy quatro, Ghandi, Popy, Puccinni ❌. (5) Misses: FR Chocolat (colour), FR Ichtyosaure again.
+- Correction made in the conversation: "Boum, la" and "Varas, trombón" were rejected CORRECTLY (only people's names may be written surname first; titles/objects may not be reordered to fit the letter).
+- Oscar asked whether adding bits to the prompts might be counterproductive. Reasons it may be: Ling is a small "flash" model; the first-pass prompt is ~2,600 characters of rules with exceptions; the rules exist but are not followed (Teodoro, Plomb); examples can become anchors; longer prompts are slower (the two "cut" replies). Agreed: test instead of adding.
+
+### Scout v7.0 (tools/ai_scout.js) — delivered, to be run by Oscar on the hotspot
+- 3 first-pass prompt versions × 2 judges = 6 combinations, every question sent to all 6 before the next one:
+  A = the game's prompt today (2,618 chars in ES); B = A + additions (more foreign-word examples per language; style/adjective ≠ thing, group ≠ item, part ≠ whole, capital = a country's unless the category says otherwise, colours named after things count, prehistoric reptiles are extinct animals; 3,122 chars); C = rewritten short checklist (letter → real and well spelled → right kind → language; 1,350 chars).
+  Judges: Ling 3.0 Flash (DeepInfra first, like the game) and the PAID `baidu/ernie-5.5-flash-preview` (no provider pin).
+- Questions: the 66 existing judge cases once + 29 new (20 real cases from 4-14 Dec and 9 controls that must stay ✅, incl. the cheeky Sabrosas torrijas / Round mirror) × 3 for flips = 918 calls, ~50 min. ¿Error? not tested this time (next, shorter run, same A/B/C idea; also decides whether its "ballena jurásica" rule stays — question to Oscar still open).
+- Report: table + a "RESULTS" block (per combination: total, old 66, new, flips, unsure, avg / slowest 10% s, errors, prompt length, providers) and every miss (★ = new case). Checked offline in Node with a fake worker (918 calls, right model and routing per combination, both B edits present, report prints).
