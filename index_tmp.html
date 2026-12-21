@@ -2753,6 +2753,28 @@ const DAILY_OVERRIDES = {
     },
     rain: ['🎨', '🖌️', '🪷', '🌸', '🌻'],
   },
+  // v412: Christmas Eve and Christmas Day (Thu and Fri: normal rules). One letter per language; same categories,
+  // translated. Categories that exist in DAILY_CAT_DATA keep its exact names (the verdict memory keys on them).
+  '2026-12-24': {
+    letter: { es: 'T', en: 'C', fr: 'B' },
+    theme: { es: '🎄 Nochebuena', en: '🎄 Christmas Eve', fr: '🎄 Réveillon de Noël' },
+    categories: {
+      es: ['Plato típico', 'Postre', 'Bebida', 'Algo que hay en la mesa', 'Baile o danza', 'Algo navideño'],
+      en: ['Traditional dish', 'Dessert', 'Drink', 'Something on the table', 'Dance', 'Something Christmassy'],
+      fr: ['Plat typique', 'Dessert', 'Boisson', 'Quelque chose sur la table', 'Danse', 'Quelque chose de Noël'],
+    },
+    rain: ['🎄', '❄️', '⭐', '🕯️', '🔔'],
+  },
+  '2026-12-25': {
+    letter: { es: 'P', en: 'S', fr: 'M' },
+    theme: { es: '🎁 Navidad', en: '🎁 Christmas Day', fr: '🎁 Noël' },
+    categories: {
+      es: ['Juego o juguete', 'Película animada', 'Cantante o banda famosa', 'Ropa', 'Personaje de cuento', 'Algo que da calor'],
+      en: ['Game or toy', 'Animated film', 'Singer or famous band', 'Clothing', 'Fairy-tale character', 'Something that keeps you warm'],
+      fr: ['Jeu ou jouet', "Film d'animation", 'Chanteur ou groupe célèbre', 'Vêtement', 'Personnage de conte', 'Quelque chose qui tient chaud'],
+    },
+    rain: ['🎁', '❄️', '⭐', '🎄', '🧦'],
+  },
   // '2026-10-31': {
   //   letter: 'B',
   //   theme: { es: '🎃 Halloween', en: '🎃 Halloween', fr: '🎃 Halloween' },
@@ -2962,8 +2984,16 @@ function dailyUpdateAltoBtn() {
   b.textContent = dailyAltoText(blanks, cats.length);
 }
 
-// v411: empty (the Monet and first chilled weekend news had expired and were removed). The news list hides itself when empty.
+// v412: the expired news (Monet, chilled weekend) removed; Christmas news 23-25 Dec.
 const NEWS = [
+  { id: '2026-12-23-xmas', type: 'info', from: '2026-12-23', until: '2026-12-23',
+    es: '🎄 Mañana y pasado: retos de Navidad',
+    en: '🎄 Tomorrow and Friday: Christmas challenges',
+    fr: '🎄 Demain et vendredi\u00a0: défis de Noël' },
+  { id: '2026-12-24-xmas', type: 'info', from: '2026-12-24', until: '2026-12-25',
+    es: '🎄 ¡Feliz Navidad! Reto especial hoy',
+    en: '🎄 Merry Christmas! A special challenge today',
+    fr: '🎄 Joyeux Noël\u00a0! Défi spécial aujourd\'hui' },
 ];
 
 function newsDismissed() {
@@ -8654,7 +8684,7 @@ setTimeout(() => updateDailyButtonDate(), 350);
 // Version freshness check — silently reload if a newer version is deployed
 // Runs once on load; does nothing if already on latest or if fetch fails
 (function() {
-  const RUNNING = 'v261215.411-tmp';
+  const RUNNING = 'v261221.413-tmp';
   if (sessionStorage.getItem('alto_ver_checked') === RUNNING) return; // already checked this session
   sessionStorage.setItem('alto_ver_checked', RUNNING);
   fetch(location.href, { cache: 'no-cache' })
@@ -8678,7 +8708,7 @@ syncMyGroups(); // registered + verified name: bring in groups from the name's o
 </script>
 <footer style="text-align:center;padding:1.5rem 1rem 2rem;font-family:'Special Elite',monospace;font-size:11px;color:#b0a090;letter-spacing:2px;border-top:1px dashed #d4c9b0;margin-top:2rem">
   <div style="margin-bottom:4px">JUGARENFAMILIA.ES · ¡ALTO!</div>
-  <div style="font-size: 11px;opacity:0.5">v261215.411-tmp</div>
+  <div style="font-size: 11px;opacity:0.5">v261221.413-tmp</div>
   <div id="copyright"></div>
 </footer>
 <script>document.getElementById("copyright").textContent = "© " + new Date().getFullYear() + " JugarEnFamilia.es — Todos los derechos reservados";</script>
