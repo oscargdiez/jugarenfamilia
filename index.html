@@ -3743,20 +3743,24 @@ function dailyBuildPrompt(category, letter, opts) {
   const accentEx = { es: '"violin" = "violín"', en: '"cafe" = "café"', fr: '"foret" = "forêt"' }[LANG] || '"violin" = "violín"';
   const spellEx = { es: '"vivora" for "víbora"', en: '"brocoli" for "broccoli"', fr: '"carote" for "carotte"' }[LANG] || '"vivora" for "víbora"';
   const foreignEx = { es: '"guava" for "guayaba", "giraffe" for "jirafa"', en: '"fraise" for "strawberry", "girafe" for "giraffe"', fr: '"jabalí" for "sanglier", "giraffe" for "girafe"' }[LANG] || '"guava" for "guayaba"';
+  // v415: the "real things" rule (Oscar, 16 Dec; scout v7.2 version D/E2): a real thing + an ordinary adjective or type
+  // is fine (Ratón gris), an invented dish, animal or object is not (Sabrosas torrijas); a fruit is a dessert.
+  const realOk = { es: '"gato negro"', en: '"black cat"', fr: '"chat noir"' }[LANG] || '"gato negro"';
+  const realNo = { es: '"exquisita tarta", "ballena jurásica"', en: '"tasty pudding", "jurassic whale"', fr: '"délicieux gâteau", "baleine jurassique"' }[LANG] || '"exquisita tarta", "ballena jurásica"';
   const strict = !!(opts && opts.strict), relaxed = !!(opts && !opts.strict), loose = !!(opts && opts.looseSpelling);
   const step2 = (loose
       ? '2. Real: it really exists. Minor spelling mistakes and phonetic spellings are fine as long as the intended word is clear.'
       : `2. Real and well spelled: it really exists and is spelled right apart from accents. A misspelling is INVALIDO (${spellEx}).`)
     + (strict
       ? ' Strict mode: accept only well-known, widely recognised answers that clearly belong to the category — reject borderline or creative interpretations.'
-      : ' Regional, informal or uncommon real words are fine.');
+      : ` Regional, informal or uncommon real words are fine. It must be something people really say: a real thing with an ordinary adjective or type is fine (${realOk}), an invented dish, animal or object is INVALIDO (${realNo}).`);
   const last = strict
     ? 'Answer VALIDO if it passes all four, INVALIDO if it fails one. Use INVALIDO on any doubt — DUDOSO only if you cannot tell whether it exists.'
     : 'Answer VALIDO if it passes all four, INVALIDO if it fails one, DUDOSO only if you cannot tell whether it exists.';
   let systemPrompt = `You judge one answer in a word game played in ${gameLang}. Check in this order:
 1. Letter: as written, the answer starts with the given letter. Ignore capitals and accents (${accentEx}). Only a person's name may be written surname first ("Edison, Thomas").
 ${step2}
-3. Right kind: it is what the category names, not something close to it — a sport is not an athlete, a style is not a building, a song is not a film, a group of instruments is not an instrument. For a category of people, a first name alone is INVALIDO unless the person is famous under it (Madonna); a famous surname alone is fine; when the category asks for a first name, a first name is the answer. An extinct animal no longer exists; a spice is a spice or herb, not a dish.
+3. Right kind: it is what the category names, not something close to it — a sport is not an athlete, a style is not a building, a song is not a film, a group of instruments is not an instrument. For a category of people, a first name alone is INVALIDO unless the person is famous under it (Madonna); a famous surname alone is fine; when the category asks for a first name, a first name is the answer. An extinct animal no longer exists; a spice is a spice or herb, not a dish; fruit counts as a dessert.
 4. Language: names of people, places, brands and titles count in any language. Any other word must be the ${gameLang} word — a word from another language, or one spelled the way another language spells it, is INVALIDO (${foreignEx}). Loanwords used in ${gameLang} are fine (pizza, jazz).
 ${last}`;
   if (relaxed) systemPrompt += ' Relaxed mode: always prefer VALIDO on any close call.';
@@ -4146,13 +4150,15 @@ window.recontest = async (idx, word, cat) => {
     // v384: accents and near-foreign spellings, same examples as the daily prompt
     const accentEx = {es: '"violin" = "violín", "vals vienes" = "vals vienés"', en: '"cafe" = "café", "naive" = "naïve"', fr: '"eleve" = "élève", "foret" = "forêt"'}[LANG] || '"violin" = "violín"';
     const nearEx = {es: '"Giraffe" for "jirafa", "Jasmine" for "jazmín"', en: '"Girafe" for "giraffe", "Jasmin" for "jasmine"', fr: '"Giraffe" for "girafe", "Piton" for "python", "Jazmin" for "jasmin"'}[LANG] || '"Giraffe" for "jirafa"';
-    // v396: a made-up description is not an answer (4-12 Nov: "Ballena jurásica", "Birloche" overturned)
-    const madeEx = {es: '"ballena jurásica"', en: '"jurassic whale"', fr: '"baleine jurassique"'}[LANG] || '"ballena jurásica"';
+    // v396: a made-up description is not an answer (4-12 Nov: "Ballena jurásica", "Birloche" overturned).
+    // v415: the "real things" rule (scout v7.2 version E2): invented things no, real thing + adjective yes, fruit is a dessert
+    const realOk = {es: '"gato negro"', en: '"black cat"', fr: '"chat noir"'}[LANG] || '"gato negro"';
+    const realNo = {es: '"exquisita tarta", "ballena jurásica"', en: '"tasty pudding", "jurassic whale"', fr: '"délicieux gâteau", "baleine jurassique"'}[LANG] || '"exquisita tarta", "ballena jurásica"';
 
     // Method A: strict scope, 2-of-3 threshold, DUDOSO upholds
     // Method B: generous scope only, 1-of-3 threshold, DUDOSO upholds, spelling always strict
     const systemPrompt = CONTEST_METHOD === 'B'
-      ? `You are a judge of a ${gameLang}-language word game. A previous judge ruled an answer INVALID; check it again with fresh eyes. Ignore capital letters and accents: an answer that is right apart from its accents is the ${gameLang} word (e.g. ${accentEx}). STRICT RULE on spelling: any spelling mistake beyond accents or tildes is INVALIDO — wrong letters, missing letters, or added letters are never acceptable (applies to common words; proper nouns like names and places must also be spelled correctly), e.g. ${spellEx}. Proper nouns are international — person names, surnames, singers, actors, writers, fictional characters, song/film/TV titles, brands, cities, and countries are accepted in any language; only common nouns must be in ${gameLang}. Letters that sound the same are still spelling mistakes (b/v, g/j, ll/y, c/s/z, a missing or extra h). Never accept a name or word changed to fit the letter: an added, dropped or swapped first letter makes it INVALIDO. Only people's names may be written surname first; any other answer reordered to fit the letter is INVALIDO. If spelling is correct, rule VALIDO only if the answer clearly and genuinely belongs to the category (uncommon but real answers are fine). A vague or partial answer stays INVALIDO: a first name on its own for a person (unless famous under that one name), a model instead of a brand, a region instead of a city, a brand of another kind (a car brand is not a tech brand). If in doubt, rule INVALIDO. It must still be the kind of thing the category names: a category of people (athlete or sportsperson, writer, singer…) needs a specific person, not a sport, brand or object, a spice must be a spice or herb, not a dish or prepared food, and an extinct animal must no longer exist. It must really exist under that name: a description made up to fit (a common word plus an adjective, e.g. ${madeEx}) is INVALIDO; an obscure but real name is fine. It must be exactly the kind the category names, not a close neighbour: a TV series is not a film, a style is not a type of building, a boat is not sports equipment, a library is not a shop. A common noun from another language, or spelled the way another language spells it (e.g. ${nearEx}), stays INVALIDO. If in doubt about spelling, rule INVALIDO. Reply with exactly one word: VALIDO, INVALIDO, or DUDOSO.`
+      ? `You are a judge of a ${gameLang}-language word game. A previous judge ruled an answer INVALID; check it again with fresh eyes. Ignore capital letters and accents: an answer that is right apart from its accents is the ${gameLang} word (e.g. ${accentEx}). STRICT RULE on spelling: any spelling mistake beyond accents or tildes is INVALIDO — wrong letters, missing letters, or added letters are never acceptable (applies to common words; proper nouns like names and places must also be spelled correctly), e.g. ${spellEx}. Proper nouns are international — person names, surnames, singers, actors, writers, fictional characters, song/film/TV titles, brands, cities, and countries are accepted in any language; only common nouns must be in ${gameLang}. Letters that sound the same are still spelling mistakes (b/v, g/j, ll/y, c/s/z, a missing or extra h). Never accept a name or word changed to fit the letter: an added, dropped or swapped first letter makes it INVALIDO. Only people's names may be written surname first; any other answer reordered to fit the letter is INVALIDO. If spelling is correct, rule VALIDO only if the answer clearly and genuinely belongs to the category (uncommon but real answers are fine). A vague or partial answer stays INVALIDO: a first name on its own for a person (unless famous under that one name), a model instead of a brand, a region instead of a city, a brand of another kind (a car brand is not a tech brand). If in doubt, rule INVALIDO. It must still be the kind of thing the category names: a category of people (athlete or sportsperson, writer, singer…) needs a specific person, not a sport, brand or object, a spice must be a spice or herb, not a dish or prepared food, and an extinct animal must no longer exist. It must really exist under that name: an invented dish, animal or object is INVALIDO (e.g. ${realNo}); a real thing with an ordinary adjective or type is fine (e.g. ${realOk}), and so is an obscure but real name. Fruit counts as a dessert. It must be exactly the kind the category names, not a close neighbour: a TV series is not a film, a style is not a type of building, a boat is not sports equipment, a library is not a shop. A common noun from another language, or spelled the way another language spells it (e.g. ${nearEx}), stays INVALIDO. If in doubt about spelling, rule INVALIDO. Reply with exactly one word: VALIDO, INVALIDO, or DUDOSO.`
       : `You are a fair judge of a ${gameLang}-language word game. A previous judge ruled an answer INVALID. Overturn only if: (1) the answer clearly and unambiguously belongs to the category — do not stretch the category definition; and (2) any error is limited to accents or tildes only — spelling mistakes, wrong letters, or missing letters are NOT grounds to overturn. If in doubt, uphold the original INVALIDO verdict. Reply with exactly one word: VALIDO, INVALIDO, or DUDOSO.`;
     const prompt = CONTEST_METHOD === 'B'
       ? `${gameLang}-language game. Letter: "${letter}". Category: "${cat.trim()}". Answer: "${word}". Does the answer start with "${letter}" and genuinely belong to the category? Note: proper nouns (person names, surnames, singers, actors, writers, cities, countries) are valid in any language — do not reject for being non-${gameLang}. Common nouns (animals, plants, fruits, food, drinks, objects, body parts, etc.) must be the ${gameLang} word — a word from another language is INVALIDO even if it means the right thing; loanwords normally used in ${gameLang} are fine. Spelling must be correct beyond accents/tildes. Reply with ONE word only: VALIDO, INVALIDO, or DUDOSO.`
@@ -8684,7 +8690,7 @@ setTimeout(() => updateDailyButtonDate(), 350);
 // Version freshness check — silently reload if a newer version is deployed
 // Runs once on load; does nothing if already on latest or if fetch fails
 (function() {
-  const RUNNING = 'v261221.414';
+  const RUNNING = 'v261221.415';
   if (sessionStorage.getItem('alto_ver_checked') === RUNNING) return; // already checked this session
   sessionStorage.setItem('alto_ver_checked', RUNNING);
   fetch(location.href, { cache: 'no-cache' })
@@ -8708,7 +8714,7 @@ syncMyGroups(); // registered + verified name: bring in groups from the name's o
 </script>
 <footer style="text-align:center;padding:1.5rem 1rem 2rem;font-family:'Special Elite',monospace;font-size:11px;color:#b0a090;letter-spacing:2px;border-top:1px dashed #d4c9b0;margin-top:2rem">
   <div style="margin-bottom:4px">JUGARENFAMILIA.ES · ¡ALTO!</div>
-  <div style="font-size: 11px;opacity:0.5">v261221.414</div>
+  <div style="font-size: 11px;opacity:0.5">v261221.415</div>
   <div id="copyright"></div>
 </footer>
 <script>document.getElementById("copyright").textContent = "© " + new Date().getFullYear() + " JugarEnFamilia.es — Todos los derechos reservados";</script>
