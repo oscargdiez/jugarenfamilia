@@ -2649,6 +2649,12 @@ const AI_PROVIDER = { order: ['deepinfra'], allow_fallbacks: true };
 // v398: after a timeout, the one retry skips DeepInfra (the provider that was slow), so OpenRouter sends it to Novita or
 // Ant Digital (a third Ling provider, seen 24 Nov). A timeout cancels the request, so OpenRouter never falls back by itself.
 const AI_PROVIDER_RETRY = { ignore: ['deepinfra'], allow_fallbacks: true };
+// VERDICT MEMORY (v411, daily + Práctica): an answer already judged is not sent to the robot again.
+//  verdicts/{lang}/{cat}/{word}              permanent list: written ONLY by Claude's reviewed tools, the game only reads it
+//  verdictsToday/{date}/{lang}/{cat}/{word}  same-day list: the first clear robot verdict of the day, or a ¿Error? overturn
+// false = the robot judges everything, as before v411.
+const VERDICT_MEMORY = true;
+const MEMORY_TIMEOUT_MS = 2000; // memory slow or unreachable: ask the robot
 // DAILY_CONSENSUS: set true to use 2-model consensus + tiebreaker, false for single model
 const DAILY_CONSENSUS = false;
 // CONTEST_METHOD: 'A' = strict scope + strict spelling | 'B' = generous scope only, strict spelling. Either way ¿Error? asks ONE model
@@ -3579,14 +3585,22 @@ async function dailySubmitRun(fromTimer) {
   const aiResults = {};
   const aiResponses = {}; // raw AI text for invalid/unsure answers only
   const aiInfo = {};      // per answer: model, s = seconds taken, cut, retried, timeout, error ('timeout'|'http') (Session 27)
+  const _lang = LANG, _day = memoryDay(), _letter = G_daily.letter, _cats = G_daily.categories; // v411: fixed before any wait
+  const _mem = DAILY_CONSENSUS ? [] : await Promise.all(_cats.map((c, i) => memoryRead(G_daily.answers[i] || '', c, _letter, _lang, _day)));
   const judgeOne = async (i) => {
     const word = G_daily.answers[i] || '';
     if (!word) { aiResults[i] = 'empty'; return; }
+    if (_mem[i]) { // v411: already judged: no robot call
+      aiResults[i] = _mem[i].v;
+      aiInfo[i] = { model: 'memory', s: 0, src: _mem[i].src, from: _mem[i].from };
+      return;
+    }
     if (DAILY_CONSENSUS) {
       aiResults[i] = await dailyAIValidate(word, G_daily.categories[i], G_daily.letter);
     } else {
       const { verdict, rawText, model, provider, cut, retried, timedOut, ms, error, errMsg } = await dailyAICallModel(word, G_daily.categories[i], G_daily.letter, AI_MODELS, ...dailyBuildPromptWithWord(word, G_daily.categories[i], G_daily.letter));
       aiResults[i] = verdict;
+      if (!error && model !== 'local') memoryWrite(word, _cats[i], _letter, _lang, _day, verdict, 'robot', model);
       if ((verdict === 'invalid' || verdict === 'unsure') && rawText) aiResponses[i] = rawText;
       aiInfo[i] = { model: model || '', s: Math.round((ms || 0) / 100) / 10, ...(provider ? { p: provider } : {}), ...(cut ? { cut: true } : {}), ...(retried ? { retried: true } : {}), ...(timedOut ? { timeout: true } : {}), ...(error ? { error } : {}), ...(errMsg ? { msg: errMsg } : {}) };
     }
@@ -3837,6 +3851,49 @@ async function aiJudgeCall(systemPrompt, prompt, models, timeoutMs) {
 function aiTooShort(word) { return String(word || '').replace(/[^\p{L}\p{N}]/gu, '').length < 2; }
 const AI_LOCAL_SHORT = { verdict: 'invalid', rawText: '[local] a single letter is not an answer', model: 'local', cut: false, retried: false, timedOut: false, ms: 0, empty: false };
 
+// ── Verdict memory (v411) ──
+// Keys: category name AS SHOWN (a rename changes the meaning) and the answer, both through claimSafeName (no accents).
+// null = this answer can't use the memory. The answer must start with the day's letter: the key has no letter in it, and
+// "Marguerite" is right with M and wrong with J. œ/æ are spelled out so "Œil" counts as O.
+function memoryPath(word, cat, letter) {
+  if (!VERDICT_MEMORY || aiTooShort(word)) return null;
+  const w = claimSafeName(String(word).replace(/œ/gi, 'oe').replace(/æ/gi, 'ae')), c = claimSafeName(String(cat || ''));
+  const l = claimSafeName(String(letter || ''));
+  return w && c && l && w[0] === l ? c + '/' + w : null;
+}
+// The date of the same-day list: the day played; Práctica has no date of its own, so today
+function memoryDay() { return G_daily.practiceMode ? getDailyKey() : G_daily.key; }
+// { v, src, from:'list'|'today' } or null (not there, no connection, too slow). Permanent list first. Never throws.
+async function memoryRead(word, cat, letter, lang, day) {
+  const p = memoryPath(word, cat, letter);
+  if (!p) return null;
+  const one = async path => {
+    try {
+      return await Promise.race([get(ref(db, path)).then(x => x.val()), new Promise(r => setTimeout(() => r(null), MEMORY_TIMEOUT_MS))]);
+    } catch(e) { return null; }
+  };
+  const [perm, today] = await Promise.all([one('verdicts/' + lang + '/' + p), one('verdictsToday/' + day + '/' + lang + '/' + p)]);
+  const good = e => !!e && (e.v === 'valid' || e.v === 'invalid');
+  const src = e => ['robot', 'error', 'review', 'seed'].includes(e.src) ? e.src : '';
+  if (good(perm)) return { v: perm.v, src: src(perm), from: 'list' };
+  if (good(today)) return { v: today.v, src: src(today), from: 'today' };
+  return null;
+}
+// Keep a verdict for the rest of the day. Robot: only a clear ✅/❌, and the first one of the day stays. ¿Error? overturn
+// (src 'error'): replaces it. Test names (__) never write. w, c, l = as typed / as shown / letter, for the weekly review.
+// Not awaited by the callers: a failed write changes nothing for the player.
+async function memoryWrite(word, cat, letter, lang, day, v, src, model) {
+  const p = memoryPath(word, cat, letter);
+  if (!p || (v !== 'valid' && v !== 'invalid')) return;
+  if ((document.getElementById('inp-name')?.value?.trim() || '').startsWith('__')) return;
+  const entry = { v, src, m: String(model || ''), w: String(word).trim(), c: String(cat).trim(), l: String(letter) };
+  const r = ref(db, 'verdictsToday/' + day + '/' + lang + '/' + p);
+  try {
+    if (src === 'error') await set(r, entry);
+    else await runTransaction(r, cur => cur ? undefined : entry);
+  } catch(e) { console.warn('[memory] not saved', e?.message); }
+}
+
 // Daily / practice: returns { verdict:'valid'|'invalid'|'unsure', rawText, model, cut, retried } — never throws
 async function dailyAICallModel(word, category, letter, model, systemPrompt, prompt) {
   if (aiTooShort(word)) return { ...AI_LOCAL_SHORT };
@@ -3984,7 +4041,7 @@ async function dailyAutoRejudge() {
   });
   if (!todo.length) return;
   _rejudgeBusy = true;
-  const game = { key: G_daily.key, lang: LANG, pk: G_daily.playerKey, practice: !!G_daily.practiceMode, letter: G_daily.letter };
+  const game = { key: G_daily.key, lang: LANG, pk: G_daily.playerKey, practice: !!G_daily.practiceMode, letter: G_daily.letter, day: memoryDay() };
   const sameGame = () => G_daily.key === game.key && G_daily.playerKey === game.pk && LANG === game.lang;
   const upd = {};
   let changed = false;
@@ -3998,8 +4055,12 @@ async function dailyAutoRejudge() {
       const word = String(G_daily.answers[i] || '').trim();
       const cat = cats[i];
       const old = info[i] || info[String(i)] || {};
-      const r = await dailyAICallModel(word, cat, game.letter, AI_MODELS, ...dailyBuildPromptWithWord(word, cat, game.letter));
-      const newInfo = { model: r.model || '', s: Math.round((r.ms || 0) / 100) / 10, ...(r.provider ? { p: r.provider } : {}), rejudged: true, first: old.error, ...(old.msg ? { firstMsg: old.msg } : {}),
+      // v411: someone else's answer may have been judged meanwhile; else ask the robot and keep its verdict
+      const _prompts = dailyBuildPromptWithWord(word, cat, game.letter);
+      const mem = await memoryRead(word, cat, game.letter, game.lang, game.day);
+      const r = mem ? { verdict: mem.v, model: 'memory', ms: 0 } : await dailyAICallModel(word, cat, game.letter, AI_MODELS, ..._prompts);
+      if (!mem && !r.error && r.model !== 'local') memoryWrite(word, cat, game.letter, game.lang, game.day, r.verdict, 'robot', r.model);
+      const newInfo = { model: r.model || '', ...(mem ? { src: mem.src, from: mem.from } : {}), s: Math.round((r.ms || 0) / 100) / 10, ...(r.provider ? { p: r.provider } : {}), rejudged: true, first: old.error, ...(old.msg ? { firstMsg: old.msg } : {}),
         ...(r.retried ? { retried: true } : {}), ...(r.error ? { error: r.error } : {}), ...(r.errMsg ? { msg: r.errMsg } : {}) };
       if (!sameGame()) return;
       if (Array.isArray(G_daily.aiInfo)) G_daily.aiInfo[i] = newInfo; else G_daily.aiInfo[String(i)] = newInfo;
@@ -4165,6 +4226,7 @@ window.recontest = async (idx, word, cat) => {
             totalScore: newTotalScore,
             speedMultiplier: mult,
           });
+          memoryWrite(word, cat, letter, LANG, key, 'valid', 'error', res1.model); // v411: the same answer is ✅ for the rest of the day
         } catch(e) {
           // Revert in-memory state and re-enable buttons on failure
           G_daily.aiResults[String(idx)] = originalVerdict;
@@ -8622,7 +8684,7 @@ setTimeout(() => updateDailyButtonDate(), 350);
 // Version freshness check — silently reload if a newer version is deployed
 // Runs once on load; does nothing if already on latest or if fetch fails
 (function() {
-  const RUNNING = 'v261221.412';
+  const RUNNING = 'v261221.414';
   if (sessionStorage.getItem('alto_ver_checked') === RUNNING) return; // already checked this session
   sessionStorage.setItem('alto_ver_checked', RUNNING);
   fetch(location.href, { cache: 'no-cache' })
@@ -8646,7 +8708,7 @@ syncMyGroups(); // registered + verified name: bring in groups from the name's o
 </script>
 <footer style="text-align:center;padding:1.5rem 1rem 2rem;font-family:'Special Elite',monospace;font-size:11px;color:#b0a090;letter-spacing:2px;border-top:1px dashed #d4c9b0;margin-top:2rem">
   <div style="margin-bottom:4px">JUGARENFAMILIA.ES · ¡ALTO!</div>
-  <div style="font-size: 11px;opacity:0.5">v261221.412</div>
+  <div style="font-size: 11px;opacity:0.5">v261221.414</div>
   <div id="copyright"></div>
 </footer>
 <script>document.getElementById("copyright").textContent = "© " + new Date().getFullYear() + " JugarEnFamilia.es — Todos los derechos reservados";</script>
