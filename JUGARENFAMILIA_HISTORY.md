@@ -2328,3 +2328,7 @@ Ranking: ERNIE 5.5 flash preview (Baidu) 17/18, avg 1.0 s; Ling 3.0 flash 16/18,
 - Oscar: load the examples automatically in Libre, and use the examples button to clear / load. Claude's plan: empty box → examples (+ 8 at random, as the button did); button "Borrar" while there is text, "Usar ejemplos" when empty; own list kept; language change loads the new examples; noted that clearing, leaving Libre and coming back reloads them. Oscar: yes.
 - While testing, found that typing in the Libre box threw "saveLobbyConfig is not defined" (inline oninput can't reach module functions); same for the rounds and time sliders (confirmed on v416). Effects since who knows when: typed lists and slider values never remembered for the next room, summary and guest info not updated while typing/sliding, "8 at random" not unlocking while typing. Fixed in the same build (window.saveLobbyConfig, window.onFreeCatsInput) and told Oscar.
 - Tests: new `freecats_scenarios.py` 24; 14 unit + 19 browser suites green.
+
+
+### Session 37, continued (24 Dec) — Production v261224.417 → v261224.418 (season rain until Reyes)
+- Oscar: keep the Christmas emojis until New Year. The rain needed a themed day (categories), so Claude proposed a separate season list, rain only, with a New Year mix on 31 Dec–1 Jan and the option of going on to Reyes. Oscar: New Year mix yes, Reyes too ("and those for reyes"). Built: 26–30 Dec Christmas, 31 Dec–1 Jan 🎆🎉🥂✨🍇, 2–6 Jan 👑🐪⭐🎁✨. Tests: build7 64, new season suite 13, all unit suites, themed 56, chilled 30, restore 19 green.

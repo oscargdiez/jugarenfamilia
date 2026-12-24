@@ -6435,16 +6435,30 @@ function stopThemeRain() {
   G_themeRainMode = null;
   document.querySelectorAll('.theme-rain').forEach(el => el.remove());
 }
+// v418 (Oscar, 24 Dec): the rain alone, on ordinary days (the daily stays normal). A themed day's own rain wins.
+// Dates are the phone's local day, inclusive. Stops by itself after the last date.
+const SEASON_RAIN = [
+  { from: '2026-12-26', until: '2026-12-30', rain: ['🎄', '❄️', '⭐', '🎁', '🔔'] }, // Christmas
+  { from: '2026-12-31', until: '2027-01-01', rain: ['🎆', '🎉', '🥂', '✨', '🍇'] }, // New Year (the twelve grapes)
+  { from: '2027-01-02', until: '2027-01-06', rain: ['👑', '🐪', '⭐', '🎁', '✨'] }, // Reyes
+];
+function rainFor(key) {
+  const ov = DAILY_OVERRIDES[key];
+  if (ov && ov.rain && ov.categories && ov.categories[LANG]) return ov.rain;
+  if (!/^\d{4}-\d\d-\d\d$/.test(String(key || ''))) return null;
+  const s = SEASON_RAIN.find(r => key >= r.from && key <= r.until);
+  return s ? s.rain : null;
+}
 // 'home': continuous while the home screen shows (not restarted if already falling).
 // 'result': one burst per day per app open. Practice never rains.
 function maybeThemeRain(where, key) {
-  const ov = DAILY_OVERRIDES[key];
-  if (!ov || !ov.rain || !ov.categories || !ov.categories[LANG]) return;
-  if (where === 'home') { if (G_themeRainMode !== 'ambient') launchThemeRain(ov.rain, 'ambient'); return; }
+  const pieces = rainFor(key);
+  if (!pieces) return;
+  if (where === 'home') { if (G_themeRainMode !== 'ambient') launchThemeRain(pieces, 'ambient'); return; }
   const tag = where + ':' + key;
   if (_themeRainShown[tag]) return;
   _themeRainShown[tag] = true;
-  launchThemeRain(ov.rain, 'burst', 4000);
+  launchThemeRain(pieces, 'burst', 4000);
 }
 
 function stopConfetti() {
@@ -8722,7 +8736,7 @@ setTimeout(() => updateDailyButtonDate(), 350);
 // Version freshness check — silently reload if a newer version is deployed
 // Runs once on load; does nothing if already on latest or if fetch fails
 (function() {
-  const RUNNING = 'v261224.417';
+  const RUNNING = 'v261224.418';
   if (sessionStorage.getItem('alto_ver_checked') === RUNNING) return; // already checked this session
   sessionStorage.setItem('alto_ver_checked', RUNNING);
   fetch(location.href, { cache: 'no-cache' })
@@ -8746,7 +8760,7 @@ syncMyGroups(); // registered + verified name: bring in groups from the name's o
 </script>
 <footer style="text-align:center;padding:1.5rem 1rem 2rem;font-family:'Special Elite',monospace;font-size:11px;color:#b0a090;letter-spacing:2px;border-top:1px dashed #d4c9b0;margin-top:2rem">
   <div style="margin-bottom:4px">JUGARENFAMILIA.ES · ¡ALTO!</div>
-  <div style="font-size: 11px;opacity:0.5">v261224.417</div>
+  <div style="font-size: 11px;opacity:0.5">v261224.418</div>
   <div id="copyright"></div>
 </footer>
 <script>document.getElementById("copyright").textContent = "© " + new Date().getFullYear() + " JugarEnFamilia.es — Todos los derechos reservados";</script>
