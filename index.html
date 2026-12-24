@@ -1173,9 +1173,9 @@ document.addEventListener('DOMContentLoaded', function() {
         <div id="cat-free" style="display:none">
           <div style="display:flex;align-items:baseline;justify-content:space-between;margin-top:6px">
             <p class="lbl" id="lbl-cat-free" style="margin:0">escribe tus categorías (una por línea)</p>
-            <button id="btn-usar-ejemplos" onclick="fillExampleCats()" style="font-size:11px;padding:3px 8px;opacity:0.7">Usar ejemplos</button>
+            <button id="btn-usar-ejemplos" onclick="toggleExampleCats()" style="font-size:11px;padding:3px 8px;opacity:0.7">Usar ejemplos</button>
           </div>
-          <textarea id="free-cats" rows="5" placeholder="Jugadores del Barça&#10;Películas de terror&#10;Cosas en la cocina" oninput="saveLobbyConfig();updateFreeCatRandomToggle()"></textarea>
+          <textarea id="free-cats" rows="5" placeholder="Jugadores del Barça&#10;Películas de terror&#10;Cosas en la cocina" oninput="onFreeCatsInput()"></textarea>
           <div class="opt-row" id="lbl-free-cat-random" style="opacity:0.4">
             <span class="lbl" id="lbl-free-cat-random-text">Elegir 8 al azar cada ronda</span>
             <div class="seg"><button class="pill" id="fcr-yes" onclick="setFreeCatRandom(true)" disabled><span class="yes-txt">Sí</span></button><button class="pill on" id="fcr-no" onclick="setFreeCatRandom(false)" disabled><span class="no-txt">No</span></button></div>
@@ -1501,7 +1501,7 @@ const T = {
     toastHostOnly: 'Solo el anfitrión puede reiniciar', waitHost: 'Esperando al anfitrión…',
     toastStopFill: 'Rellena todas las respuestas antes de llamar al ¡Alto!',
     hostRevisingScores: 'el anfitrión está revisando de nuevo ✏️',
-    toastDemoMin: 'El modo democrático requiere mínimo 3 jugadores', continueBtn: 'Continuar →', notMe: 'No soy yo — cambiar', easyHint: '(sin K, Ñ, Q, U, W, X, Y, Z)', validate: 'Revisar', validateSub1: '📖 Wikipedia · 🤖 Asistente Robot · <span style="color:var(--red)">✕</span> anular', validateSub2: 'única = 100 · repetida = 50 · anulada = 0 · ¡Alto! −100 por anulada', submitted2: 'Respuestas enviadas', waitingTitle: 'Esperando...', hostReviewing2: 'el anfitrión está revisando', leaderboardBack: '← Volver', loading: 'Cargando…', final2: '¡Fin del juego!', searching: 'Buscando...', hostSearching: 'El anfitrión está buscando...', rndLabel: 'ronda', usarEjemplos: 'Usar ejemplos', freeCatRandom: 'Elegir 8 al azar cada ronda', of: 'de', freeCatLabel: 'escribe tus categorías (una por línea)', freeCatPlaceholder: 'Jugadores del Barça\nPelículas de terror\nCosas en la cocina', letterLabel: 'letra', calculate: 'Calcular puntuación →', stopCallerMsg: '{name} llamó al ¡Alto!', timerRanOut: 'Se acabó el tiempo', scoresTitle: 'Puntuación',
+    toastDemoMin: 'El modo democrático requiere mínimo 3 jugadores', continueBtn: 'Continuar →', notMe: 'No soy yo — cambiar', easyHint: '(sin K, Ñ, Q, U, W, X, Y, Z)', validate: 'Revisar', validateSub1: '📖 Wikipedia · 🤖 Asistente Robot · <span style="color:var(--red)">✕</span> anular', validateSub2: 'única = 100 · repetida = 50 · anulada = 0 · ¡Alto! −100 por anulada', submitted2: 'Respuestas enviadas', waitingTitle: 'Esperando...', hostReviewing2: 'el anfitrión está revisando', leaderboardBack: '← Volver', loading: 'Cargando…', final2: '¡Fin del juego!', searching: 'Buscando...', hostSearching: 'El anfitrión está buscando...', rndLabel: 'ronda', usarEjemplos: 'Usar ejemplos', clearCats: 'Borrar', freeCatRandom: 'Elegir 8 al azar cada ronda', of: 'de', freeCatLabel: 'escribe tus categorías (una por línea)', freeCatPlaceholder: 'Jugadores del Barça\nPelículas de terror\nCosas en la cocina', letterLabel: 'letra', calculate: 'Calcular puntuación →', stopCallerMsg: '{name} llamó al ¡Alto!', timerRanOut: 'Se acabó el tiempo', scoresTitle: 'Puntuación',
     aiValidation: '🤖 Asistente Robot', aiRelajado: '🟢 Relajada', aiEstricto: '🔴 Estricta', aiSpelling: '✏️ Permitir faltas de ortografía', aiYes: 'Sí', aiNo: 'No', modeHost: '👑 Normal', modeDemocratic: '🗳️ Democrático', invalidated: 'anulada', winnerLine: '{name} {emoji} gana con {pts} puntos!', qjCodeLabel: 'sala:', gcInside: '✅ ESTÁS DENTRO', inviteMore: '+ ¿Quieres invitar a alguien más?', getReady: '¡VAMOS!',
     toastBack: 'Volviendo como', notFoundWord: '📭 No se encontró', didYouMean: '¿Quisiste decir', noDefinition: '📭 Sin definición para',
     waMsg: '¡Juega conmigo al ¡Alto! 🎮 Únete aquí:',
@@ -1565,7 +1565,7 @@ const T = {
     toastHostOnly: 'Only the host can restart', waitHost: 'Waiting for the host…',
     toastStopFill: 'Fill in all answers before calling ¡Alto!',
     hostRevisingScores: 'host is revising answers ✏️',
-    toastDemoMin: 'Democratic mode requires at least 3 players', continueBtn: 'Continue →', notMe: "That's not me — change", easyHint: '(no Q, U, W, X, Y, Z)', validate: 'Review', validateSub1: '📖 Wikipedia · 🤖 Robot Assistant · <span style="color:var(--red)">✕</span> invalidate', validateSub2: 'unique = 100 · duplicate = 50 · invalid = 0 · ¡Alto! −100 per invalid', submitted2: 'Answers submitted', waitingTitle: 'Waiting...', hostReviewing2: 'host is reviewing', leaderboardBack: '← Back', loading: 'Loading…', final2: 'Game over!', searching: 'Searching...', hostSearching: 'Host is searching...', rndLabel: 'round', of: 'of', freeCatLabel: 'write your categories (one per line)', freeCatPlaceholder: 'Football players\nHorror films\nThings in the kitchen', usarEjemplos: 'Use examples', freeCatRandom: 'Pick 8 at random each round', letterLabel: 'letter', calculate: 'Calculate scores →', stopCallerMsg: '{name} called ¡Alto!', timerRanOut: 'Time ran out', scoresTitle: 'Scores',
+    toastDemoMin: 'Democratic mode requires at least 3 players', continueBtn: 'Continue →', notMe: "That's not me — change", easyHint: '(no Q, U, W, X, Y, Z)', validate: 'Review', validateSub1: '📖 Wikipedia · 🤖 Robot Assistant · <span style="color:var(--red)">✕</span> invalidate', validateSub2: 'unique = 100 · duplicate = 50 · invalid = 0 · ¡Alto! −100 per invalid', submitted2: 'Answers submitted', waitingTitle: 'Waiting...', hostReviewing2: 'host is reviewing', leaderboardBack: '← Back', loading: 'Loading…', final2: 'Game over!', searching: 'Searching...', hostSearching: 'Host is searching...', rndLabel: 'round', of: 'of', freeCatLabel: 'write your categories (one per line)', freeCatPlaceholder: 'Football players\nHorror films\nThings in the kitchen', usarEjemplos: 'Use examples', clearCats: 'Clear', freeCatRandom: 'Pick 8 at random each round', letterLabel: 'letter', calculate: 'Calculate scores →', stopCallerMsg: '{name} called ¡Alto!', timerRanOut: 'Time ran out', scoresTitle: 'Scores',
     aiValidation: '🤖 Robot Assistant', aiRelajado: '🟢 Relaxed', aiEstricto: '🔴 Strict', aiSpelling: '✏️ Allow spelling mistakes', aiYes: 'Yes', aiNo: 'No', modeHost: '👑 Normal', modeDemocratic: '🗳️ Democratic', invalidated: 'invalid', winnerLine: '{name} {emoji} wins with {pts} points!', qjCodeLabel: 'room:', gcInside: "✅ YOU'RE IN", inviteMore: '+ Want to invite someone?', getReady: "LET'S GO!",
     toastBack: 'Rejoining as', notFoundWord: '📭 Not found', didYouMean: 'Did you mean', noDefinition: '📭 No definition for',
     waMsg: 'Play ¡Alto! with me 🎮 Join here:',
@@ -1629,7 +1629,7 @@ const T = {
     toastHostOnly: "Seul l'hôte peut recommencer", waitHost: "En attente de l'hôte…",
     toastStopFill: 'Remplis toutes les réponses avant de crier ¡Alto !',
     hostRevisingScores: "l'hôte révise les réponses ✏️",
-    toastDemoMin: 'Le mode démocratique nécessite au moins 3 joueurs', continueBtn: 'Continuer →', notMe: "Ce n'est pas moi — changer", easyHint: '(sans K, Q, U, W, X, Y, Z)', validate: 'Vérifier', validateSub1: '📖 Wikipedia · 🤖 Assistant Robot · <span style="color:var(--red)">✕</span> annuler', validateSub2: 'unique = 100 · doublon = 50 · annulé = 0 · ¡Alto! −100 par annulé', submitted2: 'Réponses envoyées', waitingTitle: 'En attente...', hostReviewing2: "l'hôte vérifie", leaderboardBack: '← Retour', loading: 'Chargement…', final2: 'Fin de partie!', searching: 'Recherche...', hostSearching: "L'hôte cherche...", rndLabel: 'manche', of: 'sur', freeCatLabel: 'écris tes catégories (une par ligne)', freeCatPlaceholder: 'Joueurs du Barça\nFilms d\'horreur\nChoses dans la cuisine', usarEjemplos: 'Utiliser des exemples', freeCatRandom: 'Choisir 8 au hasard chaque manche', letterLabel: 'lettre', calculate: 'Calculer les scores →', stopCallerMsg: '{name} a crié ¡Alto !', timerRanOut: 'Temps écoulé', scoresTitle: 'Scores',
+    toastDemoMin: 'Le mode démocratique nécessite au moins 3 joueurs', continueBtn: 'Continuer →', notMe: "Ce n'est pas moi — changer", easyHint: '(sans K, Q, U, W, X, Y, Z)', validate: 'Vérifier', validateSub1: '📖 Wikipedia · 🤖 Assistant Robot · <span style="color:var(--red)">✕</span> annuler', validateSub2: 'unique = 100 · doublon = 50 · annulé = 0 · ¡Alto! −100 par annulé', submitted2: 'Réponses envoyées', waitingTitle: 'En attente...', hostReviewing2: "l'hôte vérifie", leaderboardBack: '← Retour', loading: 'Chargement…', final2: 'Fin de partie!', searching: 'Recherche...', hostSearching: "L'hôte cherche...", rndLabel: 'manche', of: 'sur', freeCatLabel: 'écris tes catégories (une par ligne)', freeCatPlaceholder: 'Joueurs du Barça\nFilms d\'horreur\nChoses dans la cuisine', usarEjemplos: 'Utiliser des exemples', clearCats: 'Effacer', freeCatRandom: 'Choisir 8 au hasard chaque manche', letterLabel: 'lettre', calculate: 'Calculer les scores →', stopCallerMsg: '{name} a crié ¡Alto !', timerRanOut: 'Temps écoulé', scoresTitle: 'Scores',
     aiValidation: '🤖 Assistant Robot', aiRelajado: '🟢 Détendue', aiEstricto: '🔴 Stricte', aiSpelling: '✏️ Autoriser les fautes d\'orthographe', aiYes: 'Oui', aiNo: 'Non', modeHost: '👑 Normal', modeDemocratic: '🗳️ Démocratique', invalidated: 'annulée', winnerLine: '{name} {emoji} gagne avec {pts} points!', qjCodeLabel: 'salle:', gcInside: '✅ VOUS ÊTES DEDANS', inviteMore: "+ Inviter quelqu'un d'autre?", getReady: "C'EST PARTI!",
     toastBack: 'Reconnexion en tant que', notFoundWord: '📭 Introuvable', didYouMean: 'Vouliez-vous dire', noDefinition: '📭 Aucune définition pour',
     waMsg: 'Joue au ¡Alto! avec moi 🎮 Rejoins ici:',
@@ -1749,7 +1749,7 @@ window.applyLang = function() {
   s('ft-rnd-of', t('of'));
   s('lbl-cat-free', t('freeCatLabel'));
   const freeCats = document.getElementById('free-cats'); if(freeCats) freeCats.placeholder = t('freeCatPlaceholder');
-  s('btn-usar-ejemplos', t('usarEjemplos'));
+  syncFreeCatBtn();
   s('lbl-free-cat-random-text', t('freeCatRandom'));
   s('lbl-reaction-points', t('reactionPoints'));
   s('lbl-cat-random', t('catRandomLabel'));
@@ -1920,6 +1920,25 @@ window.fillExampleCats = () => {
   saveLobbyConfig();
 };
 
+// v417 (Oscar, 24 Dec): Libre opens with the examples; the button clears the box (then reloads the examples)
+window.toggleExampleCats = () => {
+  const ta = document.getElementById('free-cats');
+  if (!ta) return;
+  if (!ta.value.trim()) { window.fillExampleCats(); return; }
+  ta.value = '';
+  updateFreeCatRandomToggle();
+  saveLobbyConfig();
+  ta.focus();
+};
+// v417: the box's oninput used to call two module functions an inline handler can't reach ("saveLobbyConfig is not
+// defined"): a typed list was never saved and "8 at random" didn't unlock while typing
+window.onFreeCatsInput = () => { saveLobbyConfig(); updateFreeCatRandomToggle(); };
+// "Borrar" while the box has something in it, "Usar ejemplos" when it is empty
+function syncFreeCatBtn() {
+  const ta = document.getElementById('free-cats'), btn = document.getElementById('btn-usar-ejemplos');
+  if (btn) btn.textContent = ta && ta.value.trim() ? t('clearCats') : t('usarEjemplos');
+}
+
 function updateFreeCatRandomToggle() {
   const ta = document.getElementById('free-cats');
   const lbl = document.getElementById('lbl-free-cat-random');
@@ -1932,6 +1951,7 @@ function updateFreeCatRandomToggle() {
   cb.disabled = !enough;
   if (!enough) cb.checked = false;
   syncFreeCatPills();
+  syncFreeCatBtn();
 }
 
 window.shareWhatsApp = async () => {
@@ -5103,6 +5123,9 @@ function saveLobbyConfig() {
   pushLobbyInfo();
 }
 
+// v417: the rounds and time sliders and the Libre box call this from inline oninput, which only sees window
+window.saveLobbyConfig = saveLobbyConfig;
+
 function restoreLobbyConfig() {
   _cfgRestoring = true;
   try {
@@ -5589,6 +5612,8 @@ function updateCatVisibility() {
   document.getElementById('cat-classic').style.display = isClassic ? 'block' : 'none';
   document.getElementById('cat-random').style.display = isRandom ? 'block' : 'none';
   document.getElementById('cat-free').style.display = isFree ? 'block' : 'none';
+  // v417: an empty box in Libre gets the examples (a list typed earlier is kept, it was restored before this)
+  if (isFree && !_cfgRestoring) { const ta = document.getElementById('free-cats'); if (ta && !ta.value.trim()) window.fillExampleCats(); }
   if (isRandom) buildGroupGrid();
   if (isClassic) {
     document.getElementById('classic-grid').innerHTML = G.selectedCats.map(c =>
@@ -8697,7 +8722,7 @@ setTimeout(() => updateDailyButtonDate(), 350);
 // Version freshness check — silently reload if a newer version is deployed
 // Runs once on load; does nothing if already on latest or if fetch fails
 (function() {
-  const RUNNING = 'v261224.416';
+  const RUNNING = 'v261224.417';
   if (sessionStorage.getItem('alto_ver_checked') === RUNNING) return; // already checked this session
   sessionStorage.setItem('alto_ver_checked', RUNNING);
   fetch(location.href, { cache: 'no-cache' })
@@ -8721,7 +8746,7 @@ syncMyGroups(); // registered + verified name: bring in groups from the name's o
 </script>
 <footer style="text-align:center;padding:1.5rem 1rem 2rem;font-family:'Special Elite',monospace;font-size:11px;color:#b0a090;letter-spacing:2px;border-top:1px dashed #d4c9b0;margin-top:2rem">
   <div style="margin-bottom:4px">JUGARENFAMILIA.ES · ¡ALTO!</div>
-  <div style="font-size: 11px;opacity:0.5">v261224.416</div>
+  <div style="font-size: 11px;opacity:0.5">v261224.417</div>
   <div id="copyright"></div>
 </footer>
 <script>document.getElementById("copyright").textContent = "© " + new Date().getFullYear() + " JugarEnFamilia.es — Todos los derechos reservados";</script>
