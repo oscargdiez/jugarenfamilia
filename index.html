@@ -4324,7 +4324,7 @@ function computeUniqueness(allEntries) {
   allEntries.forEach(e => {
     if (!e.answers) return;
     Object.keys(e.answers).forEach(i => {
-      const val = normalize(e.answers[i] || '');
+      const val = sameAnswerKey(e.answers[i] || '');
       const ai = e.aiResults ? e.aiResults[i] : null;
       if (val && ai === 'valid') {
         if (!answerSets[i]) answerSets[i] = [];
@@ -4338,7 +4338,7 @@ function computeUniqueness(allEntries) {
     if (!e.answers) return;
     unique[e.name] = {};
     Object.keys(e.answers).forEach(i => {
-      const val = normalize(e.answers[i] || '');
+      const val = sameAnswerKey(e.answers[i] || '');
       const ai = e.aiResults ? e.aiResults[i] : null;
       if (val && ai === 'valid') {
         unique[e.name][i] = (answerSets[i] || []).filter(v => v === val).length === 1;
@@ -5035,6 +5035,13 @@ function roomRef(code) { return ref(db,'rooms/'+code); }
 
 function normalize(str) {
   return str.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim();
+}
+// v416: are two answers "the same" for originality (daily) and repeats (multiplayer)? Also ignores punctuation and
+// spaces ("Nadal." = "Nadal", "Hip-hop" = "Hip hop", "E.T." = "ET", "Gin & tonic" = "Gin tonic"); œ/æ = oe/ae.
+// An answer with no Latin letters or digits keeps the old comparison, so it still counts.
+function sameAnswerKey(str) {
+  const n = normalize(String(str || '').replace(/œ/gi, 'oe').replace(/æ/gi, 'ae'));
+  return n.replace(/[^a-z0-9]/g, '') || n;
 }
 
 // Session = who this player is in which room. Saved twice:
@@ -6005,9 +6012,9 @@ function buildValidationHTML(room, invalidMap) {
   cats.forEach(cat => {
     html += `<div class="card"><p class="lbl">${escHtml(cat)}</p>`;
     const answers = players.map(p => ({p, ans:(allAns[p]||{})[cat]||''}));
-    const lowers = answers.map(a => normalize(a.ans)).filter(Boolean);
+    const lowers = answers.map(a => sameAnswerKey(a.ans)).filter(Boolean);
     answers.forEach(({p, ans}) => {
-      const lower = normalize(ans);
+      const lower = sameAnswerKey(ans);
       const isDup = lower && lowers.filter(x=>x===lower).length>1;
       const key = p+'__'+cat;
       const isInvalid = !!(invalidMap&&invalidMap[key]);
@@ -6070,9 +6077,9 @@ function showValidation(room) {
   cats.forEach(cat => {
     html += `<div class="card"><p class="lbl">${escHtml(cat)}</p>`;
     const answers = players.map(p => ({p, ans:(allAns[p]||{})[cat]||''}));
-    const lowers = answers.map(a => normalize(a.ans)).filter(Boolean);
+    const lowers = answers.map(a => sameAnswerKey(a.ans)).filter(Boolean);
     answers.forEach(({p, ans}) => {
-      const lower = normalize(ans);
+      const lower = sameAnswerKey(ans);
       const isDup = lower && lowers.filter(x=>x===lower).length>1;
       const key = p+'__'+cat;
       const pts = ans ? (isDup?50:100) : 0;
@@ -7003,14 +7010,14 @@ window.finishValidation = async () => {
   });
   cats.forEach((cat, ci) => {
     const answers = players.map(p => ({
-      p, ans:normalize((allAns[p]||{})[cat]||''),
+      p, ans:normalize((allAns[p]||{})[cat]||''), same:sameAnswerKey((allAns[p]||{})[cat]||''),
       invalid:!!G.invalidAnswers[p+'__'+cat],
     }));
     const nonEmpty = answers.filter(a=>a.ans&&!a.invalid);
-    answers.forEach(({p, ans, invalid}) => {
+    answers.forEach(({p, ans, same, invalid}) => {
       if (!ans) { rlPlayers[p].status[ci] = 'e'; return; }
       if (invalid) { rlPlayers[p].status[ci] = 'x'; return; }
-      const isDup = nonEmpty.filter(a=>a.ans===ans).length>1;
+      const isDup = nonEmpty.filter(a=>a.same===same).length>1;
       rlPlayers[p].status[ci] = isDup ? 'd' : 'u';
       rlPlayers[p].pts.answers += (isDup?50:100);
     });
@@ -8690,7 +8697,7 @@ setTimeout(() => updateDailyButtonDate(), 350);
 // Version freshness check — silently reload if a newer version is deployed
 // Runs once on load; does nothing if already on latest or if fetch fails
 (function() {
-  const RUNNING = 'v261221.415';
+  const RUNNING = 'v261224.416';
   if (sessionStorage.getItem('alto_ver_checked') === RUNNING) return; // already checked this session
   sessionStorage.setItem('alto_ver_checked', RUNNING);
   fetch(location.href, { cache: 'no-cache' })
@@ -8714,7 +8721,7 @@ syncMyGroups(); // registered + verified name: bring in groups from the name's o
 </script>
 <footer style="text-align:center;padding:1.5rem 1rem 2rem;font-family:'Special Elite',monospace;font-size:11px;color:#b0a090;letter-spacing:2px;border-top:1px dashed #d4c9b0;margin-top:2rem">
   <div style="margin-bottom:4px">JUGARENFAMILIA.ES · ¡ALTO!</div>
-  <div style="font-size: 11px;opacity:0.5">v261221.415</div>
+  <div style="font-size: 11px;opacity:0.5">v261224.416</div>
   <div id="copyright"></div>
 </footer>
 <script>document.getElementById("copyright").textContent = "© " + new Date().getFullYear() + " JugarEnFamilia.es — Todos los derechos reservados";</script>

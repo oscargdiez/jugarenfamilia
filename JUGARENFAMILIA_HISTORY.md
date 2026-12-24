@@ -2258,3 +2258,67 @@ Ranking: ERNIE 5.5 flash preview (Baidu) 17/18, avg 1.0 s; Ling 3.0 flash 16/18,
 ### Session 37, continued (21 Dec) — Production v261221.414 → v261221.415 (the "real things" rule in the robot)
 - Oscar ran scout v7.2 (paid ERNIE, all Baidu, no errors). Judge: C 179/213 (old 62/66, new 117/147, flips 12, 🤔 4) vs **D 186/213** (64/66, 122/147, flips 11, 🤔 1), both 1.4 s. D fixed every fruit dessert (Arándanos ❌❌❌ → ✅, Fresas, Fruits, Cerises) and Vallas, salto de; both still miss Robin (FR), Barca (old Invento), Socrates (❌); D still lets Sabrosas torrijas through 2/3 (C 3/3) and sometimes Falling tree, Savoureuse tarte, Miel y torrijas, Ribolita; Tornillo flipped once. ¿Error?: E1 109/134 (old 93/106, new 16/28) vs **E2 111/134** (89/106, 22/28), flips 9 vs 7. E2 overturns Arándanos, Fruits, Ratón gris, Tigre nepalí, Round mirror (E1 upheld them all); E2 also overturns Sabrosas torrijas and Sangre (body part) both times, Edredón/Escoba (old Invento), Tarantino ❌ as actor (new miss).
 - Claude proposed D + E2 straight to production (like v410), with the option of D only. Oscar: OK. Built v415 from v414: `realOk`/`realNo` examples per language; judge step 2 (non-strict branch) and step 3; ¿Error? sentence replaced, `madeEx` removed. Checked character for character against the texts the scout sent (ES/EN/FR, judge and ¿Error? system + user prompts); Estricto gets the fruit rule only. Scout v7.3: copies updated, D/E2 removed. Tests: prompt test 51 (new checks for D/E2), all unit suites, robot 40, memory 20, speed 21 green. Backup `index_backup_v414.html`.
+
+
+### Session 37, continued (23 Dec) — database check, no build
+- 21–23 Dec: 14 / 5 / 6 dailies. Memory: 16 of 72 answers on 21 Dec (from the staging test at 13:53 and production from ~18:06), 7/23 on 22 Dec, 8/30 on 23 Dec, all from the permanent list except one same-day hit (Demarte, "Barco de vapor", 23 Dec: the last piece not yet seen live). All memory verdicts checked right. Robot avg 2.6 / 3.3 / 1.9 s, no errors, no 🤔.
+- ¿Error? 7 calls: Flageolets (Sylvie) overturned rightly; Marmelade shop, Motobike, Futbol (FR), Famille (film), Falcon (film), Fenix (bird) kept rightly.
+- Claude asked about "Bucanero" ✅ as a profession (in the list from the history review): Oscar keeps it ✅.
+- Oscar confirmed v261221.415 live (footer) and the 23 Dec Christmas news showing.
+
+
+### Session 37, continued (23–24 Dec) — Christmas answers seeded; Production v261221.415 → v261224.416 (same answer, any punctuation)
+- Oscar asked when answers get added. Claude: only in sessions, after his OK (history done; next 30 days; weekly review of `verdictsToday`; monthly top-up), and suggested Christmas first (five new categories, nothing in the list; Oscar knows those letters). Oscar: OK.
+- 367 ✅ answers written for the 36 Christmas letter×category pairs (all start with the letter; dry run: 356 new, 11 already there, no conflicts). Oscar approved on 24 Dec; written and read back before anyone had played that day.
+- Oscar spotted "Nadal." and "Nadal" both counted as originals. `normalize()` dropped only case and accents. Search of the history: 7 days with the same answer written two ways (Nadal/Nadal. 9 Dec, Gin tonic/Gin & tonic/Gin&tonic, Hip hop/Hip-hop, Ice cream/Ice-cream, E.T/E.T./ET, Rat man/Ratman, Ocean"s/Ocean’s eleven); multiplayer repeats (50 vs 100) had the same problem. Plan: one comparison for both, no date gate. Oscar: OK, "don't worry about old days".
+- v416: `sameAnswerKey` (see handoff 0). Tests: new suite 28; three older suites taught to extract the new function; 14 unit suites and 18 browser suites green.
+
+#### Christmas answers (as written)
+
+## 24 Dec 🎄 Nochebuena
+
+**Español · T**
+- *Plato típico:* Tortilla, Tortilla de patatas, Tamales, Tacos, Tajine, Tabulé, Tempura, Ternasco, Tumbet, Txangurro, Torreznos, Tallarines, Tortellini
+- *Postre:* Turrón, Tarta, Tarta de queso, Tarta de Santiago, Tiramisú, Torrijas, Tocino de cielo, Trufas, Tarta de manzana, Tortitas, Tejas, Tortas de aceite, Tronco de Navidad, Tarta de chocolate
+- *Bebida:* Té, Tequila, Tinto de verano, Tónica, Txakoli, Tinto, Té verde, Té helado, Tila, Tisana
+- *Algo que hay en la mesa:* Tenedor, Taza, Tazón, Tetera, Tarro, Tapón, Turrón, Tarta, Tomate, Tostadas, Tenedores, Tapete
+- *Baile o danza:* Tango, Twist, Tarantela, Tamborito, Tondero, Tanguillo
+- *Algo navideño:* Turrón, Tarjeta de Navidad, Tarjeta navideña, Trineo, Tió de Nadal, Tronco de Navidad, Tamborilero, Turrón de Jijona
+**English · C**
+- *Traditional dish:* Chowder, Curry, Casserole, Cottage pie, Chilli con carne, Couscous, Coq au vin, Cornish pasty, Clam chowder, Cassoulet, Ceviche, Carbonara, Cock-a-leekie
+- *Dessert:* Christmas pudding, Cheesecake, Crumble, Custard, Cupcake, Crème brûlée, Cake, Carrot cake, Chocolate cake, Cobbler, Cannoli, Christmas cake, Cherry pie, Churros
+- *Drink:* Cider, Coffee, Cola, Champagne, Cocktail, Cava, Cappuccino, Cocoa, Cognac, Cosmopolitan, Cordial, Coke
+- *Something on the table:* Candle, Cup, Cutlery, Coaster, Cracker, Centrepiece, Corkscrew, Cheese board, Cake, Carafe, Chopsticks, Condiments, Candlestick
+- *Dance:* Cha-cha, Cha-cha-cha, Conga, Charleston, Cancan, Calypso, Ceilidh, Cumbia
+- *Something Christmassy:* Carol, Candle, Cracker, Christmas tree, Candy cane, Chimney, Christmas card, Christmas pudding, Chestnuts, Crib, Cranberry sauce, Christmas cracker, Christmas stocking
+**Français · B**
+- *Plat typique:* Blanquette, Bouillabaisse, Bœuf bourguignon, Brandade, Bouchée à la reine, Baeckeoffe, Biryani, Bortsch, Boudin blanc, Burrito
+- *Dessert:* Bûche, Bûche de Noël, Baba au rhum, Blanc-manger, Beignet, Brownie, Bavarois, Bugnes, Banana split, Bredele
+- *Boisson:* Bière, Bordeaux, Beaujolais, Brandy, Bourbon, Bloody Mary, Bellini, Bénédictine, Bourgogne
+- *Quelque chose sur la table:* Bougie, Bol, Bouteille, Beurre, Baguette, Beurrier, Bougeoir, Bûche, Bonbons, Bouquet
+- *Danse:* Boléro, Bourrée, Bachata, Biguine, Breakdance, Bossa nova, Ballet, Boogie-woogie, Branle
+- *Quelque chose de Noël:* Bûche, Bûche de Noël, Boule de Noël, Boules, Bougie, Bredele, Bonhomme de neige
+
+## 25 Dec 🎁 Navidad
+
+**Español · P**
+- *Juego o juguete:* Peonza, Parchís, Puzle, Puzzle, Pelota, Patinete, Peluche, Póker, Playmobil, Patines, Pictionary, Pistola de agua, PlayStation
+- *Película animada:* Pinocho, Peter Pan, Pocahontas, Ponyo, Pesadilla antes de Navidad, Persépolis
+- *Cantante o banda famosa:* Pablo Alborán, Pink, Prince, Pitbull, Police, Pink Floyd, Pereza, Pastora Soler, Paulina Rubio, Pet Shop Boys, Pearl Jam, Phil Collins, Plácido Domingo, Pavarotti, Presley, Pablo López, Perales
+- *Ropa:* Pijama, Pantalón, Pantalones, Polo, Pañuelo, Parka, Poncho, Pamela, Pareo, Peto, Pichi, Plumífero, Pajarita
+- *Personaje de cuento:* Pulgarcito, Peter Pan, Pinocho, Patito feo, Pepito Grillo, Piel de asno, Príncipe azul
+- *Algo que da calor:* Poncho, Plumífero, Polar, Pantuflas, Pijama, Pelliza, Pasamontañas, Potaje, Puchero
+**English · S**
+- *Game or toy:* Scrabble, Snakes and ladders, Slinky, Skateboard, Sledge, Spinning top, Solitaire, Snap, Sudoku, Scalextric, Subbuteo, Soft toy, Skipping rope
+- *Animated film:* Shrek, Snow White, Spirited Away, Sleeping Beauty, Soul, Sing, Song of the Sea, Strange World, Space Jam
+- *Singer or famous band:* Sinatra, Shakira, Sting, Seal, Springsteen, Spice Girls, Supertramp, Simply Red, Slade, Sade, Stevie Wonder, Simon and Garfunkel, Sia, Snow Patrol
+- *Clothing:* Scarf, Shirt, Sweater, Socks, Shorts, Skirt, Slippers, Suit, Shoes, Sandals, Sweatshirt, Shawl, Sari, Stockings, Swimsuit
+- *Fairy-tale character:* Snow White, Sleeping Beauty, Snow Queen
+- *Something that keeps you warm:* Scarf, Sweater, Socks, Soup, Slippers, Shawl, Stove, Sleeping bag, Sun, Snood, Sauna, Stew
+**Français · M**
+- *Jeu ou jouet:* Monopoly, Mikado, Marionnette, Mille bornes, Mastermind, Memory, Meccano, Mots croisés, Marelle, Mah-jong, Morpion
+- *Film d'animation:* Mulan, Madagascar, Moana, Monstres et Cie, Ma vie de Courgette, Mon voisin Totoro, Megamind, Minions, Moi, moche et méchant
+- *Chanteur ou groupe célèbre:* Mariah Carey, Madonna, Michael Jackson, Mylène Farmer, M Pokora, Mika, Muse, Metallica, Maroon 5, Michel Sardou, Mireille Mathieu, Maître Gims
+- *Vêtement:* Manteau, Moufles, Maillot, Marinière, Mitaines, Minijupe, Maillot de bain
+- *Personnage de conte:* Mère-grand, Marâtre, Marraine
+- *Quelque chose qui tient chaud:* Manteau, Moufles, Mitaines
