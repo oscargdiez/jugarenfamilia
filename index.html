@@ -134,6 +134,18 @@ h1 { font-family: 'Caveat', cursive; font-size: 32px; font-weight: 700; color: v
 .news-list { display: flex; flex-direction: column; gap: 6px; margin: 12px 0 0; }
 .news-item { display: flex; align-items: center; gap: 8px; padding: 6px 4px 6px 10px; background: var(--paper-dark); border: 1px dashed var(--border); border-left: 3px solid var(--ink-muted); border-radius: var(--radius); font-family: 'Special Elite', monospace; font-size: 13px; color: var(--ink-sec); line-height: 1.4; }
 .news-item.warning { border-left-color: var(--red); }
+/* v419 "Tu 2026": the home card and its window (a fixed layer, not a screen) */
+.recap-btn { display: block; width: 100%; margin: 8px 0 0; padding: 10px; font-family: 'Special Elite', monospace; font-size: 16px; background: var(--paper-dark); border: 1.5px solid var(--border); border-radius: var(--radius); color: var(--ink); cursor: pointer; }
+.recap-ov { position: fixed; inset: 0; z-index: 2000; background: rgba(0,0,0,0.45); display: flex; align-items: center; justify-content: center; padding: 16px; }
+.card.recap-card { position: relative; width: 100%; max-width: 420px; max-height: 90vh; overflow-y: auto; margin: 0; background: var(--paper); opacity: 1; box-shadow: 0 8px 30px rgba(0,0,0,0.3); }
+.recap-title { font-family: 'Caveat', cursive; font-size: 32px; font-weight: 700; text-align: center; margin: 0 24px 2px; line-height: 1.1; }
+.recap-sub { font-family: 'Special Elite', monospace; font-size: 11px; color: var(--ink-muted); text-align: center; letter-spacing: 1px; margin-bottom: 10px; }
+.recap-row { display: flex; gap: 10px; align-items: baseline; padding: 6px 0; border-bottom: 1px dashed var(--border); }
+.recap-row:last-of-type { border-bottom: 0; }
+.recap-ico { font-size: 20px; flex: 0 0 auto; }
+.recap-lbl { font-family: 'Special Elite', monospace; font-size: 13px; color: var(--ink-muted); }
+.recap-val { font-family: 'Caveat', cursive; font-size: 20px; }
+.recap-close { position: absolute; top: 8px; right: 8px; font-family: 'Special Elite', monospace; font-size: 16px; line-height: 1; padding: 4px 8px; background: transparent; border: 0; cursor: pointer; }
 .news-item .news-text { flex: 1; min-width: 0; }
 .news-item .news-close { flex-shrink: 0; font-family: 'Special Elite', monospace; font-size: 13px; line-height: 1; padding: 4px 8px; background: transparent; border: none; color: var(--ink-muted); cursor: pointer; }
 .card {
@@ -1074,6 +1086,15 @@ document.addEventListener('DOMContentLoaded', function() {
   </div>
   <!-- News: one-line messages under the main card, filled from NEWS by renderNews(); hidden when empty -->
   <div id="news-card" class="news-list" style="display:none"></div>
+  <!-- v419 "Tu 2026": shown 31 Dec - 6 Jan when recap/2026/{name} exists (written by Claude's tool) -->
+  <button id="btn-recap" class="recap-btn" onclick="openRecap()" style="display:none">🎉 <span id="btn-recap-text">Tu 2026 en ¡Alto!</span></button>
+  <div id="recap-overlay" class="recap-ov" style="display:none" onclick="if (event.target === this) closeRecap()">
+    <div class="card recap-card" role="dialog" aria-modal="true" aria-labelledby="recap-title">
+      <button class="recap-close" onclick="closeRecap()" aria-label="×">×</button>
+      <div id="recap-body"></div>
+      <button class="pri" onclick="shareRecap()" style="width:100%;font-size:20px;padding:12px;margin-top:12px" id="btn-recap-share">Compartir</button>
+    </div>
+  </div>
 
   <div class="brand-footer" id="footer-noreg">SIN REGISTRO · SIN DESCARGAS · GRATIS</div>
 </div>
@@ -1676,6 +1697,7 @@ window.setLang = function(lang) {
 
 window.applyLang = function() {
   try { renderNews(); } catch(e) { /* NEWS not initialised yet during early startup: the init call renders it */ }
+  try { if (document.getElementById('s-home')?.classList.contains('on')) maybeShowRecap(); } catch(e) { /* v419: recap label in the new language */ }
   function s(id, txt, ph) {
     const el = document.getElementById(id);
     if (!el) return;
@@ -2310,7 +2332,8 @@ window.show = function(id) {
   G.screen = id;
   if (id !== 'home' && id !== 'daily-result') stopThemeRain(); // v389: rain only on home and the daily result
   if (id === 'daily-result' && G_themeRainMode === 'ambient') stopThemeRain(); // v391
-  if (id === 'home') { try { maybeThemeRain('home', getDailyKey()); } catch (e) {} }
+  if (id === 'home') { try { maybeThemeRain('home', getDailyKey()); } catch (e) {} try { maybeShowRecap(); } catch (e) {} }
+  if (id !== 'home') { try { closeRecap(); } catch (e) {} }
   // Show timer bubble only on playing/daily-play screens
   if (!['playing','daily-play'].includes(id)) setTimerBubble(0, false);
   // Set body class for CSS screen-specific rules
@@ -2795,6 +2818,17 @@ const DAILY_OVERRIDES = {
     },
     rain: ['🎁', '❄️', '⭐', '🎄', '🧦'],
   },
+  // v419: Reyes (Wed 6 Jan 2027, normal rules). One letter per language; same categories, translated.
+  '2027-01-06': {
+    letter: { es: 'C', en: 'M', fr: 'C' },
+    theme: { es: '👑 Día de Reyes', en: '👑 Three Kings Day', fr: '👑 Épiphanie' },
+    categories: {
+      es: ['Juego o juguete', 'Dulce o golosina', 'Rey o reina famoso', 'Mamífero', 'Joya o piedra preciosa', 'Película animada'],
+      en: ['Game or toy', 'Sweet', 'Famous king or queen', 'Mammal', 'Jewel or gemstone', 'Animated film'],
+      fr: ['Jeu ou jouet', 'Bonbon ou friandise', 'Roi ou reine célèbre', 'Mammifère', 'Bijou ou pierre précieuse', "Film d'animation"],
+    },
+    rain: ['👑', '🐪', '⭐', '🎁', '✨'],
+  },
   // '2026-10-31': {
   //   letter: 'B',
   //   theme: { es: '🎃 Halloween', en: '🎃 Halloween', fr: '🎃 Halloween' },
@@ -3014,6 +3048,14 @@ const NEWS = [
     es: '🎄 ¡Feliz Navidad! Reto especial hoy',
     en: '🎄 Merry Christmas! A special challenge today',
     fr: '🎄 Joyeux Noël\u00a0! Défi spécial aujourd\'hui' },
+  { id: '2027-01-05-reyes', type: 'info', from: '2027-01-05', until: '2027-01-05',
+    es: '👑 Mañana: reto de Reyes',
+    en: '👑 Tomorrow: a Three Kings Day challenge',
+    fr: '👑 Demain\u00a0: défi de l\'Épiphanie' },
+  { id: '2027-01-06-reyes', type: 'info', from: '2027-01-06', until: '2027-01-06',
+    es: '👑 ¡Felices Reyes! Reto especial hoy',
+    en: '👑 Happy Three Kings Day! A special challenge today',
+    fr: '👑 Bonne Épiphanie\u00a0! Défi spécial aujourd\'hui' },
 ];
 
 function newsDismissed() {
@@ -6378,6 +6420,74 @@ function launchConfetti(winnerEmoji) {
   G_confettiInterval = setInterval(() => spawnConfettiBatch(stage, pieces, colors), 600);
 }
 
+// ── "Tu 2026" (v419, Oscar 25 Dec) ─────────────────────
+// recap/2026/{safeName}: one summary per player across languages, worked out by Claude from the daily exports
+// (tools/recap.py) and written with fb_write.py recap. The card shows only between these dates and only when
+// the name has a summary. Everything in it is player data: escHtml on the way into the page.
+const RECAP_YEAR = 2026, RECAP_FROM = '2026-12-31', RECAP_UNTIL = '2027-01-06';
+const RECAP_TXT = {
+  es: { title: 'Tu 2026 en ¡Alto!', since: d => `desde el ${d}`, played: 'Retos jugados', streak: 'Racha más larga', days: n => `${n} días seguidos`,
+        best: 'Mejor día', pts: 'puntos', letter: 'letra', total: 'Puntos en total', orig: 'Tu respuesta más original', alone: n => `nadie más la puso, entre ${n} jugadores`,
+        err: '¿Error?', won: (w, u) => `ganaste ${w} de ${u}`, share: 'Compartir', copied: 'Copiado ✓', head: '🎉 Mi 2026 en ¡Alto!' },
+  en: { title: 'Your 2026 in ¡Alto!', since: d => `since ${d}`, played: 'Dailies played', streak: 'Longest streak', days: n => `${n} days in a row`,
+        best: 'Best day', pts: 'points', letter: 'letter', total: 'Total points', orig: 'Your most original answer', alone: n => `nobody else had it, out of ${n} players`,
+        err: 'Error?', won: (w, u) => `won ${w} of ${u}`, share: 'Share', copied: 'Copied ✓', head: '🎉 My 2026 in ¡Alto!' },
+  fr: { title: 'Ton 2026 sur ¡Alto!', since: d => `depuis le ${d}`, played: 'Défis joués', streak: 'Plus longue série', days: n => `${n} jours d'affilée`,
+        best: 'Meilleur jour', pts: 'points', letter: 'lettre', total: 'Points au total', orig: 'Ta réponse la plus originale', alone: n => `personne d'autre ne l'a mise, sur ${n} joueurs`,
+        err: 'Erreur?', won: (w, u) => `${w} gagnées sur ${u}`, share: 'Partager', copied: 'Copié ✓', head: '🎉 Mon 2026 sur ¡Alto!' },
+};
+let G_recap = null, G_recapFor = null;
+function recapName() { return claimSafeName((document.getElementById('inp-name')?.value || localStorage.getItem('alto_name') || '').trim()); }
+function recapDate(d) {
+  const m = /^(\d{4})-(\d\d)-(\d\d)$/.exec(String(d || ''));
+  if (!m) return '';
+  try { return new Date(+m[1], +m[2] - 1, +m[3]).toLocaleDateString(LANG, { day: 'numeric', month: 'short' }); } catch (e) { return d; }
+}
+const recapNum = x => Math.max(0, Math.round(Number(x) || 0));
+// The summary's lines, as [icon, label, value] (plain text: escaped when drawn, as is for sharing)
+function recapLines(r) {
+  const T = RECAP_TXT[LANG] || RECAP_TXT.es, out = [];
+  const langs = Object.entries(r.langs || {}).filter(([l, n]) => ['es', 'en', 'fr'].includes(l) && recapNum(n) > 0);
+  out.push(['📅', T.played, recapNum(r.days) + (langs.length > 1 ? ' · ' + langs.map(([l, n]) => l.toUpperCase() + ' ' + recapNum(n)).join(' · ') : '')]);
+  if (recapNum(r.longest) > 1) out.push(['🔥', T.streak, T.days(recapNum(r.longest))]);
+  if (r.best && recapNum(r.best.pts) > 0) out.push(['🏅', T.best, `${recapNum(r.best.pts)} ${T.pts} · ${recapDate(r.best.date)}` + (r.best.letter ? ` · ${T.letter} ${String(r.best.letter).slice(0, 1).toUpperCase()}` : '')]);
+  if (recapNum(r.total) > 0) out.push(['💯', T.total, recapNum(r.total).toLocaleString(LANG)]);
+  if (r.orig && r.orig.w) out.push(['✨', T.orig, `«${String(r.orig.w).slice(0, 60)}» (${String(r.orig.cat || '').slice(0, 60)}, ${recapDate(r.orig.date)}) · ${T.alone(recapNum(r.orig.players))}`]);
+  if (r.err && recapNum(r.err.used) > 0) out.push(['🎯', T.err, T.won(Math.min(recapNum(r.err.won), recapNum(r.err.used)), recapNum(r.err.used))]);
+  return out;
+}
+async function maybeShowRecap() {
+  const btn = document.getElementById('btn-recap');
+  if (!btn) return;
+  const day = getDailyKey(), me = recapName();
+  if (day < RECAP_FROM || day > RECAP_UNTIL || !me) { btn.style.display = 'none'; return; }
+  if (G_recapFor !== me) {
+    G_recapFor = me; G_recap = null;
+    try { G_recap = (await get(ref(db, 'recap/' + RECAP_YEAR + '/' + me))).val(); } catch (e) { G_recap = null; }
+  }
+  document.getElementById('btn-recap-text').textContent = (RECAP_TXT[LANG] || RECAP_TXT.es).title;
+  btn.style.display = G_recap && recapNum(G_recap.days) > 0 ? 'block' : 'none';
+}
+window.openRecap = () => {
+  if (!G_recap) return;
+  const T = RECAP_TXT[LANG] || RECAP_TXT.es;
+  const name = String(G_recap.name || document.getElementById('inp-name')?.value || '').slice(0, 40);
+  document.getElementById('recap-body').innerHTML =
+    `<div class="recap-title" id="recap-title">${escHtml(T.title)}</div>`
+    + `<div class="recap-sub">${escHtml(name)}${G_recap.first ? ' · ' + escHtml(T.since(recapDate(G_recap.first))) : ''}</div>`
+    + recapLines(G_recap).map(([i, l, v]) => `<div class="recap-row"><span class="recap-ico">${i}</span><div><div class="recap-lbl">${escHtml(l)}</div><div class="recap-val">${escHtml(v)}</div></div></div>`).join('');
+  document.getElementById('btn-recap-share').textContent = T.share;
+  document.getElementById('recap-overlay').style.display = 'flex';
+};
+window.closeRecap = () => { document.getElementById('recap-overlay').style.display = 'none'; };
+window.shareRecap = async () => {
+  if (!G_recap) return;
+  const T = RECAP_TXT[LANG] || RECAP_TXT.es;
+  const text = [T.head, ...recapLines(G_recap).map(([i, l, v]) => `${i} ${l}: ${v}`), 'jugarenfamilia.es'].join('\n');
+  if (navigator.share) { try { await navigator.share({ text }); return; } catch (e) { if (e.name === 'AbortError') return; } }
+  try { await navigator.clipboard.writeText(text); toast(T.copied); } catch (e) { window.open('https://wa.me/?text=' + encodeURIComponent(text), '_blank'); }
+};
+
 // ── Themed-day rain (v389) ─────────────────────────────
 // A short shower of the day's emojis (DAILY_OVERRIDES[key].rain) on the confetti stage. Emojis only, lighter than
 // the final-score confetti, stops by itself, never while playing, none with "reduce motion".
@@ -8730,13 +8840,14 @@ try { const s=readSession(sessionStorage) || readSession(localStorage) || {}; co
 tryRestore();
 // v389: themed-day rain when the app opens on the home screen (a restored room switches screen and stops it)
 try { if (document.getElementById('s-home')?.classList.contains('on')) maybeThemeRain('home', getDailyKey()); } catch(e){}
+try { if (document.getElementById('s-home')?.classList.contains('on')) maybeShowRecap(); } catch(e){}
 // Ensure daily button played state wins any init timing race (especially iOS)
 setTimeout(() => updateDailyButtonDate(), 350);
 
 // Version freshness check — silently reload if a newer version is deployed
 // Runs once on load; does nothing if already on latest or if fetch fails
 (function() {
-  const RUNNING = 'v261224.418';
+  const RUNNING = 'v261225.419';
   if (sessionStorage.getItem('alto_ver_checked') === RUNNING) return; // already checked this session
   sessionStorage.setItem('alto_ver_checked', RUNNING);
   fetch(location.href, { cache: 'no-cache' })
@@ -8760,7 +8871,7 @@ syncMyGroups(); // registered + verified name: bring in groups from the name's o
 </script>
 <footer style="text-align:center;padding:1.5rem 1rem 2rem;font-family:'Special Elite',monospace;font-size:11px;color:#b0a090;letter-spacing:2px;border-top:1px dashed #d4c9b0;margin-top:2rem">
   <div style="margin-bottom:4px">JUGARENFAMILIA.ES · ¡ALTO!</div>
-  <div style="font-size: 11px;opacity:0.5">v261224.418</div>
+  <div style="font-size: 11px;opacity:0.5">v261225.419</div>
   <div id="copyright"></div>
 </footer>
 <script>document.getElementById("copyright").textContent = "© " + new Date().getFullYear() + " JugarEnFamilia.es — Todos los derechos reservados";</script>
