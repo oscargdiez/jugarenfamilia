@@ -2343,3 +2343,9 @@ Ranking: ERNIE 5.5 flash preview (Baidu) 17/18, avg 1.0 s; Ling 3.0 flash 16/18,
 ### Session 37, continued (25–26 Dec) — rules line, summaries written
 - 25 Dec: Oscar pasted his rules; Claude gave them back with `"recap"` added; Oscar published; `recap` readable.
 - 26 Dec: Oscar asked for the recap early. 24–25 Dec: 13 dailies each. recap.py: 40 players, 115 days (17 played once). Oscar and Marina both got "Mujeres al borde de un ataque de nervios" as most original (renamed category "Película" / "Película de cine"), so "nobody else all year" now ignores the category (lang + answer). Shown to Oscar (top 8: streaks up to Marina 89, best day Cocoricó 1,420); Claude suggested writing now and refreshing on 31 Dec. Oscar: OK. 40 written and read back.
+
+
+### Session 37, continued (26 Dec) — mini game: Staging v261226.420-tmp (La cadena)
+- Oscar asked for a quick, related, addictive mini game. First three ideas (¿Vale o no?, Rayo, Grupos): "nope". Second three (letter slot machine, live Duelo, La cadena): La cadena.
+- Claude's design: broad category, last letter → next answer, answers count at once and are checked in the background (first ❌ breaks the chain), one joker (second-to-last letter) for hard endings (perdiz), daily (same for all, leaderboard, share) + Práctica, a layer over home (12 screens kept), new `chain` rules line, staging first. Oscar: 10 s per link, broad categories, keep the joker.
+- Built in staging. Test fixes: the fake robot's delay moved into the page (a Python sleep froze the browser); the recap test's "×" selector made specific (the chain layer reuses `.recap-close`). Input hint shortened (cut off at 320 px). chain 32, recap 27 (both files), restore 19, memory 20, themed 56, names 20, all unit suites green.
