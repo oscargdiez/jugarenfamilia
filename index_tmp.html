@@ -145,27 +145,33 @@ h1 { font-family: 'Caveat', cursive; font-size: 32px; font-weight: 700; color: v
 .recap-ico { font-size: 20px; flex: 0 0 auto; }
 .recap-lbl { font-family: 'Special Elite', monospace; font-size: 13px; color: var(--ink-muted); }
 .recap-val { font-family: 'Caveat', cursive; font-size: 20px; }
-/* v420 La cadena (reuses the recap layer and card) */
-.chain-cat { font-family: 'Caveat', cursive; font-size: 26px; text-align: center; margin: 4px 0; }
-.chain-rules { font-family: 'Special Elite', monospace; font-size: 13px; color: var(--ink-muted); line-height: 1.45; margin: 6px 0 12px; }
-.chain-need { text-align: center; font-family: 'Special Elite', monospace; font-size: 13px; color: var(--ink-muted); }
-.chain-letter { display: inline-block; font-family: 'Caveat', cursive; font-size: 56px; font-weight: 700; color: var(--red); line-height: 1; vertical-align: middle; min-width: 40px; }
-.chain-bar { height: 8px; background: var(--paper-dark); border-radius: 4px; overflow: hidden; margin: 6px 0 10px; }
-#chain-bar-fill { height: 100%; width: 100%; background: var(--green, #3a7d44); transition: width 0.1s linear; }
-#chain-bar-fill.low { background: var(--red); }
-.chain-form { display: flex; gap: 8px; }
-.chain-form input { flex: 1; min-width: 0; font-family: 'Caveat', cursive; font-size: 26px; padding: 6px 10px; border: 1.5px solid var(--border); border-radius: var(--radius); background: #fff; }
-.chain-form button { font-size: 20px; padding: 8px 16px; }
-.chain-msg { min-height: 18px; font-family: 'Special Elite', monospace; font-size: 13px; color: var(--red); text-align: center; margin: 6px 0; }
-.chain-count { font-family: 'Special Elite', monospace; font-size: 13px; text-align: center; color: var(--ink-muted); }
-.chain-score { font-family: 'Caveat', cursive; font-size: 48px; font-weight: 700; text-align: center; line-height: 1.1; }
-.chain-link-btn { display: block; margin: 8px auto 0; background: transparent; border: 0; font-family: 'Special Elite', monospace; font-size: 13px; color: var(--ink); text-decoration: underline; cursor: pointer; }
-.chain-list { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 10px; justify-content: center; }
-.chain-chip { font-family: 'Caveat', cursive; font-size: 20px; padding: 1px 8px; border: 1px solid var(--border); border-radius: 12px; background: #fff; }
-.chain-chip.start { background: var(--paper-dark); }
-.chain-chip.bad { border-color: var(--red); color: var(--red); text-decoration: line-through; }
-.chain-row { display: flex; justify-content: space-between; font-family: 'Special Elite', monospace; font-size: 13px; padding: 3px 0; border-bottom: 1px dashed var(--border); }
-.chain-row.me { font-weight: 700; }
+/* v421 La cadena: a full page laid out like the daily (timer bar, letter, inputs and ranking rows are the daily's) */
+.chain-page { position: fixed; inset: 0; z-index: 2000; overflow-y: auto; -webkit-overflow-scrolling: touch; background: var(--paper);
+  background-image: repeating-linear-gradient(0deg, transparent, transparent 31px, var(--paper-line) 31px, var(--paper-line) 32px); }
+.chain-inner { padding-top: calc(4px + env(safe-area-inset-top, 0px)); }
+.chain-top { display: flex; justify-content: space-between; align-items: center; min-height: 44px; margin-bottom: 4px; }
+#chain-quit { min-height: 44px; padding: 0 14px 0 0; border: none; background: transparent; font-family: 'Special Elite', monospace; font-size: 13px; color: var(--ink-muted); cursor: pointer; }
+#chain-sub { font-family: 'Special Elite', monospace; font-size: 11px; color: var(--ink-muted); }
+.chain-h1 { font-family: 'Caveat', cursive; font-size: 32px; font-weight: 700; margin-bottom: 8px; }
+.chain-cat { font-family: 'Caveat', cursive; font-size: 26px; text-align: center; }
+.chain-rules { font-family: 'Special Elite', monospace; font-size: 13px; color: var(--ink-sec); line-height: 1.5; margin-top: 6px; }
+.chain-letter { font-family: 'Caveat', cursive; font-size: 80px; font-weight: 700; color: var(--red); text-align: center; line-height: 1; margin: 0.5rem 0 0; }
+#chain-cat { margin: 0 0 0.75rem; color: var(--ink-sec); }
+#chain-bar-fill { transition: width 0.1s linear; }
+.chain-form button { flex: 0 0 auto; font-size: 20px; padding: 6px 14px; }
+.chain-msg { min-height: 18px; font-family: 'Special Elite', monospace; font-size: 13px; color: var(--red); text-align: center; margin: 6px 0 0; }
+.chain-meta { display: flex; justify-content: space-between; align-items: center; min-height: 32px; font-family: 'Special Elite', monospace; font-size: 13px; color: var(--ink-muted); }
+.chain-meta #chain-count { margin-left: auto; }
+.chain-score { font-family: 'Caveat', cursive; font-size: 48px; font-weight: 700; color: var(--red); text-align: center; line-height: 1.1; }
+.chain-link-btn { display: block; margin: 8px auto 0; min-height: 32px; background: transparent; border: 0; font-family: 'Special Elite', monospace; font-size: 13px; color: var(--ink); text-decoration: underline; cursor: pointer; }
+.chain-meta .chain-link-btn { margin: 0; padding: 0; }
+.chain-list { margin-top: 12px; }
+.chain-item { display: flex; align-items: center; gap: 8px; padding: 6px 0; border-bottom: 1px solid var(--border); }
+.chain-item:last-child { border-bottom: none; }
+.chain-item .chain-w { font-family: 'Caveat', cursive; font-size: 20px; color: var(--ink); flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.chain-item .chain-st { font-size: 13px; flex-shrink: 0; }
+.chain-item.start .chain-w { color: var(--ink-muted); }
+.chain-item.bad .chain-w { color: var(--red); text-decoration: line-through; }
 .recap-close { position: absolute; top: 8px; right: 8px; font-family: 'Special Elite', monospace; font-size: 16px; line-height: 1; padding: 4px 8px; background: transparent; border: 0; cursor: pointer; }
 .news-item .news-text { flex: 1; min-width: 0; }
 .news-item .news-close { flex-shrink: 0; font-family: 'Special Elite', monospace; font-size: 13px; line-height: 1; padding: 4px 8px; background: transparent; border: none; color: var(--ink-muted); cursor: pointer; }
@@ -1111,38 +1117,43 @@ document.addEventListener('DOMContentLoaded', function() {
   <div id="news-card" class="news-list" style="display:none"></div>
   <!-- v419 "Tu 2026": shown 31 Dec - 6 Jan when recap/2026/{name} exists (written by Claude's tool) -->
   <button id="btn-recap" class="recap-btn" onclick="openRecap()" style="display:none">🎉 <span id="btn-recap-text">Tu 2026 en ¡Alto!</span></button>
-  <!-- v420 La cadena: a fixed layer over home (not a screen: still 12 screens). Intro / play / end sections -->
-  <div id="chain-ov" class="recap-ov" style="display:none">
-    <div class="card recap-card chain-card" role="dialog" aria-modal="true" aria-labelledby="chain-title">
-      <button class="recap-close" onclick="closeChain()" aria-label="×">×</button>
-      <div class="recap-title" id="chain-title">La cadena</div>
-      <div class="recap-sub" id="chain-sub"></div>
+  <!-- v421 La cadena: a full page over home (a fixed layer, not a screen: still 12 screens), laid out like the daily -->
+  <div id="chain-ov" class="chain-page" style="display:none" role="dialog" aria-modal="true" aria-labelledby="chain-title">
+    <div class="page chain-inner">
+      <div class="chain-top">
+        <button id="chain-quit" onclick="closeChain()">Salir</button>
+        <span id="chain-sub"></span>
+      </div>
+      <h1 class="chain-h1" id="chain-title">La cadena</h1>
       <div id="chain-intro">
-        <div class="chain-cat" id="chain-intro-cat"></div>
-        <p class="chain-rules" id="chain-rules"></p>
-        <button class="pri" id="chain-go" onclick="chainStart()" style="width:100%;font-size:20px;padding:12px">Empezar</button>
+        <div class="card">
+          <div class="chain-cat" id="chain-intro-cat"></div>
+          <p class="chain-rules" id="chain-rules"></p>
+        </div>
+        <button class="pri" id="chain-go" onclick="chainStart()" style="width:100%;font-size:20px;padding:14px;margin-top:12px">Empezar →</button>
         <button id="chain-go-practice" onclick="openChain('practice')" class="chain-link-btn">Práctica</button>
       </div>
       <div id="chain-play" style="display:none">
+        <div class="daily-timer-bar"><div class="daily-timer-bar-fill" id="chain-bar-fill" style="width:100%"></div></div>
+        <div class="chain-letter" id="chain-letter">A</div>
         <div class="chain-cat" id="chain-cat"></div>
-        <div class="chain-need"><span id="chain-need-lbl"></span> <span class="chain-letter" id="chain-letter">A</span></div>
-        <div class="chain-bar"><div id="chain-bar-fill"></div></div>
-        <form onsubmit="event.preventDefault(); chainSubmit()" class="chain-form">
-          <input id="chain-inp" autocomplete="off" autocapitalize="sentences" autocorrect="off" spellcheck="false" maxlength="40" enterkeyhint="go">
-          <button class="pri" type="submit" id="chain-ok">OK</button>
-        </form>
+        <div class="card">
+          <form class="daily-cat-row chain-form" onsubmit="event.preventDefault(); chainSubmit()">
+            <input class="daily-cat-input" id="chain-inp" autocomplete="off" autocapitalize="sentences" autocorrect="off" spellcheck="false" maxlength="40" enterkeyhint="go">
+            <button class="pri" type="submit" id="chain-ok" aria-label="OK">→</button>
+          </form>
+        </div>
         <div class="chain-msg" id="chain-msg"></div>
-        <button id="chain-wild" class="chain-link-btn" onclick="chainWild()" style="display:none"></button>
-        <div class="chain-count" id="chain-count"></div>
+        <div class="chain-meta"><button id="chain-wild" class="chain-link-btn" onclick="chainWild()" style="display:none"></button><span id="chain-count"></span></div>
       </div>
       <div id="chain-end" style="display:none">
         <div class="chain-score" id="chain-score"></div>
         <div class="chain-msg" id="chain-why"></div>
         <div id="chain-board"></div>
-        <button class="pri" onclick="shareChain()" id="chain-share" style="width:100%;font-size:20px;padding:12px;margin-top:10px">Compartir</button>
+        <button class="pri" onclick="shareChain()" id="chain-share" style="width:100%;font-size:20px;padding:14px;margin-top:12px">Compartir</button>
         <button id="chain-again" class="chain-link-btn" onclick="openChain('practice')">Otra vez</button>
       </div>
-      <div class="chain-list" id="chain-list"></div>
+      <div class="card chain-list" id="chain-list" style="display:none"></div>
     </div>
   </div>
   <div id="recap-overlay" class="recap-ov" style="display:none" onclick="if (event.target === this) closeRecap()">
@@ -6498,21 +6509,21 @@ const CHAIN_START = {
        ['Anne', 'Pierre', 'Lucie', 'Paul', 'Emma', 'Louis'], ['Médecin', 'Boulanger', 'Pompier', 'Pilote', 'Avocat', 'Infirmier'], ['Table', 'Chaise', 'Lampe', 'Miroir', 'Coussin', 'Serviette']],
 };
 const CHAIN_T = {
-  es: { btn: 'La cadena', title: 'La cadena', daily: 'Cadena del día', practice: 'Práctica', start: 'Empezar', need: 'empieza por', checking: 'Comprobando…',
+  es: { btn: 'La cadena', title: 'La cadena', daily: 'Cadena del día', practice: 'Práctica', start: 'Empezar →', need: 'empieza por', checking: 'Comprobando…',
         rules: 'Escribe una palabra de la categoría que empiece por la última letra de la anterior. Tienes 10 segundos por eslabón. Un comodín por partida: usar la penúltima letra.',
         short: 'Muy corta', wrong: L => `Tiene que empezar por ${L}`, repeat: 'Ya está en la cadena', wild: L => `🃏 Comodín: usa la ${L}`,
         links: n => n === 1 ? '1 eslabón' : `${n} eslabones`, broken: w => `La cadena se rompió en «${w}»`, time: 'Se acabó el tiempo', quit: 'Partida terminada',
-        again: 'Otra vez', share: 'Compartir', copied: 'Copiado ✓', played: 'Ya has jugado la cadena de hoy', board: 'Clasificación de hoy', ph: 'escribe aquí' },
-  en: { btn: 'The chain', title: 'The chain', daily: 'Daily chain', practice: 'Practice', start: 'Start', need: 'starts with', checking: 'Checking…',
+        again: 'Otra vez', share: 'Compartir', copied: 'Copiado ✓', played: 'Ya has jugado la cadena de hoy', board: 'Clasificación de hoy', ph: 'escribe aquí', quitBtn: 'Salir' },
+  en: { btn: 'The chain', title: 'The chain', daily: 'Daily chain', practice: 'Practice', start: 'Start →', need: 'starts with', checking: 'Checking…',
         rules: 'Write a word in the category that starts with the last letter of the previous one. You have 10 seconds per link. One joker per game: use the second-to-last letter.',
         short: 'Too short', wrong: L => `It must start with ${L}`, repeat: 'Already in the chain', wild: L => `🃏 Joker: use ${L}`,
         links: n => n === 1 ? '1 link' : `${n} links`, broken: w => `The chain broke at “${w}”`, time: 'Time is up', quit: 'Game over',
-        again: 'Again', share: 'Share', copied: 'Copied ✓', played: "You've already played today's chain", board: "Today's ranking", ph: 'type here' },
-  fr: { btn: 'La chaîne', title: 'La chaîne', daily: 'Chaîne du jour', practice: 'Entraînement', start: 'Commencer', need: 'commence par', checking: 'Vérification…',
+        again: 'Again', share: 'Share', copied: 'Copied ✓', played: "You've already played today's chain", board: "Today's ranking", ph: 'type here', quitBtn: 'Leave' },
+  fr: { btn: 'La chaîne', title: 'La chaîne', daily: 'Chaîne du jour', practice: 'Entraînement', start: 'Commencer →', need: 'commence par', checking: 'Vérification…',
         rules: "Écris un mot de la catégorie qui commence par la dernière lettre du précédent. Tu as 10 secondes par maillon. Un joker par partie : utiliser l'avant-dernière lettre.",
         short: 'Trop court', wrong: L => `Il doit commencer par ${L}`, repeat: 'Déjà dans la chaîne', wild: L => `🃏 Joker : utilise ${L}`,
         links: n => n === 1 ? '1 maillon' : `${n} maillons`, broken: w => `La chaîne s'est rompue à « ${w} »`, time: 'Temps écoulé', quit: 'Partie terminée',
-        again: 'Encore', share: 'Partager', copied: 'Copié ✓', played: 'Tu as déjà joué la chaîne du jour', board: 'Classement du jour', ph: 'écris ici' },
+        again: 'Encore', share: 'Partager', copied: 'Copié ✓', played: 'Tu as déjà joué la chaîne du jour', board: 'Classement du jour', ph: 'écris ici', quitBtn: 'Quitter' },
 };
 const chainT = () => CHAIN_T[LANG] || CHAIN_T.es;
 // letters of an answer, no accents (Ñ = N), for the first / last letter
@@ -6525,7 +6536,11 @@ function chainPick(mode) {
   const ci = Math.floor(rnd() * CHAIN_CATS[L].length), starts = CHAIN_START[L][ci];
   return { lang: L, key, cat: CHAIN_CATS[L][ci], first: starts[Math.floor(rnd() * starts.length)] };
 }
-function chainShow(part) { for (const p of ['intro', 'play', 'end']) chainEl('chain-' + p).style.display = p === part ? 'block' : 'none'; }
+function chainShow(part) {
+  for (const p of ['intro', 'play', 'end']) chainEl('chain-' + p).style.display = p === part ? 'block' : 'none';
+  chainEl('chain-title').style.display = part === 'play' ? 'none' : 'block';
+  chainEl('chain-list').style.display = part === 'intro' ? 'none' : 'block';
+}
 function chainMarkKey(g) { return 'alto_chain_' + g.key + '_' + g.lang; }
 window.openChain = async (mode = 'daily') => {
   chainStop();
@@ -6541,9 +6556,10 @@ window.openChain = async (mode = 'daily') => {
   chainEl('chain-again').textContent = T.again;
   chainEl('chain-share').textContent = T.share;
   chainEl('chain-inp').placeholder = T.ph;
+  chainEl('chain-quit').textContent = T.quitBtn;
   chainEl('chain-list').innerHTML = '';
   chainShow('intro');
-  chainEl('chain-ov').style.display = 'flex';
+  chainEl('chain-ov').style.display = 'block'; chainEl('chain-ov').scrollTop = 0;
   if (mode !== 'daily') return;
   // one try a day: a mark on this phone, or an entry saved under this name
   let done = null;
@@ -6569,7 +6585,6 @@ window.chainStart = () => {
   if (g.mode === 'daily') { try { localStorage.setItem(chainMarkKey(g), JSON.stringify({ score: 0, started: true })); } catch (e) {} }
   g.need = chainNeedFrom(g.first);
   chainEl('chain-cat').textContent = g.cat;
-  chainEl('chain-need-lbl').textContent = chainT().need;
   chainShow('play');
   const inp = chainEl('chain-inp'); inp.value = ''; inp.disabled = false; inp.focus();
   chainEl('chain-msg').textContent = '';
@@ -6587,7 +6602,8 @@ function chainTick(reset) {
 function chainRender() {
   const g = G_chain, T = chainT();
   chainEl('chain-letter').textContent = (g.need || '?').toUpperCase();
-  chainEl('chain-list').innerHTML = g.links.map(l => `<span class="chain-chip ${l.st === 'start' ? 'start' : l.st === 'bad' ? 'bad' : ''}">${escHtml(l.w)}${l.st === 'wait' ? ' ⏳' : l.st === 'ok' ? ' ✅' : l.st === 'bad' ? ' ❌' : ''}</span>`).join(' → ');
+  // newest first, so the input above never moves
+  chainEl('chain-list').innerHTML = g.links.slice().reverse().map(l => `<div class="chain-item ${l.st === 'start' ? 'start' : l.st === 'bad' ? 'bad' : ''}"><span class="chain-w">${escHtml(l.w)}</span><span class="chain-st">${l.st === 'wait' ? '⏳' : l.st === 'ok' ? '✅' : l.st === 'bad' ? '❌' : ''}</span></div>`).join('');
   const n = g.links.filter(l => l.st !== 'start').length;
   chainEl('chain-count').textContent = T.links(n);
   const last = g.links[g.links.length - 1], pen = chainLetters(last.w).slice(-2, -1);
@@ -6665,8 +6681,8 @@ async function chainBoard() {
   if (G_chain !== g) return;
   rows = rows.filter(([k, e]) => e && typeof e === 'object').sort((a, b) => recapNum(b[1].score) - recapNum(a[1].score) || (a[1].ts || 0) - (b[1].ts || 0)).slice(0, 10);
   const me = recapName();
-  box.innerHTML = rows.length ? `<div class="recap-lbl" style="margin-top:10px">${escHtml(T.board)}</div>` + rows.map(([k, e], i) =>
-    `<div class="chain-row${k === me ? ' me' : ''}"><span>${i + 1}. ${escHtml(String(e.name || k).slice(0, 40))}${e.wild ? ' 🃏' : ''}</span><span>${recapNum(e.score)}</span></div>`).join('') : '';
+  box.innerHTML = rows.length ? `<div class="lbl" style="margin:14px 0 6px">${escHtml(T.board)}</div>` + rows.map(([k, e], i) =>
+    `<div class="daily-lb-row"${k === me ? ' style="border:1.5px solid var(--border-strong)"' : ''}><span class="daily-lb-rank">${i + 1}</span><span class="daily-lb-name">${escHtml(String(e.name || k).slice(0, 40))}${e.wild ? ' 🃏' : ''}</span><span class="daily-lb-score">${recapNum(e.score)}</span></div>`).join('') : '';
 }
 window.shareChain = async () => {
   const g = G_chain, T = chainT(); if (!g || g.final == null) return;
@@ -9104,7 +9120,7 @@ setTimeout(() => updateDailyButtonDate(), 350);
 // Version freshness check — silently reload if a newer version is deployed
 // Runs once on load; does nothing if already on latest or if fetch fails
 (function() {
-  const RUNNING = 'v261226.420-tmp';
+  const RUNNING = 'v261226.421-tmp';
   if (sessionStorage.getItem('alto_ver_checked') === RUNNING) return; // already checked this session
   sessionStorage.setItem('alto_ver_checked', RUNNING);
   fetch(location.href, { cache: 'no-cache' })
@@ -9128,7 +9144,7 @@ syncMyGroups(); // registered + verified name: bring in groups from the name's o
 </script>
 <footer style="text-align:center;padding:1.5rem 1rem 2rem;font-family:'Special Elite',monospace;font-size:11px;color:#b0a090;letter-spacing:2px;border-top:1px dashed #d4c9b0;margin-top:2rem">
   <div style="margin-bottom:4px">JUGARENFAMILIA.ES · ¡ALTO!</div>
-  <div style="font-size: 11px;opacity:0.5">v261226.420-tmp</div>
+  <div style="font-size: 11px;opacity:0.5">v261226.421-tmp</div>
   <div id="copyright"></div>
 </footer>
 <script>document.getElementById("copyright").textContent = "© " + new Date().getFullYear() + " JugarEnFamilia.es — Todos los derechos reservados";</script>
