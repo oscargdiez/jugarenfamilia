@@ -1152,7 +1152,7 @@ document.addEventListener('DOMContentLoaded', function() {
           </form>
         </div>
         <div class="chain-msg" id="chain-msg"></div>
-        <div class="chain-meta"><button id="chain-wild" class="chain-link-btn" onclick="chainWild()" style="display:none"></button><span id="chain-count"></span></div>
+        <div class="chain-meta"><span id="chain-wild" style="display:none"></span><span id="chain-count"></span></div>
         <div class="chain-meta"><span id="chain-errs"></span><span id="chain-time"></span></div>
       </div>
       <div id="chain-end" style="display:none">
@@ -6503,9 +6503,10 @@ function launchConfetti(winnerEmoji) {
 // letter of the answer. Score = links. The next letter appears only once the answer is ✅ (memory, then robot); the
 // clock keeps running while it checks, but any wait over 1.5 s is given back, so a slow robot costs nothing and gives
 // nobody extra thinking time. A ❌ costs 5 s and you try the same letter again. Wrong letter / repeat / too short:
-// refused at once, no cost. One joker: the second-to-last letter of the last answer. Daily: same category + letter
+// refused at once, no cost. Two jokers (v424): an answer starting with the second-to-last letter of the last answer
+// uses one automatically, and only if it is ✅ (no button; it can't be wasted: that word would otherwise be refused). Daily: same category + letter
 // for everyone per language, one try, chain/{date}/{lang}/{safeName}. Práctica: random, nothing saved.
-const CHAIN_GAME_MS = 120000, CHAIN_BAD_MS = 5000, CHAIN_FREE_WAIT_MS = 1500, CHAIN_LOW_MS = 15000;
+const CHAIN_WILDS = 2, CHAIN_GAME_MS = 120000, CHAIN_BAD_MS = 5000, CHAIN_FREE_WAIT_MS = 1500, CHAIN_LOW_MS = 15000;
 // v423 (Oscar, 26 Dec): big open categories with plenty of words starting with A, E and O (where Spanish endings send
 // you). Países (nearly all end in A, few start with A: dead end) and Nombre dropped.
 const CHAIN_CATS = {
@@ -6517,21 +6518,21 @@ const CHAIN_CATS = {
 const CHAIN_LETTERS = { es: 'ABCDEFGLMNOPRST', en: 'ABCDEFGHLMNPRST', fr: 'ABCDEFGLMNPRST' };
 const CHAIN_T = {
   es: { btn: 'La cadena', title: 'La cadena', daily: 'Cadena del día', practice: 'Práctica', start: 'Empezar →', startsWith: 'empieza por', checking: 'comprobando…',
-        rules: 'Tienes 2 minutos. La primera palabra empieza por esta letra; cada una de las siguientes, por la última letra de la anterior. Cada error te quita 5 segundos. Un comodín por partida: usar la penúltima letra.',
+        rules: 'Tienes 2 minutos. La primera palabra empieza por esta letra; cada una de las siguientes, por la última letra de la anterior. Cada error te quita 5 segundos. Dos comodines por partida: también vale la penúltima letra.',
         short: 'Muy corta', wrong: L => `Tiene que empezar por ${L}`, repeat: 'Ya está en la cadena', wait: 'Espera: comprobando la anterior', bad: w => `«${w}» no vale · −5 s`,
-        wild: L => `🃏 Comodín: usa la ${L}`, links: n => n === 1 ? '1 eslabón' : `${n} eslabones`, errs: n => n === 1 ? '1 error' : `${n} errores`,
+        wild: (L, n) => `${'🃏'.repeat(n)} Comodín: también vale la ${L}`, wrongWild: (L, P) => `Tiene que empezar por ${L} (o ${P} con comodín)`, links: n => n === 1 ? '1 eslabón' : `${n} eslabones`, errs: n => n === 1 ? '1 error' : `${n} errores`,
         time: 'Se acabó el tiempo', quit: 'Partida terminada', again: 'Otra vez', share: 'Compartir', copied: 'Copiado ✓', played: 'Ya has jugado la cadena de hoy',
         board: 'Clasificación de hoy', ph: 'escribe aquí', quitBtn: 'Salir' },
   en: { btn: 'The chain', title: 'The chain', daily: 'Daily chain', practice: 'Practice', start: 'Start →', startsWith: 'starts with', checking: 'checking…',
-        rules: 'You have 2 minutes. The first word starts with this letter; each next one starts with the last letter of the one before. Each mistake costs 5 seconds. One joker per game: use the second-to-last letter.',
+        rules: 'You have 2 minutes. The first word starts with this letter; each next one starts with the last letter of the one before. Each mistake costs 5 seconds. Two jokers per game: the second-to-last letter works too.',
         short: 'Too short', wrong: L => `It must start with ${L}`, repeat: 'Already in the chain', wait: 'Wait: checking the last one', bad: w => `“${w}” doesn't count · −5 s`,
-        wild: L => `🃏 Joker: use ${L}`, links: n => n === 1 ? '1 link' : `${n} links`, errs: n => n === 1 ? '1 mistake' : `${n} mistakes`,
+        wild: (L, n) => `${'🃏'.repeat(n)} Joker: ${L} works too`, wrongWild: (L, P) => `It must start with ${L} (or ${P} with a joker)`, links: n => n === 1 ? '1 link' : `${n} links`, errs: n => n === 1 ? '1 mistake' : `${n} mistakes`,
         time: 'Time is up', quit: 'Game over', again: 'Again', share: 'Share', copied: 'Copied ✓', played: "You've already played today's chain",
         board: "Today's ranking", ph: 'type here', quitBtn: 'Leave' },
   fr: { btn: 'La chaîne', title: 'La chaîne', daily: 'Chaîne du jour', practice: 'Entraînement', start: 'Commencer →', startsWith: 'commence par', checking: 'vérification…',
-        rules: "Tu as 2 minutes. Le premier mot commence par cette lettre ; chacun des suivants, par la dernière lettre du précédent. Chaque erreur coûte 5 secondes. Un joker par partie : utiliser l'avant-dernière lettre.",
+        rules: "Tu as 2 minutes. Le premier mot commence par cette lettre ; chacun des suivants, par la dernière lettre du précédent. Chaque erreur coûte 5 secondes. Deux jokers par partie : l'avant-dernière lettre marche aussi.",
         short: 'Trop court', wrong: L => `Il doit commencer par ${L}`, repeat: 'Déjà dans la chaîne', wait: 'Attends : vérification du précédent', bad: w => `« ${w} » ne compte pas · −5 s`,
-        wild: L => `🃏 Joker : utilise ${L}`, links: n => n === 1 ? '1 maillon' : `${n} maillons`, errs: n => n === 1 ? '1 erreur' : `${n} erreurs`,
+        wild: (L, n) => `${'🃏'.repeat(n)} Joker : ${L} marche aussi`, wrongWild: (L, P) => `Il doit commencer par ${L} (ou ${P} avec un joker)`, links: n => n === 1 ? '1 maillon' : `${n} maillons`, errs: n => n === 1 ? '1 erreur' : `${n} erreurs`,
         time: 'Temps écoulé', quit: 'Partie terminée', again: 'Encore', share: 'Partager', copied: 'Copié ✓', played: 'Tu as déjà joué la chaîne du jour',
         board: 'Classement du jour', ph: 'écris ici', quitBtn: 'Quitter' },
 };
@@ -6556,7 +6557,7 @@ const chainClock = ms => { const s = Math.max(0, Math.ceil(ms / 1000)); return M
 window.openChain = async (mode = 'daily') => {
   chainStop();
   const T = chainT(), pick = chainPick(mode);
-  G_chain = { mode, ...pick, links: [], need: pick.letter, errors: 0, seq: '', pending: null, wildUsed: false, ended: false, saved: false, deadline: 0, timer: null };
+  G_chain = { mode, ...pick, links: [], need: pick.letter, errors: 0, seq: '', pending: null, wilds: 0, ended: false, saved: false, deadline: 0, timer: null };
   chainEl('chain-title').textContent = T.title;
   chainEl('chain-sub').textContent = mode === 'daily' ? T.daily + ' · ' + recapDate(pick.key) : T.practice;
   chainEl('chain-intro-cat').textContent = pick.cat;
@@ -6620,16 +6621,14 @@ function chainRender() {
   chainEl('chain-list').innerHTML = rows.reverse().map(l => `<div class="chain-item"><span class="chain-w">${escHtml(l.w)}</span><span class="chain-st">${l.st === 'wait' ? '⏳' : '✅'}</span></div>`).join('');
   chainEl('chain-count').textContent = T.links(g.links.length);
   chainEl('chain-errs').textContent = g.errors ? T.errs(g.errors) : '';
-  const last = g.links[g.links.length - 1], pen = last ? chainLetters(last.w).slice(-2, -1) : '';
-  const w = chainEl('chain-wild');
-  if (!g.wildUsed && !g.ended && !g.pending && pen && pen !== g.need) { w.textContent = T.wild(pen.toUpperCase()); w.style.display = 'block'; } else w.style.display = 'none';
+  const pen = chainPen(g), w = chainEl('chain-wild');
+  if (pen && !g.ended && !g.pending) { w.textContent = T.wild(pen.toUpperCase(), CHAIN_WILDS - g.wilds); w.style.display = 'block'; } else w.style.display = 'none';
 }
-window.chainWild = () => {
-  const g = G_chain; if (!g || g.ended || g.wildUsed || g.pending || !g.links.length) return;
-  const pen = chainLetters(g.links[g.links.length - 1].w).slice(-2, -1);
-  if (!pen) return;
-  g.wildUsed = true; g.need = pen; chainRender(); chainEl('chain-inp').focus();
-};
+// the joker letter now: the second-to-last letter of the last answer, if a joker is left and it is a different letter
+function chainPen(g) {
+  const last = g.links[g.links.length - 1], pen = last ? chainLetters(last.w).slice(-2, -1) : '';
+  return g.wilds < CHAIN_WILDS && pen && pen !== g.need ? pen : '';
+}
 window.chainSubmit = () => {
   const g = G_chain, T = chainT(), inp = chainEl('chain-inp');
   if (!g || g.ended || !g.deadline) return;
@@ -6637,9 +6636,10 @@ window.chainSubmit = () => {
   if (!w) return;
   if (g.pending) { chainMsg(T.wait, true); return; }
   if (aiTooShort(w)) { chainMsg(T.short, true); return; }
-  if (chainLetters(w)[0] !== g.need) { chainMsg(T.wrong(g.need.toUpperCase()), true); return; }
+  const first = chainLetters(w)[0], pen = chainPen(g);
+  if (first !== g.need && first !== pen) { chainMsg(pen ? T.wrongWild(g.need.toUpperCase(), pen.toUpperCase()) : T.wrong(g.need.toUpperCase()), true); return; }
   if (g.links.some(l => sameAnswerKey(l.w) === sameAnswerKey(w))) { chainMsg(T.repeat, true); return; }
-  g.pending = { w, letter: g.need, t0: Date.now() };
+  g.pending = { w, letter: first, wild: first !== g.need, t0: Date.now() };
   inp.value = ''; chainMsg(T.checking, true); inp.focus();
   chainRender();
   chainJudge(g.pending);
@@ -6664,6 +6664,7 @@ async function chainJudge(p) {
     chainMsg(chainT().bad(p.w), false);
   } else {
     g.links.push({ w: p.w, letter: p.letter }); g.seq += 'o';
+    if (p.wild) g.wilds++; // a joker is spent only on a ✅
     g.need = chainLetters(p.w).slice(-1);
     chainMsg('');
   }
@@ -6688,7 +6689,7 @@ async function chainFinish() {
     try { localStorage.setItem(chainMarkKey(g), JSON.stringify({ score: g.final, errors: g.errors })); } catch (e) {}
     const name = (document.getElementById('inp-name')?.value || localStorage.getItem('alto_name') || '').trim(), me = recapName();
     if (me && !name.startsWith('__')) {
-      try { await set(ref(db, `chain/${g.key}/${g.lang}/${me}`), { name: name.slice(0, 40), score: g.final, errors: g.errors, wild: g.wildUsed, cat: g.cat, letter: g.letter, words: g.links.slice(0, 80).map(l => l.w.slice(0, 40)), ts: Date.now() }); } catch (e) { console.warn('[chain] not saved', e?.message); }
+      try { await set(ref(db, `chain/${g.key}/${g.lang}/${me}`), { name: name.slice(0, 40), score: g.final, errors: g.errors, wild: g.wilds, cat: g.cat, letter: g.letter, words: g.links.slice(0, 80).map(l => l.w.slice(0, 40)), ts: Date.now() }); } catch (e) { console.warn('[chain] not saved', e?.message); }
     }
     chainBoard();
   }
@@ -6703,13 +6704,13 @@ async function chainBoard() {
     .sort((a, b) => recapNum(b[1].score) - recapNum(a[1].score) || recapNum(a[1].errors) - recapNum(b[1].errors) || (a[1].ts || 0) - (b[1].ts || 0)).slice(0, 10);
   const me = recapName();
   box.innerHTML = rows.length ? `<div class="lbl" style="margin:14px 0 6px">${escHtml(T.board)}</div>` + rows.map(([k, e], i) =>
-    `<div class="daily-lb-row"${k === me ? ' style="border:1.5px solid var(--border-strong)"' : ''}><span class="daily-lb-rank">${i + 1}</span><span class="daily-lb-name">${escHtml(String(e.name || k).slice(0, 40))}${e.wild ? ' 🃏' : ''}</span>${recapNum(e.errors) ? `<span class="daily-lb-orig">${escHtml(T.errs(recapNum(e.errors)))}</span>` : ''}<span class="daily-lb-score">${recapNum(e.score)}</span></div>`).join('') : '';
+    `<div class="daily-lb-row"${k === me ? ' style="border:1.5px solid var(--border-strong)"' : ''}><span class="daily-lb-rank">${i + 1}</span><span class="daily-lb-name">${escHtml(String(e.name || k).slice(0, 40))}${e.wild ? ' ' + '🃏'.repeat(e.wild === true ? 1 : Math.min(CHAIN_WILDS, recapNum(e.wild))) : ''}</span>${recapNum(e.errors) ? `<span class="daily-lb-orig">${escHtml(T.errs(recapNum(e.errors)))}</span>` : ''}<span class="daily-lb-score">${recapNum(e.score)}</span></div>`).join('') : '';
 }
 window.shareChain = async () => {
   const g = G_chain, T = chainT(); if (!g || g.final == null) return;
   const head = `🔗 ${g.mode === 'daily' ? T.daily + ' · ' + recapDate(g.key) : T.title} · ${g.cat} · ${g.letter.toUpperCase()}`;
   const bar = (g.seq || '').slice(0, 40).replace(/o/g, '🟩').replace(/x/g, '🟥');
-  const text = [head, T.links(g.final) + (g.errors ? ' · ' + T.errs(g.errors) : '') + (g.wildUsed ? ' 🃏' : ''), bar, 'jugarenfamilia.es'].filter(Boolean).join('\n');
+  const text = [head, T.links(g.final) + (g.errors ? ' · ' + T.errs(g.errors) : '') + (g.wilds ? ' ' + '🃏'.repeat(g.wilds) : ''), bar, 'jugarenfamilia.es'].filter(Boolean).join('\n');
   if (navigator.share) { try { await navigator.share({ text }); return; } catch (e) { if (e.name === 'AbortError') return; } }
   try { await navigator.clipboard.writeText(text); toast(T.copied); } catch (e) { window.open('https://wa.me/?text=' + encodeURIComponent(text), '_blank'); }
 };
@@ -9141,7 +9142,7 @@ setTimeout(() => updateDailyButtonDate(), 350);
 // Version freshness check — silently reload if a newer version is deployed
 // Runs once on load; does nothing if already on latest or if fetch fails
 (function() {
-  const RUNNING = 'v261226.423-tmp';
+  const RUNNING = 'v261226.424-tmp';
   if (sessionStorage.getItem('alto_ver_checked') === RUNNING) return; // already checked this session
   sessionStorage.setItem('alto_ver_checked', RUNNING);
   fetch(location.href, { cache: 'no-cache' })
@@ -9165,7 +9166,7 @@ syncMyGroups(); // registered + verified name: bring in groups from the name's o
 </script>
 <footer style="text-align:center;padding:1.5rem 1rem 2rem;font-family:'Special Elite',monospace;font-size:11px;color:#b0a090;letter-spacing:2px;border-top:1px dashed #d4c9b0;margin-top:2rem">
   <div style="margin-bottom:4px">JUGARENFAMILIA.ES · ¡ALTO!</div>
-  <div style="font-size: 11px;opacity:0.5">v261226.423-tmp</div>
+  <div style="font-size: 11px;opacity:0.5">v261226.424-tmp</div>
   <div id="copyright"></div>
 </footer>
 <script>document.getElementById("copyright").textContent = "© " + new Date().getFullYear() + " JugarEnFamilia.es — Todos los derechos reservados";</script>
