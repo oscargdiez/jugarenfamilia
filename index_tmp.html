@@ -6506,10 +6506,12 @@ function launchConfetti(winnerEmoji) {
 // refused at once, no cost. One joker: the second-to-last letter of the last answer. Daily: same category + letter
 // for everyone per language, one try, chain/{date}/{lang}/{safeName}. Práctica: random, nothing saved.
 const CHAIN_GAME_MS = 120000, CHAIN_BAD_MS = 5000, CHAIN_FREE_WAIT_MS = 1500, CHAIN_LOW_MS = 15000;
+// v423 (Oscar, 26 Dec): big open categories with plenty of words starting with A, E and O (where Spanish endings send
+// you). Países (nearly all end in A, few start with A: dead end) and Nombre dropped.
 const CHAIN_CATS = {
-  es: ['Animal', 'País', 'Ciudad', 'Nombre', 'Profesión', 'Objeto del hogar'],
-  en: ['Animal', 'Country', 'City', 'First name', 'Profession', 'Household object'],
-  fr: ['Animal', 'Pays', 'Ville', 'Prénom', 'Profession', 'Objet du foyer'],
+  es: ['Animal', 'Objeto del hogar', 'Comida', 'Profesión', 'Ciudad'],
+  en: ['Animal', 'Household object', 'Food', 'Profession', 'City'],
+  fr: ['Animal', 'Objet du foyer', 'Nourriture', 'Profession', 'Ville'],
 };
 // starting letters: common ones only (no Ñ, Q, X, Y, Z, K, W, J...)
 const CHAIN_LETTERS = { es: 'ABCDEFGLMNOPRST', en: 'ABCDEFGHLMNPRST', fr: 'ABCDEFGLMNPRST' };
@@ -9139,7 +9141,7 @@ setTimeout(() => updateDailyButtonDate(), 350);
 // Version freshness check — silently reload if a newer version is deployed
 // Runs once on load; does nothing if already on latest or if fetch fails
 (function() {
-  const RUNNING = 'v261226.422-tmp';
+  const RUNNING = 'v261226.423-tmp';
   if (sessionStorage.getItem('alto_ver_checked') === RUNNING) return; // already checked this session
   sessionStorage.setItem('alto_ver_checked', RUNNING);
   fetch(location.href, { cache: 'no-cache' })
@@ -9163,7 +9165,7 @@ syncMyGroups(); // registered + verified name: bring in groups from the name's o
 </script>
 <footer style="text-align:center;padding:1.5rem 1rem 2rem;font-family:'Special Elite',monospace;font-size:11px;color:#b0a090;letter-spacing:2px;border-top:1px dashed #d4c9b0;margin-top:2rem">
   <div style="margin-bottom:4px">JUGARENFAMILIA.ES · ¡ALTO!</div>
-  <div style="font-size: 11px;opacity:0.5">v261226.422-tmp</div>
+  <div style="font-size: 11px;opacity:0.5">v261226.423-tmp</div>
   <div id="copyright"></div>
 </footer>
 <script>document.getElementById("copyright").textContent = "© " + new Date().getFullYear() + " JugarEnFamilia.es — Todos los derechos reservados";</script>
