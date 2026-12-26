@@ -134,6 +134,39 @@ h1 { font-family: 'Caveat', cursive; font-size: 32px; font-weight: 700; color: v
 .news-list { display: flex; flex-direction: column; gap: 6px; margin: 12px 0 0; }
 .news-item { display: flex; align-items: center; gap: 8px; padding: 6px 4px 6px 10px; background: var(--paper-dark); border: 1px dashed var(--border); border-left: 3px solid var(--ink-muted); border-radius: var(--radius); font-family: 'Special Elite', monospace; font-size: 13px; color: var(--ink-sec); line-height: 1.4; }
 .news-item.warning { border-left-color: var(--red); }
+/* v419 "Tu 2026": the home card and its window (a fixed layer, not a screen) */
+.recap-btn { display: block; width: 100%; margin: 8px 0 0; padding: 10px; font-family: 'Special Elite', monospace; font-size: 16px; background: var(--paper-dark); border: 1.5px solid var(--border); border-radius: var(--radius); color: var(--ink); cursor: pointer; }
+.recap-ov { position: fixed; inset: 0; z-index: 2000; background: rgba(0,0,0,0.45); display: flex; align-items: center; justify-content: center; padding: 16px; }
+.card.recap-card { position: relative; width: 100%; max-width: 420px; max-height: 90vh; overflow-y: auto; margin: 0; background: var(--paper); opacity: 1; box-shadow: 0 8px 30px rgba(0,0,0,0.3); }
+.recap-title { font-family: 'Caveat', cursive; font-size: 32px; font-weight: 700; text-align: center; margin: 0 24px 2px; line-height: 1.1; }
+.recap-sub { font-family: 'Special Elite', monospace; font-size: 11px; color: var(--ink-muted); text-align: center; letter-spacing: 1px; margin-bottom: 10px; }
+.recap-row { display: flex; gap: 10px; align-items: baseline; padding: 6px 0; border-bottom: 1px dashed var(--border); }
+.recap-row:last-of-type { border-bottom: 0; }
+.recap-ico { font-size: 20px; flex: 0 0 auto; }
+.recap-lbl { font-family: 'Special Elite', monospace; font-size: 13px; color: var(--ink-muted); }
+.recap-val { font-family: 'Caveat', cursive; font-size: 20px; }
+/* v420 La cadena (reuses the recap layer and card) */
+.chain-cat { font-family: 'Caveat', cursive; font-size: 26px; text-align: center; margin: 4px 0; }
+.chain-rules { font-family: 'Special Elite', monospace; font-size: 13px; color: var(--ink-muted); line-height: 1.45; margin: 6px 0 12px; }
+.chain-need { text-align: center; font-family: 'Special Elite', monospace; font-size: 13px; color: var(--ink-muted); }
+.chain-letter { display: inline-block; font-family: 'Caveat', cursive; font-size: 56px; font-weight: 700; color: var(--red); line-height: 1; vertical-align: middle; min-width: 40px; }
+.chain-bar { height: 8px; background: var(--paper-dark); border-radius: 4px; overflow: hidden; margin: 6px 0 10px; }
+#chain-bar-fill { height: 100%; width: 100%; background: var(--green, #3a7d44); transition: width 0.1s linear; }
+#chain-bar-fill.low { background: var(--red); }
+.chain-form { display: flex; gap: 8px; }
+.chain-form input { flex: 1; min-width: 0; font-family: 'Caveat', cursive; font-size: 26px; padding: 6px 10px; border: 1.5px solid var(--border); border-radius: var(--radius); background: #fff; }
+.chain-form button { font-size: 20px; padding: 8px 16px; }
+.chain-msg { min-height: 18px; font-family: 'Special Elite', monospace; font-size: 13px; color: var(--red); text-align: center; margin: 6px 0; }
+.chain-count { font-family: 'Special Elite', monospace; font-size: 13px; text-align: center; color: var(--ink-muted); }
+.chain-score { font-family: 'Caveat', cursive; font-size: 48px; font-weight: 700; text-align: center; line-height: 1.1; }
+.chain-link-btn { display: block; margin: 8px auto 0; background: transparent; border: 0; font-family: 'Special Elite', monospace; font-size: 13px; color: var(--ink); text-decoration: underline; cursor: pointer; }
+.chain-list { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 10px; justify-content: center; }
+.chain-chip { font-family: 'Caveat', cursive; font-size: 20px; padding: 1px 8px; border: 1px solid var(--border); border-radius: 12px; background: #fff; }
+.chain-chip.start { background: var(--paper-dark); }
+.chain-chip.bad { border-color: var(--red); color: var(--red); text-decoration: line-through; }
+.chain-row { display: flex; justify-content: space-between; font-family: 'Special Elite', monospace; font-size: 13px; padding: 3px 0; border-bottom: 1px dashed var(--border); }
+.chain-row.me { font-weight: 700; }
+.recap-close { position: absolute; top: 8px; right: 8px; font-family: 'Special Elite', monospace; font-size: 16px; line-height: 1; padding: 4px 8px; background: transparent; border: 0; cursor: pointer; }
 .news-item .news-text { flex: 1; min-width: 0; }
 .news-item .news-close { flex-shrink: 0; font-family: 'Special Elite', monospace; font-size: 13px; line-height: 1; padding: 4px 8px; background: transparent; border: none; color: var(--ink-muted); cursor: pointer; }
 .card {
@@ -1070,10 +1103,55 @@ document.addEventListener('DOMContentLoaded', function() {
         </div>
         <button onclick="startPractice()" style="flex:0 0 auto;font-size:19px;padding:14px 8px;line-height:1;border:1.5px solid var(--border);border-radius:var(--radius);background:transparent;font-family:'Caveat',cursive;font-weight:400;cursor:pointer;white-space:nowrap" id="btn-practice"><span style="font-size:17px">✏️</span> <span id="btn-practice-text">Práctica</span></button>
       </div>
+      <!-- v420 La cadena: 19px like the daily/practice buttons (documented home-button exception) -->
+      <button id="btn-chain" onclick="openChain()" style="width:100%;margin-top:8px;font-size:19px;padding:12px;line-height:1;border:1.5px solid var(--border);border-radius:var(--radius);background:transparent;font-family:'Caveat',cursive;font-weight:400;cursor:pointer;color:var(--ink)"><span style="font-size:17px">🔗</span> <span id="btn-chain-text">La cadena</span></button>
     </div>
   </div>
   <!-- News: one-line messages under the main card, filled from NEWS by renderNews(); hidden when empty -->
   <div id="news-card" class="news-list" style="display:none"></div>
+  <!-- v419 "Tu 2026": shown 31 Dec - 6 Jan when recap/2026/{name} exists (written by Claude's tool) -->
+  <button id="btn-recap" class="recap-btn" onclick="openRecap()" style="display:none">🎉 <span id="btn-recap-text">Tu 2026 en ¡Alto!</span></button>
+  <!-- v420 La cadena: a fixed layer over home (not a screen: still 12 screens). Intro / play / end sections -->
+  <div id="chain-ov" class="recap-ov" style="display:none">
+    <div class="card recap-card chain-card" role="dialog" aria-modal="true" aria-labelledby="chain-title">
+      <button class="recap-close" onclick="closeChain()" aria-label="×">×</button>
+      <div class="recap-title" id="chain-title">La cadena</div>
+      <div class="recap-sub" id="chain-sub"></div>
+      <div id="chain-intro">
+        <div class="chain-cat" id="chain-intro-cat"></div>
+        <p class="chain-rules" id="chain-rules"></p>
+        <button class="pri" id="chain-go" onclick="chainStart()" style="width:100%;font-size:20px;padding:12px">Empezar</button>
+        <button id="chain-go-practice" onclick="openChain('practice')" class="chain-link-btn">Práctica</button>
+      </div>
+      <div id="chain-play" style="display:none">
+        <div class="chain-cat" id="chain-cat"></div>
+        <div class="chain-need"><span id="chain-need-lbl"></span> <span class="chain-letter" id="chain-letter">A</span></div>
+        <div class="chain-bar"><div id="chain-bar-fill"></div></div>
+        <form onsubmit="event.preventDefault(); chainSubmit()" class="chain-form">
+          <input id="chain-inp" autocomplete="off" autocapitalize="sentences" autocorrect="off" spellcheck="false" maxlength="40" enterkeyhint="go">
+          <button class="pri" type="submit" id="chain-ok">OK</button>
+        </form>
+        <div class="chain-msg" id="chain-msg"></div>
+        <button id="chain-wild" class="chain-link-btn" onclick="chainWild()" style="display:none"></button>
+        <div class="chain-count" id="chain-count"></div>
+      </div>
+      <div id="chain-end" style="display:none">
+        <div class="chain-score" id="chain-score"></div>
+        <div class="chain-msg" id="chain-why"></div>
+        <div id="chain-board"></div>
+        <button class="pri" onclick="shareChain()" id="chain-share" style="width:100%;font-size:20px;padding:12px;margin-top:10px">Compartir</button>
+        <button id="chain-again" class="chain-link-btn" onclick="openChain('practice')">Otra vez</button>
+      </div>
+      <div class="chain-list" id="chain-list"></div>
+    </div>
+  </div>
+  <div id="recap-overlay" class="recap-ov" style="display:none" onclick="if (event.target === this) closeRecap()">
+    <div class="card recap-card" role="dialog" aria-modal="true" aria-labelledby="recap-title">
+      <button class="recap-close" onclick="closeRecap()" aria-label="×">×</button>
+      <div id="recap-body"></div>
+      <button class="pri" onclick="shareRecap()" style="width:100%;font-size:20px;padding:12px;margin-top:12px" id="btn-recap-share">Compartir</button>
+    </div>
+  </div>
 
   <div class="brand-footer" id="footer-noreg">SIN REGISTRO · SIN DESCARGAS · GRATIS</div>
 </div>
@@ -1173,9 +1251,9 @@ document.addEventListener('DOMContentLoaded', function() {
         <div id="cat-free" style="display:none">
           <div style="display:flex;align-items:baseline;justify-content:space-between;margin-top:6px">
             <p class="lbl" id="lbl-cat-free" style="margin:0">escribe tus categorías (una por línea)</p>
-            <button id="btn-usar-ejemplos" onclick="fillExampleCats()" style="font-size:11px;padding:3px 8px;opacity:0.7">Usar ejemplos</button>
+            <button id="btn-usar-ejemplos" onclick="toggleExampleCats()" style="font-size:11px;padding:3px 8px;opacity:0.7">Usar ejemplos</button>
           </div>
-          <textarea id="free-cats" rows="5" placeholder="Jugadores del Barça&#10;Películas de terror&#10;Cosas en la cocina" oninput="saveLobbyConfig();updateFreeCatRandomToggle()"></textarea>
+          <textarea id="free-cats" rows="5" placeholder="Jugadores del Barça&#10;Películas de terror&#10;Cosas en la cocina" oninput="onFreeCatsInput()"></textarea>
           <div class="opt-row" id="lbl-free-cat-random" style="opacity:0.4">
             <span class="lbl" id="lbl-free-cat-random-text">Elegir 8 al azar cada ronda</span>
             <div class="seg"><button class="pill" id="fcr-yes" onclick="setFreeCatRandom(true)" disabled><span class="yes-txt">Sí</span></button><button class="pill on" id="fcr-no" onclick="setFreeCatRandom(false)" disabled><span class="no-txt">No</span></button></div>
@@ -1501,7 +1579,7 @@ const T = {
     toastHostOnly: 'Solo el anfitrión puede reiniciar', waitHost: 'Esperando al anfitrión…',
     toastStopFill: 'Rellena todas las respuestas antes de llamar al ¡Alto!',
     hostRevisingScores: 'el anfitrión está revisando de nuevo ✏️',
-    toastDemoMin: 'El modo democrático requiere mínimo 3 jugadores', continueBtn: 'Continuar →', notMe: 'No soy yo — cambiar', easyHint: '(sin K, Ñ, Q, U, W, X, Y, Z)', validate: 'Revisar', validateSub1: '📖 Wikipedia · 🤖 Asistente Robot · <span style="color:var(--red)">✕</span> anular', validateSub2: 'única = 100 · repetida = 50 · anulada = 0 · ¡Alto! −100 por anulada', submitted2: 'Respuestas enviadas', waitingTitle: 'Esperando...', hostReviewing2: 'el anfitrión está revisando', leaderboardBack: '← Volver', loading: 'Cargando…', final2: '¡Fin del juego!', searching: 'Buscando...', hostSearching: 'El anfitrión está buscando...', rndLabel: 'ronda', usarEjemplos: 'Usar ejemplos', freeCatRandom: 'Elegir 8 al azar cada ronda', of: 'de', freeCatLabel: 'escribe tus categorías (una por línea)', freeCatPlaceholder: 'Jugadores del Barça\nPelículas de terror\nCosas en la cocina', letterLabel: 'letra', calculate: 'Calcular puntuación →', stopCallerMsg: '{name} llamó al ¡Alto!', timerRanOut: 'Se acabó el tiempo', scoresTitle: 'Puntuación',
+    toastDemoMin: 'El modo democrático requiere mínimo 3 jugadores', continueBtn: 'Continuar →', notMe: 'No soy yo — cambiar', easyHint: '(sin K, Ñ, Q, U, W, X, Y, Z)', validate: 'Revisar', validateSub1: '📖 Wikipedia · 🤖 Asistente Robot · <span style="color:var(--red)">✕</span> anular', validateSub2: 'única = 100 · repetida = 50 · anulada = 0 · ¡Alto! −100 por anulada', submitted2: 'Respuestas enviadas', waitingTitle: 'Esperando...', hostReviewing2: 'el anfitrión está revisando', leaderboardBack: '← Volver', loading: 'Cargando…', final2: '¡Fin del juego!', searching: 'Buscando...', hostSearching: 'El anfitrión está buscando...', rndLabel: 'ronda', usarEjemplos: 'Usar ejemplos', clearCats: 'Borrar', freeCatRandom: 'Elegir 8 al azar cada ronda', of: 'de', freeCatLabel: 'escribe tus categorías (una por línea)', freeCatPlaceholder: 'Jugadores del Barça\nPelículas de terror\nCosas en la cocina', letterLabel: 'letra', calculate: 'Calcular puntuación →', stopCallerMsg: '{name} llamó al ¡Alto!', timerRanOut: 'Se acabó el tiempo', scoresTitle: 'Puntuación',
     aiValidation: '🤖 Asistente Robot', aiRelajado: '🟢 Relajada', aiEstricto: '🔴 Estricta', aiSpelling: '✏️ Permitir faltas de ortografía', aiYes: 'Sí', aiNo: 'No', modeHost: '👑 Normal', modeDemocratic: '🗳️ Democrático', invalidated: 'anulada', winnerLine: '{name} {emoji} gana con {pts} puntos!', qjCodeLabel: 'sala:', gcInside: '✅ ESTÁS DENTRO', inviteMore: '+ ¿Quieres invitar a alguien más?', getReady: '¡VAMOS!',
     toastBack: 'Volviendo como', notFoundWord: '📭 No se encontró', didYouMean: '¿Quisiste decir', noDefinition: '📭 Sin definición para',
     waMsg: '¡Juega conmigo al ¡Alto! 🎮 Únete aquí:',
@@ -1565,7 +1643,7 @@ const T = {
     toastHostOnly: 'Only the host can restart', waitHost: 'Waiting for the host…',
     toastStopFill: 'Fill in all answers before calling ¡Alto!',
     hostRevisingScores: 'host is revising answers ✏️',
-    toastDemoMin: 'Democratic mode requires at least 3 players', continueBtn: 'Continue →', notMe: "That's not me — change", easyHint: '(no Q, U, W, X, Y, Z)', validate: 'Review', validateSub1: '📖 Wikipedia · 🤖 Robot Assistant · <span style="color:var(--red)">✕</span> invalidate', validateSub2: 'unique = 100 · duplicate = 50 · invalid = 0 · ¡Alto! −100 per invalid', submitted2: 'Answers submitted', waitingTitle: 'Waiting...', hostReviewing2: 'host is reviewing', leaderboardBack: '← Back', loading: 'Loading…', final2: 'Game over!', searching: 'Searching...', hostSearching: 'Host is searching...', rndLabel: 'round', of: 'of', freeCatLabel: 'write your categories (one per line)', freeCatPlaceholder: 'Football players\nHorror films\nThings in the kitchen', usarEjemplos: 'Use examples', freeCatRandom: 'Pick 8 at random each round', letterLabel: 'letter', calculate: 'Calculate scores →', stopCallerMsg: '{name} called ¡Alto!', timerRanOut: 'Time ran out', scoresTitle: 'Scores',
+    toastDemoMin: 'Democratic mode requires at least 3 players', continueBtn: 'Continue →', notMe: "That's not me — change", easyHint: '(no Q, U, W, X, Y, Z)', validate: 'Review', validateSub1: '📖 Wikipedia · 🤖 Robot Assistant · <span style="color:var(--red)">✕</span> invalidate', validateSub2: 'unique = 100 · duplicate = 50 · invalid = 0 · ¡Alto! −100 per invalid', submitted2: 'Answers submitted', waitingTitle: 'Waiting...', hostReviewing2: 'host is reviewing', leaderboardBack: '← Back', loading: 'Loading…', final2: 'Game over!', searching: 'Searching...', hostSearching: 'Host is searching...', rndLabel: 'round', of: 'of', freeCatLabel: 'write your categories (one per line)', freeCatPlaceholder: 'Football players\nHorror films\nThings in the kitchen', usarEjemplos: 'Use examples', clearCats: 'Clear', freeCatRandom: 'Pick 8 at random each round', letterLabel: 'letter', calculate: 'Calculate scores →', stopCallerMsg: '{name} called ¡Alto!', timerRanOut: 'Time ran out', scoresTitle: 'Scores',
     aiValidation: '🤖 Robot Assistant', aiRelajado: '🟢 Relaxed', aiEstricto: '🔴 Strict', aiSpelling: '✏️ Allow spelling mistakes', aiYes: 'Yes', aiNo: 'No', modeHost: '👑 Normal', modeDemocratic: '🗳️ Democratic', invalidated: 'invalid', winnerLine: '{name} {emoji} wins with {pts} points!', qjCodeLabel: 'room:', gcInside: "✅ YOU'RE IN", inviteMore: '+ Want to invite someone?', getReady: "LET'S GO!",
     toastBack: 'Rejoining as', notFoundWord: '📭 Not found', didYouMean: 'Did you mean', noDefinition: '📭 No definition for',
     waMsg: 'Play ¡Alto! with me 🎮 Join here:',
@@ -1629,7 +1707,7 @@ const T = {
     toastHostOnly: "Seul l'hôte peut recommencer", waitHost: "En attente de l'hôte…",
     toastStopFill: 'Remplis toutes les réponses avant de crier ¡Alto !',
     hostRevisingScores: "l'hôte révise les réponses ✏️",
-    toastDemoMin: 'Le mode démocratique nécessite au moins 3 joueurs', continueBtn: 'Continuer →', notMe: "Ce n'est pas moi — changer", easyHint: '(sans K, Q, U, W, X, Y, Z)', validate: 'Vérifier', validateSub1: '📖 Wikipedia · 🤖 Assistant Robot · <span style="color:var(--red)">✕</span> annuler', validateSub2: 'unique = 100 · doublon = 50 · annulé = 0 · ¡Alto! −100 par annulé', submitted2: 'Réponses envoyées', waitingTitle: 'En attente...', hostReviewing2: "l'hôte vérifie", leaderboardBack: '← Retour', loading: 'Chargement…', final2: 'Fin de partie!', searching: 'Recherche...', hostSearching: "L'hôte cherche...", rndLabel: 'manche', of: 'sur', freeCatLabel: 'écris tes catégories (une par ligne)', freeCatPlaceholder: 'Joueurs du Barça\nFilms d\'horreur\nChoses dans la cuisine', usarEjemplos: 'Utiliser des exemples', freeCatRandom: 'Choisir 8 au hasard chaque manche', letterLabel: 'lettre', calculate: 'Calculer les scores →', stopCallerMsg: '{name} a crié ¡Alto !', timerRanOut: 'Temps écoulé', scoresTitle: 'Scores',
+    toastDemoMin: 'Le mode démocratique nécessite au moins 3 joueurs', continueBtn: 'Continuer →', notMe: "Ce n'est pas moi — changer", easyHint: '(sans K, Q, U, W, X, Y, Z)', validate: 'Vérifier', validateSub1: '📖 Wikipedia · 🤖 Assistant Robot · <span style="color:var(--red)">✕</span> annuler', validateSub2: 'unique = 100 · doublon = 50 · annulé = 0 · ¡Alto! −100 par annulé', submitted2: 'Réponses envoyées', waitingTitle: 'En attente...', hostReviewing2: "l'hôte vérifie", leaderboardBack: '← Retour', loading: 'Chargement…', final2: 'Fin de partie!', searching: 'Recherche...', hostSearching: "L'hôte cherche...", rndLabel: 'manche', of: 'sur', freeCatLabel: 'écris tes catégories (une par ligne)', freeCatPlaceholder: 'Joueurs du Barça\nFilms d\'horreur\nChoses dans la cuisine', usarEjemplos: 'Utiliser des exemples', clearCats: 'Effacer', freeCatRandom: 'Choisir 8 au hasard chaque manche', letterLabel: 'lettre', calculate: 'Calculer les scores →', stopCallerMsg: '{name} a crié ¡Alto !', timerRanOut: 'Temps écoulé', scoresTitle: 'Scores',
     aiValidation: '🤖 Assistant Robot', aiRelajado: '🟢 Détendue', aiEstricto: '🔴 Stricte', aiSpelling: '✏️ Autoriser les fautes d\'orthographe', aiYes: 'Oui', aiNo: 'Non', modeHost: '👑 Normal', modeDemocratic: '🗳️ Démocratique', invalidated: 'annulée', winnerLine: '{name} {emoji} gagne avec {pts} points!', qjCodeLabel: 'salle:', gcInside: '✅ VOUS ÊTES DEDANS', inviteMore: "+ Inviter quelqu'un d'autre?", getReady: "C'EST PARTI!",
     toastBack: 'Reconnexion en tant que', notFoundWord: '📭 Introuvable', didYouMean: 'Vouliez-vous dire', noDefinition: '📭 Aucune définition pour',
     waMsg: 'Joue au ¡Alto! avec moi 🎮 Rejoins ici:',
@@ -1676,6 +1754,8 @@ window.setLang = function(lang) {
 
 window.applyLang = function() {
   try { renderNews(); } catch(e) { /* NEWS not initialised yet during early startup: the init call renders it */ }
+  try { if (document.getElementById('s-home')?.classList.contains('on')) maybeShowRecap(); } catch(e) { /* v419: recap label in the new language */ }
+  try { document.getElementById('btn-chain-text').textContent = chainT().btn; } catch(e) { /* v420 */ }
   function s(id, txt, ph) {
     const el = document.getElementById(id);
     if (!el) return;
@@ -1749,7 +1829,7 @@ window.applyLang = function() {
   s('ft-rnd-of', t('of'));
   s('lbl-cat-free', t('freeCatLabel'));
   const freeCats = document.getElementById('free-cats'); if(freeCats) freeCats.placeholder = t('freeCatPlaceholder');
-  s('btn-usar-ejemplos', t('usarEjemplos'));
+  syncFreeCatBtn();
   s('lbl-free-cat-random-text', t('freeCatRandom'));
   s('lbl-reaction-points', t('reactionPoints'));
   s('lbl-cat-random', t('catRandomLabel'));
@@ -1920,6 +2000,25 @@ window.fillExampleCats = () => {
   saveLobbyConfig();
 };
 
+// v417 (Oscar, 24 Dec): Libre opens with the examples; the button clears the box (then reloads the examples)
+window.toggleExampleCats = () => {
+  const ta = document.getElementById('free-cats');
+  if (!ta) return;
+  if (!ta.value.trim()) { window.fillExampleCats(); return; }
+  ta.value = '';
+  updateFreeCatRandomToggle();
+  saveLobbyConfig();
+  ta.focus();
+};
+// v417: the box's oninput used to call two module functions an inline handler can't reach ("saveLobbyConfig is not
+// defined"): a typed list was never saved and "8 at random" didn't unlock while typing
+window.onFreeCatsInput = () => { saveLobbyConfig(); updateFreeCatRandomToggle(); };
+// "Borrar" while the box has something in it, "Usar ejemplos" when it is empty
+function syncFreeCatBtn() {
+  const ta = document.getElementById('free-cats'), btn = document.getElementById('btn-usar-ejemplos');
+  if (btn) btn.textContent = ta && ta.value.trim() ? t('clearCats') : t('usarEjemplos');
+}
+
 function updateFreeCatRandomToggle() {
   const ta = document.getElementById('free-cats');
   const lbl = document.getElementById('lbl-free-cat-random');
@@ -1932,6 +2031,7 @@ function updateFreeCatRandomToggle() {
   cb.disabled = !enough;
   if (!enough) cb.checked = false;
   syncFreeCatPills();
+  syncFreeCatBtn();
 }
 
 window.shareWhatsApp = async () => {
@@ -2290,7 +2390,8 @@ window.show = function(id) {
   G.screen = id;
   if (id !== 'home' && id !== 'daily-result') stopThemeRain(); // v389: rain only on home and the daily result
   if (id === 'daily-result' && G_themeRainMode === 'ambient') stopThemeRain(); // v391
-  if (id === 'home') { try { maybeThemeRain('home', getDailyKey()); } catch (e) {} }
+  if (id === 'home') { try { maybeThemeRain('home', getDailyKey()); } catch (e) {} try { maybeShowRecap(); } catch (e) {} }
+  if (id !== 'home') { try { closeRecap(); } catch (e) {} try { if (document.getElementById('chain-ov')?.style.display !== 'none') closeChain(); } catch (e) {} }
   // Show timer bubble only on playing/daily-play screens
   if (!['playing','daily-play'].includes(id)) setTimerBubble(0, false);
   // Set body class for CSS screen-specific rules
@@ -2775,6 +2876,17 @@ const DAILY_OVERRIDES = {
     },
     rain: ['🎁', '❄️', '⭐', '🎄', '🧦'],
   },
+  // v419: Reyes (Wed 6 Jan 2027, normal rules). One letter per language; same categories, translated.
+  '2027-01-06': {
+    letter: { es: 'C', en: 'M', fr: 'C' },
+    theme: { es: '👑 Día de Reyes', en: '👑 Three Kings Day', fr: '👑 Épiphanie' },
+    categories: {
+      es: ['Juego o juguete', 'Dulce o golosina', 'Rey o reina famoso', 'Mamífero', 'Joya o piedra preciosa', 'Película animada'],
+      en: ['Game or toy', 'Sweet', 'Famous king or queen', 'Mammal', 'Jewel or gemstone', 'Animated film'],
+      fr: ['Jeu ou jouet', 'Bonbon ou friandise', 'Roi ou reine célèbre', 'Mammifère', 'Bijou ou pierre précieuse', "Film d'animation"],
+    },
+    rain: ['👑', '🐪', '⭐', '🎁', '✨'],
+  },
   // '2026-10-31': {
   //   letter: 'B',
   //   theme: { es: '🎃 Halloween', en: '🎃 Halloween', fr: '🎃 Halloween' },
@@ -2994,6 +3106,14 @@ const NEWS = [
     es: '🎄 ¡Feliz Navidad! Reto especial hoy',
     en: '🎄 Merry Christmas! A special challenge today',
     fr: '🎄 Joyeux Noël\u00a0! Défi spécial aujourd\'hui' },
+  { id: '2027-01-05-reyes', type: 'info', from: '2027-01-05', until: '2027-01-05',
+    es: '👑 Mañana: reto de Reyes',
+    en: '👑 Tomorrow: a Three Kings Day challenge',
+    fr: '👑 Demain\u00a0: défi de l\'Épiphanie' },
+  { id: '2027-01-06-reyes', type: 'info', from: '2027-01-06', until: '2027-01-06',
+    es: '👑 ¡Felices Reyes! Reto especial hoy',
+    en: '👑 Happy Three Kings Day! A special challenge today',
+    fr: '👑 Bonne Épiphanie\u00a0! Défi spécial aujourd\'hui' },
 ];
 
 function newsDismissed() {
@@ -3743,20 +3863,24 @@ function dailyBuildPrompt(category, letter, opts) {
   const accentEx = { es: '"violin" = "violín"', en: '"cafe" = "café"', fr: '"foret" = "forêt"' }[LANG] || '"violin" = "violín"';
   const spellEx = { es: '"vivora" for "víbora"', en: '"brocoli" for "broccoli"', fr: '"carote" for "carotte"' }[LANG] || '"vivora" for "víbora"';
   const foreignEx = { es: '"guava" for "guayaba", "giraffe" for "jirafa"', en: '"fraise" for "strawberry", "girafe" for "giraffe"', fr: '"jabalí" for "sanglier", "giraffe" for "girafe"' }[LANG] || '"guava" for "guayaba"';
+  // v415: the "real things" rule (Oscar, 16 Dec; scout v7.2 version D/E2): a real thing + an ordinary adjective or type
+  // is fine (Ratón gris), an invented dish, animal or object is not (Sabrosas torrijas); a fruit is a dessert.
+  const realOk = { es: '"gato negro"', en: '"black cat"', fr: '"chat noir"' }[LANG] || '"gato negro"';
+  const realNo = { es: '"exquisita tarta", "ballena jurásica"', en: '"tasty pudding", "jurassic whale"', fr: '"délicieux gâteau", "baleine jurassique"' }[LANG] || '"exquisita tarta", "ballena jurásica"';
   const strict = !!(opts && opts.strict), relaxed = !!(opts && !opts.strict), loose = !!(opts && opts.looseSpelling);
   const step2 = (loose
       ? '2. Real: it really exists. Minor spelling mistakes and phonetic spellings are fine as long as the intended word is clear.'
       : `2. Real and well spelled: it really exists and is spelled right apart from accents. A misspelling is INVALIDO (${spellEx}).`)
     + (strict
       ? ' Strict mode: accept only well-known, widely recognised answers that clearly belong to the category — reject borderline or creative interpretations.'
-      : ' Regional, informal or uncommon real words are fine.');
+      : ` Regional, informal or uncommon real words are fine. It must be something people really say: a real thing with an ordinary adjective or type is fine (${realOk}), an invented dish, animal or object is INVALIDO (${realNo}).`);
   const last = strict
     ? 'Answer VALIDO if it passes all four, INVALIDO if it fails one. Use INVALIDO on any doubt — DUDOSO only if you cannot tell whether it exists.'
     : 'Answer VALIDO if it passes all four, INVALIDO if it fails one, DUDOSO only if you cannot tell whether it exists.';
   let systemPrompt = `You judge one answer in a word game played in ${gameLang}. Check in this order:
 1. Letter: as written, the answer starts with the given letter. Ignore capitals and accents (${accentEx}). Only a person's name may be written surname first ("Edison, Thomas").
 ${step2}
-3. Right kind: it is what the category names, not something close to it — a sport is not an athlete, a style is not a building, a song is not a film, a group of instruments is not an instrument. For a category of people, a first name alone is INVALIDO unless the person is famous under it (Madonna); a famous surname alone is fine; when the category asks for a first name, a first name is the answer. An extinct animal no longer exists; a spice is a spice or herb, not a dish.
+3. Right kind: it is what the category names, not something close to it — a sport is not an athlete, a style is not a building, a song is not a film, a group of instruments is not an instrument. For a category of people, a first name alone is INVALIDO unless the person is famous under it (Madonna); a famous surname alone is fine; when the category asks for a first name, a first name is the answer. An extinct animal no longer exists; a spice is a spice or herb, not a dish; fruit counts as a dessert.
 4. Language: names of people, places, brands and titles count in any language. Any other word must be the ${gameLang} word — a word from another language, or one spelled the way another language spells it, is INVALIDO (${foreignEx}). Loanwords used in ${gameLang} are fine (pizza, jazz).
 ${last}`;
   if (relaxed) systemPrompt += ' Relaxed mode: always prefer VALIDO on any close call.';
@@ -4146,13 +4270,15 @@ window.recontest = async (idx, word, cat) => {
     // v384: accents and near-foreign spellings, same examples as the daily prompt
     const accentEx = {es: '"violin" = "violín", "vals vienes" = "vals vienés"', en: '"cafe" = "café", "naive" = "naïve"', fr: '"eleve" = "élève", "foret" = "forêt"'}[LANG] || '"violin" = "violín"';
     const nearEx = {es: '"Giraffe" for "jirafa", "Jasmine" for "jazmín"', en: '"Girafe" for "giraffe", "Jasmin" for "jasmine"', fr: '"Giraffe" for "girafe", "Piton" for "python", "Jazmin" for "jasmin"'}[LANG] || '"Giraffe" for "jirafa"';
-    // v396: a made-up description is not an answer (4-12 Nov: "Ballena jurásica", "Birloche" overturned)
-    const madeEx = {es: '"ballena jurásica"', en: '"jurassic whale"', fr: '"baleine jurassique"'}[LANG] || '"ballena jurásica"';
+    // v396: a made-up description is not an answer (4-12 Nov: "Ballena jurásica", "Birloche" overturned).
+    // v415: the "real things" rule (scout v7.2 version E2): invented things no, real thing + adjective yes, fruit is a dessert
+    const realOk = {es: '"gato negro"', en: '"black cat"', fr: '"chat noir"'}[LANG] || '"gato negro"';
+    const realNo = {es: '"exquisita tarta", "ballena jurásica"', en: '"tasty pudding", "jurassic whale"', fr: '"délicieux gâteau", "baleine jurassique"'}[LANG] || '"exquisita tarta", "ballena jurásica"';
 
     // Method A: strict scope, 2-of-3 threshold, DUDOSO upholds
     // Method B: generous scope only, 1-of-3 threshold, DUDOSO upholds, spelling always strict
     const systemPrompt = CONTEST_METHOD === 'B'
-      ? `You are a judge of a ${gameLang}-language word game. A previous judge ruled an answer INVALID; check it again with fresh eyes. Ignore capital letters and accents: an answer that is right apart from its accents is the ${gameLang} word (e.g. ${accentEx}). STRICT RULE on spelling: any spelling mistake beyond accents or tildes is INVALIDO — wrong letters, missing letters, or added letters are never acceptable (applies to common words; proper nouns like names and places must also be spelled correctly), e.g. ${spellEx}. Proper nouns are international — person names, surnames, singers, actors, writers, fictional characters, song/film/TV titles, brands, cities, and countries are accepted in any language; only common nouns must be in ${gameLang}. Letters that sound the same are still spelling mistakes (b/v, g/j, ll/y, c/s/z, a missing or extra h). Never accept a name or word changed to fit the letter: an added, dropped or swapped first letter makes it INVALIDO. Only people's names may be written surname first; any other answer reordered to fit the letter is INVALIDO. If spelling is correct, rule VALIDO only if the answer clearly and genuinely belongs to the category (uncommon but real answers are fine). A vague or partial answer stays INVALIDO: a first name on its own for a person (unless famous under that one name), a model instead of a brand, a region instead of a city, a brand of another kind (a car brand is not a tech brand). If in doubt, rule INVALIDO. It must still be the kind of thing the category names: a category of people (athlete or sportsperson, writer, singer…) needs a specific person, not a sport, brand or object, a spice must be a spice or herb, not a dish or prepared food, and an extinct animal must no longer exist. It must really exist under that name: a description made up to fit (a common word plus an adjective, e.g. ${madeEx}) is INVALIDO; an obscure but real name is fine. It must be exactly the kind the category names, not a close neighbour: a TV series is not a film, a style is not a type of building, a boat is not sports equipment, a library is not a shop. A common noun from another language, or spelled the way another language spells it (e.g. ${nearEx}), stays INVALIDO. If in doubt about spelling, rule INVALIDO. Reply with exactly one word: VALIDO, INVALIDO, or DUDOSO.`
+      ? `You are a judge of a ${gameLang}-language word game. A previous judge ruled an answer INVALID; check it again with fresh eyes. Ignore capital letters and accents: an answer that is right apart from its accents is the ${gameLang} word (e.g. ${accentEx}). STRICT RULE on spelling: any spelling mistake beyond accents or tildes is INVALIDO — wrong letters, missing letters, or added letters are never acceptable (applies to common words; proper nouns like names and places must also be spelled correctly), e.g. ${spellEx}. Proper nouns are international — person names, surnames, singers, actors, writers, fictional characters, song/film/TV titles, brands, cities, and countries are accepted in any language; only common nouns must be in ${gameLang}. Letters that sound the same are still spelling mistakes (b/v, g/j, ll/y, c/s/z, a missing or extra h). Never accept a name or word changed to fit the letter: an added, dropped or swapped first letter makes it INVALIDO. Only people's names may be written surname first; any other answer reordered to fit the letter is INVALIDO. If spelling is correct, rule VALIDO only if the answer clearly and genuinely belongs to the category (uncommon but real answers are fine). A vague or partial answer stays INVALIDO: a first name on its own for a person (unless famous under that one name), a model instead of a brand, a region instead of a city, a brand of another kind (a car brand is not a tech brand). If in doubt, rule INVALIDO. It must still be the kind of thing the category names: a category of people (athlete or sportsperson, writer, singer…) needs a specific person, not a sport, brand or object, a spice must be a spice or herb, not a dish or prepared food, and an extinct animal must no longer exist. It must really exist under that name: an invented dish, animal or object is INVALIDO (e.g. ${realNo}); a real thing with an ordinary adjective or type is fine (e.g. ${realOk}), and so is an obscure but real name. Fruit counts as a dessert. It must be exactly the kind the category names, not a close neighbour: a TV series is not a film, a style is not a type of building, a boat is not sports equipment, a library is not a shop. A common noun from another language, or spelled the way another language spells it (e.g. ${nearEx}), stays INVALIDO. If in doubt about spelling, rule INVALIDO. Reply with exactly one word: VALIDO, INVALIDO, or DUDOSO.`
       : `You are a fair judge of a ${gameLang}-language word game. A previous judge ruled an answer INVALID. Overturn only if: (1) the answer clearly and unambiguously belongs to the category — do not stretch the category definition; and (2) any error is limited to accents or tildes only — spelling mistakes, wrong letters, or missing letters are NOT grounds to overturn. If in doubt, uphold the original INVALIDO verdict. Reply with exactly one word: VALIDO, INVALIDO, or DUDOSO.`;
     const prompt = CONTEST_METHOD === 'B'
       ? `${gameLang}-language game. Letter: "${letter}". Category: "${cat.trim()}". Answer: "${word}". Does the answer start with "${letter}" and genuinely belong to the category? Note: proper nouns (person names, surnames, singers, actors, writers, cities, countries) are valid in any language — do not reject for being non-${gameLang}. Common nouns (animals, plants, fruits, food, drinks, objects, body parts, etc.) must be the ${gameLang} word — a word from another language is INVALIDO even if it means the right thing; loanwords normally used in ${gameLang} are fine. Spelling must be correct beyond accents/tildes. Reply with ONE word only: VALIDO, INVALIDO, or DUDOSO.`
@@ -4318,7 +4444,7 @@ function computeUniqueness(allEntries) {
   allEntries.forEach(e => {
     if (!e.answers) return;
     Object.keys(e.answers).forEach(i => {
-      const val = normalize(e.answers[i] || '');
+      const val = sameAnswerKey(e.answers[i] || '');
       const ai = e.aiResults ? e.aiResults[i] : null;
       if (val && ai === 'valid') {
         if (!answerSets[i]) answerSets[i] = [];
@@ -4332,7 +4458,7 @@ function computeUniqueness(allEntries) {
     if (!e.answers) return;
     unique[e.name] = {};
     Object.keys(e.answers).forEach(i => {
-      const val = normalize(e.answers[i] || '');
+      const val = sameAnswerKey(e.answers[i] || '');
       const ai = e.aiResults ? e.aiResults[i] : null;
       if (val && ai === 'valid') {
         unique[e.name][i] = (answerSets[i] || []).filter(v => v === val).length === 1;
@@ -5030,6 +5156,13 @@ function roomRef(code) { return ref(db,'rooms/'+code); }
 function normalize(str) {
   return str.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim();
 }
+// v416: are two answers "the same" for originality (daily) and repeats (multiplayer)? Also ignores punctuation and
+// spaces ("Nadal." = "Nadal", "Hip-hop" = "Hip hop", "E.T." = "ET", "Gin & tonic" = "Gin tonic"); œ/æ = oe/ae.
+// An answer with no Latin letters or digits keeps the old comparison, so it still counts.
+function sameAnswerKey(str) {
+  const n = normalize(String(str || '').replace(/œ/gi, 'oe').replace(/æ/gi, 'ae'));
+  return n.replace(/[^a-z0-9]/g, '') || n;
+}
 
 // Session = who this player is in which room. Saved twice:
 //  - sessionStorage: this tab only, survives a refresh → a refreshed tab always comes back as ITS OWN player
@@ -5089,6 +5222,9 @@ function saveLobbyConfig() {
   } catch(e) { /* private mode */ }
   pushLobbyInfo();
 }
+
+// v417: the rounds and time sliders and the Libre box call this from inline oninput, which only sees window
+window.saveLobbyConfig = saveLobbyConfig;
 
 function restoreLobbyConfig() {
   _cfgRestoring = true;
@@ -5576,6 +5712,8 @@ function updateCatVisibility() {
   document.getElementById('cat-classic').style.display = isClassic ? 'block' : 'none';
   document.getElementById('cat-random').style.display = isRandom ? 'block' : 'none';
   document.getElementById('cat-free').style.display = isFree ? 'block' : 'none';
+  // v417: an empty box in Libre gets the examples (a list typed earlier is kept, it was restored before this)
+  if (isFree && !_cfgRestoring) { const ta = document.getElementById('free-cats'); if (ta && !ta.value.trim()) window.fillExampleCats(); }
   if (isRandom) buildGroupGrid();
   if (isClassic) {
     document.getElementById('classic-grid').innerHTML = G.selectedCats.map(c =>
@@ -5999,9 +6137,9 @@ function buildValidationHTML(room, invalidMap) {
   cats.forEach(cat => {
     html += `<div class="card"><p class="lbl">${escHtml(cat)}</p>`;
     const answers = players.map(p => ({p, ans:(allAns[p]||{})[cat]||''}));
-    const lowers = answers.map(a => normalize(a.ans)).filter(Boolean);
+    const lowers = answers.map(a => sameAnswerKey(a.ans)).filter(Boolean);
     answers.forEach(({p, ans}) => {
-      const lower = normalize(ans);
+      const lower = sameAnswerKey(ans);
       const isDup = lower && lowers.filter(x=>x===lower).length>1;
       const key = p+'__'+cat;
       const isInvalid = !!(invalidMap&&invalidMap[key]);
@@ -6064,9 +6202,9 @@ function showValidation(room) {
   cats.forEach(cat => {
     html += `<div class="card"><p class="lbl">${escHtml(cat)}</p>`;
     const answers = players.map(p => ({p, ans:(allAns[p]||{})[cat]||''}));
-    const lowers = answers.map(a => normalize(a.ans)).filter(Boolean);
+    const lowers = answers.map(a => sameAnswerKey(a.ans)).filter(Boolean);
     answers.forEach(({p, ans}) => {
-      const lower = normalize(ans);
+      const lower = sameAnswerKey(ans);
       const isDup = lower && lowers.filter(x=>x===lower).length>1;
       const key = p+'__'+cat;
       const pts = ans ? (isDup?50:100) : 0;
@@ -6340,6 +6478,273 @@ function launchConfetti(winnerEmoji) {
   G_confettiInterval = setInterval(() => spawnConfettiBatch(stage, pieces, colors), 600);
 }
 
+// ── 🔗 La cadena (v420, Oscar 26 Dec) ─────────────────────
+// Each answer starts with the last letter of the one before, in one broad category. 10 s per link; one joker per game
+// (use the second-to-last letter). Answers count at once; the memory or the robot checks them in the background and
+// the first ❌ breaks the chain there (the score is the links before it). Daily: same category and first word for
+// everyone per language, one try, chain/{date}/{lang}/{safeName}. Práctica: random, nothing saved.
+const CHAIN_LINK_MS = 10000;
+const CHAIN_CATS = {
+  es: ['Animal', 'País', 'Ciudad', 'Nombre', 'Profesión', 'Objeto del hogar'],
+  en: ['Animal', 'Country', 'City', 'First name', 'Profession', 'Household object'],
+  fr: ['Animal', 'Pays', 'Ville', 'Prénom', 'Profession', 'Objet du foyer'],
+};
+const CHAIN_START = {
+  es: [['Perro', 'Gato', 'Caballo', 'Tortuga', 'Elefante', 'Conejo'], ['España', 'Italia', 'Japón', 'Chile', 'Marruecos', 'Noruega'], ['Madrid', 'Lima', 'Roma', 'Sevilla', 'Toledo', 'Bilbao'],
+       ['Ana', 'Carlos', 'Lucía', 'Pablo', 'Elena', 'Marta'], ['Médico', 'Bombero', 'Panadero', 'Maestro', 'Pintor', 'Carpintero'], ['Mesa', 'Silla', 'Lámpara', 'Espejo', 'Cojín', 'Toalla']],
+  en: [['Dog', 'Cat', 'Horse', 'Tiger', 'Rabbit', 'Eagle'], ['Spain', 'Italy', 'Japan', 'Chile', 'Brazil', 'Norway'], ['London', 'Paris', 'Boston', 'Dublin', 'Madrid', 'Oslo'],
+       ['Anna', 'Peter', 'Lucy', 'Tom', 'Emma', 'David'], ['Doctor', 'Baker', 'Teacher', 'Farmer', 'Pilot', 'Nurse'], ['Table', 'Chair', 'Lamp', 'Mirror', 'Pillow', 'Towel']],
+  fr: [['Chien', 'Chat', 'Cheval', 'Tigre', 'Lapin', 'Renard'], ['Espagne', 'Italie', 'Japon', 'Chili', 'Brésil', 'Maroc'], ['Paris', 'Lyon', 'Rome', 'Madrid', 'Nantes', 'Lille'],
+       ['Anne', 'Pierre', 'Lucie', 'Paul', 'Emma', 'Louis'], ['Médecin', 'Boulanger', 'Pompier', 'Pilote', 'Avocat', 'Infirmier'], ['Table', 'Chaise', 'Lampe', 'Miroir', 'Coussin', 'Serviette']],
+};
+const CHAIN_T = {
+  es: { btn: 'La cadena', title: 'La cadena', daily: 'Cadena del día', practice: 'Práctica', start: 'Empezar', need: 'empieza por', checking: 'Comprobando…',
+        rules: 'Escribe una palabra de la categoría que empiece por la última letra de la anterior. Tienes 10 segundos por eslabón. Un comodín por partida: usar la penúltima letra.',
+        short: 'Muy corta', wrong: L => `Tiene que empezar por ${L}`, repeat: 'Ya está en la cadena', wild: L => `🃏 Comodín: usa la ${L}`,
+        links: n => n === 1 ? '1 eslabón' : `${n} eslabones`, broken: w => `La cadena se rompió en «${w}»`, time: 'Se acabó el tiempo', quit: 'Partida terminada',
+        again: 'Otra vez', share: 'Compartir', copied: 'Copiado ✓', played: 'Ya has jugado la cadena de hoy', board: 'Clasificación de hoy', ph: 'escribe aquí' },
+  en: { btn: 'The chain', title: 'The chain', daily: 'Daily chain', practice: 'Practice', start: 'Start', need: 'starts with', checking: 'Checking…',
+        rules: 'Write a word in the category that starts with the last letter of the previous one. You have 10 seconds per link. One joker per game: use the second-to-last letter.',
+        short: 'Too short', wrong: L => `It must start with ${L}`, repeat: 'Already in the chain', wild: L => `🃏 Joker: use ${L}`,
+        links: n => n === 1 ? '1 link' : `${n} links`, broken: w => `The chain broke at “${w}”`, time: 'Time is up', quit: 'Game over',
+        again: 'Again', share: 'Share', copied: 'Copied ✓', played: "You've already played today's chain", board: "Today's ranking", ph: 'type here' },
+  fr: { btn: 'La chaîne', title: 'La chaîne', daily: 'Chaîne du jour', practice: 'Entraînement', start: 'Commencer', need: 'commence par', checking: 'Vérification…',
+        rules: "Écris un mot de la catégorie qui commence par la dernière lettre du précédent. Tu as 10 secondes par maillon. Un joker par partie : utiliser l'avant-dernière lettre.",
+        short: 'Trop court', wrong: L => `Il doit commencer par ${L}`, repeat: 'Déjà dans la chaîne', wild: L => `🃏 Joker : utilise ${L}`,
+        links: n => n === 1 ? '1 maillon' : `${n} maillons`, broken: w => `La chaîne s'est rompue à « ${w} »`, time: 'Temps écoulé', quit: 'Partie terminée',
+        again: 'Encore', share: 'Partager', copied: 'Copié ✓', played: 'Tu as déjà joué la chaîne du jour', board: 'Classement du jour', ph: 'écris ici' },
+};
+const chainT = () => CHAIN_T[LANG] || CHAIN_T.es;
+// letters of an answer, no accents (Ñ = N), for the first / last letter
+const chainLetters = w => claimSafeName(String(w || '').replace(/œ/gi, 'oe').replace(/æ/gi, 'ae')).replace(/[^a-z]/g, '');
+let G_chain = null;
+function chainEl(id) { return document.getElementById(id); }
+function chainPick(mode) {
+  const L = CHAIN_CATS[LANG] ? LANG : 'es', key = getDailyKey();
+  const rnd = mode === 'daily' ? mulberry32(dailySeed(key, L) ^ 0x5c4a1) : Math.random;
+  const ci = Math.floor(rnd() * CHAIN_CATS[L].length), starts = CHAIN_START[L][ci];
+  return { lang: L, key, cat: CHAIN_CATS[L][ci], first: starts[Math.floor(rnd() * starts.length)] };
+}
+function chainShow(part) { for (const p of ['intro', 'play', 'end']) chainEl('chain-' + p).style.display = p === part ? 'block' : 'none'; }
+function chainMarkKey(g) { return 'alto_chain_' + g.key + '_' + g.lang; }
+window.openChain = async (mode = 'daily') => {
+  chainStop();
+  const T = chainT(), pick = chainPick(mode);
+  G_chain = { mode, ...pick, links: [{ w: pick.first, st: 'start' }], need: '', wildUsed: false, ended: false, saved: false, deadline: 0, timer: null };
+  chainEl('chain-title').textContent = T.title;
+  chainEl('chain-sub').textContent = mode === 'daily' ? T.daily + ' · ' + recapDate(pick.key) : T.practice;
+  chainEl('chain-intro-cat').textContent = pick.cat;
+  chainEl('chain-rules').textContent = T.rules;
+  chainEl('chain-go').textContent = T.start;
+  chainEl('chain-go-practice').textContent = T.practice;
+  chainEl('chain-go-practice').style.display = mode === 'daily' ? 'block' : 'none';
+  chainEl('chain-again').textContent = T.again;
+  chainEl('chain-share').textContent = T.share;
+  chainEl('chain-inp').placeholder = T.ph;
+  chainEl('chain-list').innerHTML = '';
+  chainShow('intro');
+  chainEl('chain-ov').style.display = 'flex';
+  if (mode !== 'daily') return;
+  // one try a day: a mark on this phone, or an entry saved under this name
+  let done = null;
+  try { done = JSON.parse(localStorage.getItem(chainMarkKey(G_chain)) || 'null'); } catch (e) {}
+  const me = recapName();
+  if (!done && me) { try { done = (await get(ref(db, `chain/${G_chain.key}/${G_chain.lang}/${me}`))).val(); } catch (e) {} }
+  if (done && G_chain && G_chain.mode === 'daily') {
+    G_chain.ended = true; G_chain.saved = true; G_chain.final = recapNum(done.score);
+    chainEl('chain-score').textContent = chainT().links(G_chain.final);
+    chainEl('chain-why').textContent = chainT().played;
+    chainShow('end'); chainBoard();
+  }
+};
+window.closeChain = () => {
+  if (G_chain && !G_chain.ended && G_chain.deadline) chainEnd('quit');
+  chainStop();
+  chainEl('chain-ov').style.display = 'none';
+};
+function chainStop() { if (G_chain && G_chain.timer) { clearInterval(G_chain.timer); G_chain.timer = null; } }
+function chainNeedFrom(w) { return chainLetters(w).slice(-1); }
+window.chainStart = () => {
+  const g = G_chain; if (!g || g.deadline) return;
+  if (g.mode === 'daily') { try { localStorage.setItem(chainMarkKey(g), JSON.stringify({ score: 0, started: true })); } catch (e) {} }
+  g.need = chainNeedFrom(g.first);
+  chainEl('chain-cat').textContent = g.cat;
+  chainEl('chain-need-lbl').textContent = chainT().need;
+  chainShow('play');
+  const inp = chainEl('chain-inp'); inp.value = ''; inp.disabled = false; inp.focus();
+  chainEl('chain-msg').textContent = '';
+  chainRender(); chainTick(true);
+  g.timer = setInterval(() => chainTick(false), 100);
+};
+function chainTick(reset) {
+  const g = G_chain; if (!g || g.ended) return;
+  if (reset) g.deadline = Date.now() + CHAIN_LINK_MS;
+  const left = Math.max(0, g.deadline - Date.now()), f = chainEl('chain-bar-fill');
+  f.style.width = (left / CHAIN_LINK_MS * 100) + '%';
+  f.classList.toggle('low', left < 3000);
+  if (left <= 0) chainEnd('time');
+}
+function chainRender() {
+  const g = G_chain, T = chainT();
+  chainEl('chain-letter').textContent = (g.need || '?').toUpperCase();
+  chainEl('chain-list').innerHTML = g.links.map(l => `<span class="chain-chip ${l.st === 'start' ? 'start' : l.st === 'bad' ? 'bad' : ''}">${escHtml(l.w)}${l.st === 'wait' ? ' ⏳' : l.st === 'ok' ? ' ✅' : l.st === 'bad' ? ' ❌' : ''}</span>`).join(' → ');
+  const n = g.links.filter(l => l.st !== 'start').length;
+  chainEl('chain-count').textContent = T.links(n);
+  const last = g.links[g.links.length - 1], pen = chainLetters(last.w).slice(-2, -1);
+  const w = chainEl('chain-wild');
+  if (!g.wildUsed && !g.ended && pen && pen !== g.need) { w.textContent = T.wild(pen.toUpperCase()); w.style.display = 'block'; } else w.style.display = 'none';
+}
+window.chainWild = () => {
+  const g = G_chain; if (!g || g.ended || g.wildUsed) return;
+  const pen = chainLetters(g.links[g.links.length - 1].w).slice(-2, -1);
+  if (!pen) return;
+  g.wildUsed = true; g.need = pen; chainRender(); chainEl('chain-inp').focus();
+};
+window.chainSubmit = () => {
+  const g = G_chain, T = chainT(), inp = chainEl('chain-inp'), msg = chainEl('chain-msg');
+  if (!g || g.ended || !g.deadline) return;
+  const w = inp.value.trim().replace(/\s+/g, ' ').slice(0, 40);
+  if (!w) return;
+  if (aiTooShort(w)) { msg.textContent = T.short; return; }
+  if (chainLetters(w)[0] !== g.need) { msg.textContent = T.wrong(g.need.toUpperCase()); return; }
+  if (g.links.some(l => sameAnswerKey(l.w) === sameAnswerKey(w))) { msg.textContent = T.repeat; return; }
+  const link = { w, st: 'wait', letter: g.need };
+  g.links.push(link); g.need = chainNeedFrom(w);
+  inp.value = ''; msg.textContent = ''; inp.focus();
+  chainRender(); chainTick(true);
+  chainJudge(link);
+};
+async function chainJudge(link) {
+  const g = G_chain;
+  let v = 'valid';
+  try {
+    const mem = await memoryRead(link.w, g.cat, link.letter, g.lang, g.key);
+    if (mem) v = mem.v;
+    else {
+      const r = await dailyAICallModel(link.w, g.cat, link.letter, AI_MODELS, ...dailyBuildPromptWithWord(link.w, g.cat, link.letter));
+      v = r.verdict === 'invalid' ? 'invalid' : 'valid'; // 🤔 (robot failure) counts: the player is not punished for it
+      if (!r.error && r.model !== 'local') memoryWrite(link.w, g.cat, link.letter, g.lang, g.key, r.verdict, 'robot', r.model);
+    }
+  } catch (e) { v = 'valid'; }
+  if (G_chain !== g) return;
+  link.st = v === 'invalid' ? 'bad' : 'ok';
+  if (link.st === 'bad' && !g.ended) chainEnd('bad');
+  chainRender();
+  if (g.ended) chainFinish();
+}
+function chainEnd(why) {
+  const g = G_chain; if (!g || g.ended) return;
+  g.ended = true; g.why = why; chainStop();
+  chainEl('chain-inp').disabled = true;
+  chainEl('chain-score').textContent = chainT().checking;
+  chainEl('chain-why').textContent = '';
+  chainEl('chain-board').innerHTML = '';
+  chainShow('end'); chainRender(); chainFinish();
+}
+async function chainFinish() {
+  const g = G_chain, T = chainT();
+  if (!g || !g.ended || g.saved || g.links.some(l => l.st === 'wait')) return;
+  g.saved = true;
+  const links = g.links.filter(l => l.st !== 'start'), bad = links.findIndex(l => l.st === 'bad');
+  g.final = bad < 0 ? links.length : bad;
+  chainEl('chain-score').textContent = T.links(g.final);
+  chainEl('chain-why').textContent = bad >= 0 ? T.broken(links[bad].w) : g.why === 'time' ? T.time : T.quit;
+  if (g.mode === 'daily') {
+    try { localStorage.setItem(chainMarkKey(g), JSON.stringify({ score: g.final })); } catch (e) {}
+    const name = (document.getElementById('inp-name')?.value || localStorage.getItem('alto_name') || '').trim(), me = recapName();
+    if (me && !name.startsWith('__')) {
+      try { await set(ref(db, `chain/${g.key}/${g.lang}/${me}`), { name: name.slice(0, 40), score: g.final, wild: g.wildUsed, cat: g.cat, words: links.slice(0, 60).map(l => l.w.slice(0, 40)), ts: Date.now() }); } catch (e) { console.warn('[chain] not saved', e?.message); }
+    }
+    chainBoard();
+  }
+}
+async function chainBoard() {
+  const g = G_chain, T = chainT(), box = chainEl('chain-board'); if (!g) return;
+  let rows = [];
+  try { rows = Object.entries((await get(ref(db, `chain/${g.key}/${g.lang}`))).val() || {}); } catch (e) {}
+  if (G_chain !== g) return;
+  rows = rows.filter(([k, e]) => e && typeof e === 'object').sort((a, b) => recapNum(b[1].score) - recapNum(a[1].score) || (a[1].ts || 0) - (b[1].ts || 0)).slice(0, 10);
+  const me = recapName();
+  box.innerHTML = rows.length ? `<div class="recap-lbl" style="margin-top:10px">${escHtml(T.board)}</div>` + rows.map(([k, e], i) =>
+    `<div class="chain-row${k === me ? ' me' : ''}"><span>${i + 1}. ${escHtml(String(e.name || k).slice(0, 40))}${e.wild ? ' 🃏' : ''}</span><span>${recapNum(e.score)}</span></div>`).join('') : '';
+}
+window.shareChain = async () => {
+  const g = G_chain, T = chainT(); if (!g || g.final == null) return;
+  const head = `🔗 ${g.mode === 'daily' ? T.daily + ' · ' + recapDate(g.key) : T.title} · ${g.cat}`;
+  const bar = '🟩'.repeat(Math.min(g.final, 30)) + (g.why === 'bad' || g.links.some(l => l.st === 'bad') ? '🟥' : '');
+  const text = [head, T.links(g.final) + (g.wildUsed ? ' 🃏' : ''), bar, 'jugarenfamilia.es'].join('\n');
+  if (navigator.share) { try { await navigator.share({ text }); return; } catch (e) { if (e.name === 'AbortError') return; } }
+  try { await navigator.clipboard.writeText(text); toast(T.copied); } catch (e) { window.open('https://wa.me/?text=' + encodeURIComponent(text), '_blank'); }
+};
+
+// ── "Tu 2026" (v419, Oscar 25 Dec) ─────────────────────
+// recap/2026/{safeName}: one summary per player across languages, worked out by Claude from the daily exports
+// (tools/recap.py) and written with fb_write.py recap. The card shows only between these dates and only when
+// the name has a summary. Everything in it is player data: escHtml on the way into the page.
+const RECAP_YEAR = 2026, RECAP_FROM = '2026-12-31', RECAP_UNTIL = '2027-01-06';
+const RECAP_TXT = {
+  es: { title: 'Tu 2026 en ¡Alto!', since: d => `desde el ${d}`, played: 'Retos jugados', streak: 'Racha más larga', days: n => `${n} días seguidos`,
+        best: 'Mejor día', pts: 'puntos', letter: 'letra', total: 'Puntos en total', orig: 'Tu respuesta más original', alone: n => `nadie más la puso, entre ${n} jugadores`,
+        err: '¿Error?', won: (w, u) => `ganaste ${w} de ${u}`, share: 'Compartir', copied: 'Copiado ✓', head: '🎉 Mi 2026 en ¡Alto!' },
+  en: { title: 'Your 2026 in ¡Alto!', since: d => `since ${d}`, played: 'Dailies played', streak: 'Longest streak', days: n => `${n} days in a row`,
+        best: 'Best day', pts: 'points', letter: 'letter', total: 'Total points', orig: 'Your most original answer', alone: n => `nobody else had it, out of ${n} players`,
+        err: 'Error?', won: (w, u) => `won ${w} of ${u}`, share: 'Share', copied: 'Copied ✓', head: '🎉 My 2026 in ¡Alto!' },
+  fr: { title: 'Ton 2026 sur ¡Alto!', since: d => `depuis le ${d}`, played: 'Défis joués', streak: 'Plus longue série', days: n => `${n} jours d'affilée`,
+        best: 'Meilleur jour', pts: 'points', letter: 'lettre', total: 'Points au total', orig: 'Ta réponse la plus originale', alone: n => `personne d'autre ne l'a mise, sur ${n} joueurs`,
+        err: 'Erreur?', won: (w, u) => `${w} gagnées sur ${u}`, share: 'Partager', copied: 'Copié ✓', head: '🎉 Mon 2026 sur ¡Alto!' },
+};
+let G_recap = null, G_recapFor = null;
+function recapName() { return claimSafeName((document.getElementById('inp-name')?.value || localStorage.getItem('alto_name') || '').trim()); }
+function recapDate(d) {
+  const m = /^(\d{4})-(\d\d)-(\d\d)$/.exec(String(d || ''));
+  if (!m) return '';
+  try { return new Date(+m[1], +m[2] - 1, +m[3]).toLocaleDateString(LANG, { day: 'numeric', month: 'short' }); } catch (e) { return d; }
+}
+const recapNum = x => Math.max(0, Math.round(Number(x) || 0));
+// The summary's lines, as [icon, label, value] (plain text: escaped when drawn, as is for sharing)
+function recapLines(r) {
+  const T = RECAP_TXT[LANG] || RECAP_TXT.es, out = [];
+  const langs = Object.entries(r.langs || {}).filter(([l, n]) => ['es', 'en', 'fr'].includes(l) && recapNum(n) > 0);
+  out.push(['📅', T.played, recapNum(r.days) + (langs.length > 1 ? ' · ' + langs.map(([l, n]) => l.toUpperCase() + ' ' + recapNum(n)).join(' · ') : '')]);
+  if (recapNum(r.longest) > 1) out.push(['🔥', T.streak, T.days(recapNum(r.longest))]);
+  if (r.best && recapNum(r.best.pts) > 0) out.push(['🏅', T.best, `${recapNum(r.best.pts)} ${T.pts} · ${recapDate(r.best.date)}` + (r.best.letter ? ` · ${T.letter} ${String(r.best.letter).slice(0, 1).toUpperCase()}` : '')]);
+  if (recapNum(r.total) > 0) out.push(['💯', T.total, recapNum(r.total).toLocaleString(LANG)]);
+  if (r.orig && r.orig.w) out.push(['✨', T.orig, `«${String(r.orig.w).slice(0, 60)}» (${String(r.orig.cat || '').slice(0, 60)}, ${recapDate(r.orig.date)}) · ${T.alone(recapNum(r.orig.players))}`]);
+  if (r.err && recapNum(r.err.used) > 0) out.push(['🎯', T.err, T.won(Math.min(recapNum(r.err.won), recapNum(r.err.used)), recapNum(r.err.used))]);
+  return out;
+}
+async function maybeShowRecap() {
+  const btn = document.getElementById('btn-recap');
+  if (!btn) return;
+  const day = getDailyKey(), me = recapName();
+  if (day < RECAP_FROM || day > RECAP_UNTIL || !me) { btn.style.display = 'none'; return; }
+  if (G_recapFor !== me) {
+    G_recapFor = me; G_recap = null;
+    try { G_recap = (await get(ref(db, 'recap/' + RECAP_YEAR + '/' + me))).val(); } catch (e) { G_recap = null; }
+  }
+  document.getElementById('btn-recap-text').textContent = (RECAP_TXT[LANG] || RECAP_TXT.es).title;
+  btn.style.display = G_recap && recapNum(G_recap.days) > 0 ? 'block' : 'none';
+}
+window.openRecap = () => {
+  if (!G_recap) return;
+  const T = RECAP_TXT[LANG] || RECAP_TXT.es;
+  const name = String(G_recap.name || document.getElementById('inp-name')?.value || '').slice(0, 40);
+  document.getElementById('recap-body').innerHTML =
+    `<div class="recap-title" id="recap-title">${escHtml(T.title)}</div>`
+    + `<div class="recap-sub">${escHtml(name)}${G_recap.first ? ' · ' + escHtml(T.since(recapDate(G_recap.first))) : ''}</div>`
+    + recapLines(G_recap).map(([i, l, v]) => `<div class="recap-row"><span class="recap-ico">${i}</span><div><div class="recap-lbl">${escHtml(l)}</div><div class="recap-val">${escHtml(v)}</div></div></div>`).join('');
+  document.getElementById('btn-recap-share').textContent = T.share;
+  document.getElementById('recap-overlay').style.display = 'flex';
+};
+window.closeRecap = () => { document.getElementById('recap-overlay').style.display = 'none'; };
+window.shareRecap = async () => {
+  if (!G_recap) return;
+  const T = RECAP_TXT[LANG] || RECAP_TXT.es;
+  const text = [T.head, ...recapLines(G_recap).map(([i, l, v]) => `${i} ${l}: ${v}`), 'jugarenfamilia.es'].join('\n');
+  if (navigator.share) { try { await navigator.share({ text }); return; } catch (e) { if (e.name === 'AbortError') return; } }
+  try { await navigator.clipboard.writeText(text); toast(T.copied); } catch (e) { window.open('https://wa.me/?text=' + encodeURIComponent(text), '_blank'); }
+};
+
 // ── Themed-day rain (v389) ─────────────────────────────
 // A short shower of the day's emojis (DAILY_OVERRIDES[key].rain) on the confetti stage. Emojis only, lighter than
 // the final-score confetti, stops by itself, never while playing, none with "reduce motion".
@@ -6397,16 +6802,30 @@ function stopThemeRain() {
   G_themeRainMode = null;
   document.querySelectorAll('.theme-rain').forEach(el => el.remove());
 }
+// v418 (Oscar, 24 Dec): the rain alone, on ordinary days (the daily stays normal). A themed day's own rain wins.
+// Dates are the phone's local day, inclusive. Stops by itself after the last date.
+const SEASON_RAIN = [
+  { from: '2026-12-26', until: '2026-12-30', rain: ['🎄', '❄️', '⭐', '🎁', '🔔'] }, // Christmas
+  { from: '2026-12-31', until: '2027-01-01', rain: ['🎆', '🎉', '🥂', '✨', '🍇'] }, // New Year (the twelve grapes)
+  { from: '2027-01-02', until: '2027-01-06', rain: ['👑', '🐪', '⭐', '🎁', '✨'] }, // Reyes
+];
+function rainFor(key) {
+  const ov = DAILY_OVERRIDES[key];
+  if (ov && ov.rain && ov.categories && ov.categories[LANG]) return ov.rain;
+  if (!/^\d{4}-\d\d-\d\d$/.test(String(key || ''))) return null;
+  const s = SEASON_RAIN.find(r => key >= r.from && key <= r.until);
+  return s ? s.rain : null;
+}
 // 'home': continuous while the home screen shows (not restarted if already falling).
 // 'result': one burst per day per app open. Practice never rains.
 function maybeThemeRain(where, key) {
-  const ov = DAILY_OVERRIDES[key];
-  if (!ov || !ov.rain || !ov.categories || !ov.categories[LANG]) return;
-  if (where === 'home') { if (G_themeRainMode !== 'ambient') launchThemeRain(ov.rain, 'ambient'); return; }
+  const pieces = rainFor(key);
+  if (!pieces) return;
+  if (where === 'home') { if (G_themeRainMode !== 'ambient') launchThemeRain(pieces, 'ambient'); return; }
   const tag = where + ':' + key;
   if (_themeRainShown[tag]) return;
   _themeRainShown[tag] = true;
-  launchThemeRain(ov.rain, 'burst', 4000);
+  launchThemeRain(pieces, 'burst', 4000);
 }
 
 function stopConfetti() {
@@ -6997,14 +7416,14 @@ window.finishValidation = async () => {
   });
   cats.forEach((cat, ci) => {
     const answers = players.map(p => ({
-      p, ans:normalize((allAns[p]||{})[cat]||''),
+      p, ans:normalize((allAns[p]||{})[cat]||''), same:sameAnswerKey((allAns[p]||{})[cat]||''),
       invalid:!!G.invalidAnswers[p+'__'+cat],
     }));
     const nonEmpty = answers.filter(a=>a.ans&&!a.invalid);
-    answers.forEach(({p, ans, invalid}) => {
+    answers.forEach(({p, ans, same, invalid}) => {
       if (!ans) { rlPlayers[p].status[ci] = 'e'; return; }
       if (invalid) { rlPlayers[p].status[ci] = 'x'; return; }
-      const isDup = nonEmpty.filter(a=>a.ans===ans).length>1;
+      const isDup = nonEmpty.filter(a=>a.same===same).length>1;
       rlPlayers[p].status[ci] = isDup ? 'd' : 'u';
       rlPlayers[p].pts.answers += (isDup?50:100);
     });
@@ -8678,13 +9097,14 @@ try { const s=readSession(sessionStorage) || readSession(localStorage) || {}; co
 tryRestore();
 // v389: themed-day rain when the app opens on the home screen (a restored room switches screen and stops it)
 try { if (document.getElementById('s-home')?.classList.contains('on')) maybeThemeRain('home', getDailyKey()); } catch(e){}
+try { if (document.getElementById('s-home')?.classList.contains('on')) maybeShowRecap(); } catch(e){}
 // Ensure daily button played state wins any init timing race (especially iOS)
 setTimeout(() => updateDailyButtonDate(), 350);
 
 // Version freshness check — silently reload if a newer version is deployed
 // Runs once on load; does nothing if already on latest or if fetch fails
 (function() {
-  const RUNNING = 'v261221.413-tmp';
+  const RUNNING = 'v261226.420-tmp';
   if (sessionStorage.getItem('alto_ver_checked') === RUNNING) return; // already checked this session
   sessionStorage.setItem('alto_ver_checked', RUNNING);
   fetch(location.href, { cache: 'no-cache' })
@@ -8708,7 +9128,7 @@ syncMyGroups(); // registered + verified name: bring in groups from the name's o
 </script>
 <footer style="text-align:center;padding:1.5rem 1rem 2rem;font-family:'Special Elite',monospace;font-size:11px;color:#b0a090;letter-spacing:2px;border-top:1px dashed #d4c9b0;margin-top:2rem">
   <div style="margin-bottom:4px">JUGARENFAMILIA.ES · ¡ALTO!</div>
-  <div style="font-size: 11px;opacity:0.5">v261221.413-tmp</div>
+  <div style="font-size: 11px;opacity:0.5">v261226.420-tmp</div>
   <div id="copyright"></div>
 </footer>
 <script>document.getElementById("copyright").textContent = "© " + new Date().getFullYear() + " JugarEnFamilia.es — Todos los derechos reservados";</script>
