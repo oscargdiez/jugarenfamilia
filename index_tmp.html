@@ -146,13 +146,15 @@ h1 { font-family: 'Caveat', cursive; font-size: 32px; font-weight: 700; color: v
 .recap-lbl { font-family: 'Special Elite', monospace; font-size: 13px; color: var(--ink-muted); }
 .recap-val { font-family: 'Caveat', cursive; font-size: 20px; }
 /* v421 La cadena: a full page laid out like the daily (timer bar, letter, inputs and ranking rows are the daily's) */
-.chain-page { position: fixed; inset: 0; z-index: 2000; overflow-y: auto; -webkit-overflow-scrolling: touch; background: var(--paper);
+.chain-page { position: fixed; inset: 50px 0 0 0; z-index: 250; overflow-y: auto; -webkit-overflow-scrolling: touch; background: var(--paper);
   background-image: repeating-linear-gradient(0deg, transparent, transparent 31px, var(--paper-line) 31px, var(--paper-line) 32px); }
-.chain-inner { padding-top: calc(4px + env(safe-area-inset-top, 0px)); }
-.chain-top { display: flex; justify-content: space-between; align-items: center; min-height: 44px; margin-bottom: 4px; }
-#chain-quit { min-height: 44px; padding: 0 14px 0 0; border: none; background: transparent; font-family: 'Special Elite', monospace; font-size: 13px; color: var(--ink-muted); cursor: pointer; }
-#chain-sub { font-family: 'Special Elite', monospace; font-size: 11px; color: var(--ink-muted); }
-.chain-h1 { font-family: 'Caveat', cursive; font-size: 32px; font-weight: 700; margin-bottom: 8px; }
+.page.chain-inner { padding-top: 4px; } /* the daily's screens start 4px under the bar */
+body.iphone-mode #chain-ov { position: absolute; }
+/* v426: the daily's own header pieces (result: h1 32 + date 11; play: .lbl + date 11) */
+.chain-h1 { font-family: 'Caveat', cursive; font-size: 32px; font-weight: 700; margin-bottom: 4px; }
+.chain-date { font-family: 'Special Elite', monospace; font-size: 11px; color: var(--ink-muted); margin-bottom: 1rem; }
+.chain-playhead { display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; }
+.chain-playhead .chain-date { margin: 0; }
 .chain-cat { font-family: 'Caveat', cursive; font-size: 26px; text-align: center; }
 .chain-rules { font-family: 'Special Elite', monospace; font-size: 13px; color: var(--ink-sec); line-height: 1.5; margin-top: 6px; }
 .chain-letter { font-family: 'Caveat', cursive; font-size: 80px; font-weight: 700; color: var(--red); text-align: center; line-height: 1; margin: 0.5rem 0 0; }
@@ -163,20 +165,13 @@ h1 { font-family: 'Caveat', cursive; font-size: 32px; font-weight: 700; color: v
 #chain-bar-fill { transition: width 0.2s linear; background: var(--ink-muted); }
 #chain-bar-fill.low { background: var(--red); }
 .chain-msg.soft { color: var(--ink-muted); }
-#chain-time { margin-left: auto; font-variant-numeric: tabular-nums; }
+#chain-time { font-variant-numeric: tabular-nums; }
 #chain-intro-letter { margin: 0.25rem 0 0.25rem; }
 .chain-form button { flex: 0 0 auto; font-size: 20px; padding: 6px 14px; }
 .chain-msg { min-height: 18px; font-family: 'Special Elite', monospace; font-size: 13px; color: var(--red); text-align: center; margin: 6px 0 0; }
-.chain-meta { display: flex; justify-content: space-between; align-items: center; min-height: 32px; font-family: 'Special Elite', monospace; font-size: 13px; color: var(--ink-muted); }
-.chain-meta #chain-count { margin-left: auto; }
-.chain-score { font-family: 'Caveat', cursive; font-size: 48px; font-weight: 700; color: var(--red); text-align: center; line-height: 1.1; }
-.chain-score small { font-size: 26px; font-weight: 400; color: var(--ink-sec); }
-.chain-break { font-family: 'Special Elite', monospace; font-size: 13px; color: var(--ink-sec); text-align: center; margin-top: 2px; }
-.chain-lb-row { cursor: pointer; }
-.chain-lb-words { font-family: 'Caveat', cursive; font-size: 20px; color: var(--ink-sec); padding: 2px 10px 8px 34px; line-height: 1.3; }
-.chain-lb-words .o { color: var(--ink); }
-.chain-link-btn { display: block; margin: 8px auto 0; min-height: 32px; background: transparent; border: 0; font-family: 'Special Elite', monospace; font-size: 13px; color: var(--ink); text-decoration: underline; cursor: pointer; }
-.chain-meta .chain-link-btn { margin: 0; padding: 0; }
+.chain-meta { display: flex; justify-content: space-between; align-items: center; gap: 8px; min-height: 24px; margin-top: 6px; font-family: 'Special Elite', monospace; font-size: 13px; color: var(--ink-muted); }
+#chain-wild { font-family: 'Special Elite', monospace; font-size: 13px; color: var(--ink-muted); text-align: center; margin-top: 8px; }
+.chain-sum { text-align: right; font-family: 'Special Elite', monospace; font-size: 11px; color: var(--ink-muted); padding-top: 6px; }
 .chain-list { margin-top: 12px; }
 .chain-item { display: flex; align-items: center; gap: 8px; padding: 6px 0; border-bottom: 1px solid var(--border); }
 .chain-item:last-child { border-bottom: none; }
@@ -410,6 +405,9 @@ button.stop-btn:hover { background: var(--red-dark); }
 body.screen-home #shell-logo, body.screen-welcome #shell-logo { visibility: hidden; pointer-events: none; }
 /* Show flags on home/welcome — absolutely positioned over logo slot at content edge */
 body.screen-home #shell-flags, body.screen-welcome #shell-flags { display: flex !important; position: absolute; left: 1.25rem; }
+/* v426 La cadena opens over home: the bar shows the ¡Alto! logo (back home), like on the daily, and no flags */
+html body.chain-open #shell-flags { display: none !important; }
+html body.chain-open #shell-logo { visibility: visible; pointer-events: auto; }
 
 /* Offset page content so it doesn't hide under shell header */
 .page { max-width: 720px; margin: 0 auto; padding: 2rem 1.25rem 5rem; overflow: visible; padding-top: calc(50px + 4px); }
@@ -987,7 +985,7 @@ document.addEventListener('DOMContentLoaded', function() {
     it: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 44 30" width="28" height="19"'+S+'><rect width="44" height="30" fill="#CE2B37"/><rect width="29.5" height="30" fill="white"/><rect width="14.5" height="30" fill="#009246"/></svg>',
   };
   document.querySelectorAll('.lang-btn, #shell-flags .lang-btn, .daily-lb-lang-btn').forEach(function(btn) {
-    var m = (btn.getAttribute('onclick')||'').match(/(?:setLang|switchDailyLbLang)\('([a-z]+)'\)/);
+    var m = (btn.getAttribute('onclick')||'').match(/(?:setLang|switchDailyLbLang|chainBoard)\('([a-z]+)'\)/);
     if (m && FLAGS[m[1]]) {
       btn.innerHTML = FLAGS[m[1]];
       btn.style.padding = '2px 3px';
@@ -1135,11 +1133,10 @@ document.addEventListener('DOMContentLoaded', function() {
   <!-- v421 La cadena: a full page over home (a fixed layer, not a screen: still 12 screens), laid out like the daily -->
   <div id="chain-ov" class="chain-page" style="display:none" role="dialog" aria-modal="true" aria-labelledby="chain-title">
     <div class="page chain-inner">
-      <div class="chain-top">
-        <button id="chain-quit" onclick="closeChain()">Salir</button>
-        <span id="chain-sub"></span>
+      <div id="chain-head">
+        <h1 class="chain-h1" id="chain-title">La cadena</h1>
+        <p class="chain-date" id="chain-sub"></p>
       </div>
-      <h1 class="chain-h1" id="chain-title">La cadena</h1>
       <div id="chain-intro">
         <div class="card">
           <div class="chain-cat" id="chain-intro-cat"></div>
@@ -1147,10 +1144,12 @@ document.addEventListener('DOMContentLoaded', function() {
           <p class="chain-rules" id="chain-rules"></p>
         </div>
         <button class="pri" id="chain-go" onclick="chainStart()" style="width:100%;font-size:20px;padding:14px;margin-top:12px">Empezar →</button>
-        <button id="chain-go-practice" onclick="openChain('practice')" class="chain-link-btn">Práctica</button>
+        <button onclick="closeChain()" class="chain-home" style="width:100%;font-size:20px;padding:12px;margin-top:12px;border:1.5px solid var(--border);border-radius:var(--radius);background:transparent;font-family:'Caveat',cursive;cursor:pointer">← Volver al inicio</button>
       </div>
       <div id="chain-play" style="display:none">
+        <div class="chain-playhead"><span class="lbl" id="chain-play-label">La cadena</span><span class="chain-date" id="chain-play-date"></span></div>
         <div class="daily-timer-bar"><div class="daily-timer-bar-fill" id="chain-bar-fill" style="width:100%"></div></div>
+        <div class="chain-meta"><span id="chain-count"></span><span id="chain-errs"></span><span id="chain-time"></span></div>
         <div class="chain-letter" id="chain-letter">A</div>
         <div class="chain-cat" id="chain-cat"></div>
         <div class="card">
@@ -1160,16 +1159,21 @@ document.addEventListener('DOMContentLoaded', function() {
           </form>
         </div>
         <div class="chain-msg" id="chain-msg"></div>
-        <div class="chain-meta"><span id="chain-wild" style="display:none"></span><span id="chain-count"></span></div>
-        <div class="chain-meta"><span id="chain-errs"></span><span id="chain-time"></span></div>
+        <div id="chain-wild" style="display:none"></div>
       </div>
       <div id="chain-end" style="display:none">
-        <div class="chain-score" id="chain-score"></div>
-        <div class="chain-break" id="chain-break"></div>
-        <div class="chain-msg soft" id="chain-why"></div>
-        <div id="chain-board-wrap" style="display:none">
-          <div style="display:flex;justify-content:space-between;align-items:center;margin:14px 0 6px">
-            <span class="lbl" id="chain-board-title">Clasificación de hoy</span>
+        <div class="card" style="margin-bottom:1rem">
+          <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px">
+            <span class="lbl" id="chain-your">tu cadena</span>
+            <span style="font-family:'Special Elite',monospace;font-size:16px;color:var(--red);line-height:1;position:relative;top:2px" id="chain-score">0 pts</span>
+          </div>
+          <div id="chain-res-list"></div>
+          <div class="chain-sum"><span id="chain-break"></span><br><span id="chain-why"></span></div>
+          <div style="margin-top:6px"><button onclick="shareChain()" id="chain-share" style="font-family:'Special Elite',monospace;font-size:11px;padding:2px 7px;border:1px solid var(--border);border-radius:4px;background:transparent;cursor:pointer;color:var(--ink-sec);line-height:1">Compartir</button></div>
+        </div>
+        <div class="card" id="chain-board-wrap" style="display:none">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px">
+            <p class="lbl" id="chain-board-title" style="margin:0">clasificación</p>
             <div style="display:flex;gap:4px;align-items:center">
               <button class="daily-lb-lang-btn chain-lb-lang" data-lang="es" onclick="chainBoard('es')" title="Español">🇪🇸</button>
               <button class="daily-lb-lang-btn chain-lb-lang" data-lang="en" onclick="chainBoard('en')" title="English">🇬🇧</button>
@@ -1178,8 +1182,8 @@ document.addEventListener('DOMContentLoaded', function() {
           </div>
           <div id="chain-board"></div>
         </div>
-        <button class="pri" onclick="shareChain()" id="chain-share" style="width:100%;font-size:20px;padding:14px;margin-top:12px">Compartir</button>
-        <button id="chain-again" class="chain-link-btn" onclick="openChain('practice')">Otra vez</button>
+        <button id="chain-again" onclick="openChain('practice')" style="width:100%;font-size:20px;padding:12px;margin-top:12px;border:1.5px solid var(--border);border-radius:var(--radius);background:transparent;font-family:'Caveat',cursive;cursor:pointer">✏️ Práctica</button>
+        <button onclick="closeChain()" class="chain-home" style="width:100%;font-size:20px;padding:12px;margin-top:12px;border:1.5px solid var(--border);border-radius:var(--radius);background:transparent;font-family:'Caveat',cursive;cursor:pointer">← Volver al inicio</button>
       </div>
       <div class="card chain-list" id="chain-list" style="display:none"></div>
     </div>
@@ -2474,6 +2478,7 @@ function updateShellHeader(screenId) {
 
 // Called when user taps the ¡Alto! logo in the shell header
 window.shellLogoClick = function() {
+  if (document.body.classList.contains('chain-open')) { chainLogoClick(); return; } // v426
   if (G.screen === 'leaderboard') { lbBack(); return; }
   // Join screen: not in the room yet, so just go home and drop ?room= so a refresh doesn't reopen it (Session 27)
   if (G.screen === 'quickjoin') {
@@ -6544,19 +6549,19 @@ const CHAIN_T = {
         short: 'Muy corta', wrong: L => `Tiene que empezar por ${L}`, repeat: 'Ya está en la cadena', wait: 'Espera: comprobando la anterior', bad: w => `«${w}» no vale · −5 s`,
         wild: (L, n) => `${'🃏'.repeat(n)} Comodín: también vale la ${L}`, wrongWild: (L, P) => `Tiene que empezar por ${L} (o ${P} con comodín)`, links: n => n === 1 ? '1 eslabón' : `${n} eslabones`, errs: n => n === 1 ? '1 error' : `${n} errores`,
         time: 'Se acabó el tiempo', quit: 'Partida terminada', again: 'Otra vez', share: 'Compartir', copied: 'Copiado ✓', played: 'Ya has jugado la cadena de hoy',
-        board: 'Clasificación de hoy', pts: 'puntos', origN: n => `${n} ✨`, onlyPlayed: 'Juega la cadena de hoy en ese idioma para ver sus palabras', nobody: 'Nadie ha jugado todavía', ph: 'escribe aquí', quitBtn: 'Salir' },
+        yours: 'tu cadena', leave: '¿Salir? Se acaba tu cadena de hoy.', pts: 'pts', origN: n => `${n} ✨`, onlyPlayed: 'Juega la cadena de hoy en ese idioma para ver sus palabras', nobody: 'Nadie ha jugado todavía', ph: 'escribe aquí' },
   en: { btn: 'The chain', title: 'The chain', daily: 'Daily chain', practice: 'Practice', start: 'Start →', startsWith: 'starts with', checking: 'checking…',
         rules: 'You have 2 minutes. The first word starts with this letter; each next one starts with the last letter of the one before. Each mistake costs 5 seconds. Two jokers per game: the second-to-last letter works too.',
         short: 'Too short', wrong: L => `It must start with ${L}`, repeat: 'Already in the chain', wait: 'Wait: checking the last one', bad: w => `“${w}” doesn't count · −5 s`,
         wild: (L, n) => `${'🃏'.repeat(n)} Joker: ${L} works too`, wrongWild: (L, P) => `It must start with ${L} (or ${P} with a joker)`, links: n => n === 1 ? '1 link' : `${n} links`, errs: n => n === 1 ? '1 mistake' : `${n} mistakes`,
         time: 'Time is up', quit: 'Game over', again: 'Again', share: 'Share', copied: 'Copied ✓', played: "You've already played today's chain",
-        board: "Today's ranking", pts: 'points', origN: n => `${n} ✨`, onlyPlayed: "Play today's chain in that language to see their words", nobody: 'Nobody has played yet', ph: 'type here', quitBtn: 'Leave' },
+        yours: 'your chain', leave: "Leave? Today's chain ends here.", pts: 'pts', origN: n => `${n} ✨`, onlyPlayed: "Play today's chain in that language to see their words", nobody: 'Nobody has played yet', ph: 'type here' },
   fr: { btn: 'La chaîne', title: 'La chaîne', daily: 'Chaîne du jour', practice: 'Entraînement', start: 'Commencer →', startsWith: 'commence par', checking: 'vérification…',
         rules: "Tu as 2 minutes. Le premier mot commence par cette lettre ; chacun des suivants, par la dernière lettre du précédent. Chaque erreur coûte 5 secondes. Deux jokers par partie : l'avant-dernière lettre marche aussi.",
         short: 'Trop court', wrong: L => `Il doit commencer par ${L}`, repeat: 'Déjà dans la chaîne', wait: 'Attends : vérification du précédent', bad: w => `« ${w} » ne compte pas · −5 s`,
         wild: (L, n) => `${'🃏'.repeat(n)} Joker : ${L} marche aussi`, wrongWild: (L, P) => `Il doit commencer par ${L} (ou ${P} avec un joker)`, links: n => n === 1 ? '1 maillon' : `${n} maillons`, errs: n => n === 1 ? '1 erreur' : `${n} erreurs`,
         time: 'Temps écoulé', quit: 'Partie terminée', again: 'Encore', share: 'Partager', copied: 'Copié ✓', played: 'Tu as déjà joué la chaîne du jour',
-        board: 'Classement du jour', pts: 'points', origN: n => `${n} ✨`, onlyPlayed: 'Joue la chaîne du jour dans cette langue pour voir ses mots', nobody: "Personne n'a encore joué", ph: 'écris ici', quitBtn: 'Quitter' },
+        yours: 'ta chaîne', leave: 'Quitter ? Ta chaîne du jour se termine.', pts: 'pts', origN: n => `${n} ✨`, onlyPlayed: 'Joue la chaîne du jour dans cette langue pour voir ses mots', nobody: "Personne n'a encore joué", ph: 'écris ici' },
 };
 const chainT = () => CHAIN_T[LANG] || CHAIN_T.es;
 // letters of an answer, no accents (Ñ = N), for the first / last letter
@@ -6571,8 +6576,8 @@ function chainPick(mode) {
 }
 function chainShow(part) {
   for (const p of ['intro', 'play', 'end']) chainEl('chain-' + p).style.display = p === part ? 'block' : 'none';
-  chainEl('chain-title').style.display = part === 'play' ? 'none' : 'block';
-  chainEl('chain-list').style.display = part === 'intro' ? 'none' : 'block';
+  chainEl('chain-head').style.display = part === 'play' ? 'none' : 'block';
+  chainEl('chain-list').style.display = part === 'play' ? 'block' : 'none';
 }
 function chainMarkKey(g) { return 'alto_chain_' + g.key + '_' + g.lang; }
 const chainClock = ms => { const s = Math.max(0, Math.ceil(ms / 1000)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
@@ -6581,23 +6586,25 @@ window.openChain = async (mode = 'daily') => {
   const T = chainT(), pick = chainPick(mode);
   G_chain = { mode, ...pick, links: [], need: pick.letter, errors: 0, seq: '', pending: null, wilds: 0, ended: false, saved: false, deadline: 0, timer: null };
   chainEl('chain-title').textContent = T.title;
-  chainEl('chain-sub').textContent = mode === 'daily' ? T.daily + ' · ' + recapDate(pick.key) : T.practice;
+  const dateTxt = mode === 'daily' ? getDailyDateString() : T.practice; // the daily's date format
+  chainEl('chain-sub').textContent = dateTxt; chainEl('chain-play-date').textContent = dateTxt;
+  chainEl('chain-play-label').textContent = T.title;
+  chainEl('chain-your').textContent = T.yours;
   chainEl('chain-intro-cat').textContent = pick.cat;
   chainEl('chain-intro-letter').textContent = pick.letter.toUpperCase();
   chainEl('chain-rules').textContent = T.rules;
   chainEl('chain-go').textContent = T.start;
-  chainEl('chain-go-practice').textContent = T.practice;
-  chainEl('chain-go-practice').style.display = 'none'; // v425: Práctica has its own button on home
-  chainEl('chain-again').textContent = mode === 'daily' ? T.practice : T.again;
-  chainEl('chain-board-title').textContent = T.board;
+  chainEl('chain-again').textContent = '✏️ ' + (mode === 'daily' ? T.practice : T.again);
+  document.querySelectorAll('#chain-ov .chain-home').forEach(b => { b.textContent = dl().backHome; });
+  chainEl('chain-board-title').textContent = dl().leaderboard;
+  chainEl('chain-res-list').innerHTML = ''; chainEl('chain-why').textContent = '';
   chainEl('chain-board-wrap').style.display = 'none';
   chainEl('chain-break').textContent = '';
   chainEl('chain-share').textContent = T.share;
   chainEl('chain-inp').placeholder = T.ph;
-  chainEl('chain-quit').textContent = T.quitBtn;
   chainEl('chain-list').innerHTML = '';
   chainShow('intro');
-  chainEl('chain-ov').style.display = 'block'; chainEl('chain-ov').scrollTop = 0;
+  chainEl('chain-ov').style.display = 'block'; chainEl('chain-ov').scrollTop = 0; document.body.classList.add('chain-open');
   if (mode !== 'daily') return;
   // one try a day: a mark on this phone, or an entry saved under this name
   let done = null;
@@ -6618,7 +6625,13 @@ window.openChain = async (mode = 'daily') => {
 window.closeChain = () => {
   if (G_chain && !G_chain.ended && G_chain.deadline) chainEnd('quit');
   chainStop();
-  chainEl('chain-ov').style.display = 'none';
+  chainEl('chain-ov').style.display = 'none'; document.body.classList.remove('chain-open');
+};
+// the ¡Alto! logo while La cadena is open: home, like the daily; a daily chain in progress asks first (it is your one try)
+window.chainLogoClick = () => {
+  const g = G_chain;
+  if (g && g.mode === 'daily' && g.deadline && !g.ended && !confirm(chainT().leave)) return;
+  closeChain();
 };
 function chainStop() { if (G_chain && G_chain.timer) { clearInterval(G_chain.timer); G_chain.timer = null; } }
 function chainMsg(text, soft) { const m = chainEl('chain-msg'); m.textContent = text || ''; m.classList.toggle('soft', !!soft); }
@@ -6648,6 +6661,9 @@ function chainRender() {
   if (g.pending) rows.push({ w: g.pending.w, st: 'wait' });
   // newest first, so the input above never moves
   chainEl('chain-list').innerHTML = rows.reverse().map(l => `<div class="chain-item"><span class="chain-w">${escHtml(l.w)}</span><span class="chain-st">${l.st === 'wait' ? '⏳' : l.st === 'orig' ? '✨' : '✅'}</span></div>`).join('');
+  chainEl('chain-res-list').innerHTML = g.ended ? g.links.map(l => { const o = g.origKeys && g.origKeys.has(sameAnswerKey(l.w));
+    return `<div class="daily-result-row chain-res-row"><span class="daily-result-word">${escHtml(l.w)}</span><span class="daily-result-ai">✅</span><span class="daily-result-pts">+${CHAIN_LINK_PTS}</span><span class="daily-result-orig">${o ? '+' + CHAIN_ORIG_PTS + '✨' : ''}</span></div>`; }).join('')
+    || `<div class="lb-empty">—</div>` : '';
   chainEl('chain-count').textContent = T.links(g.links.length);
   chainEl('chain-errs').textContent = g.errors ? T.errs(g.errors) : '';
   const pen = chainPen(g), w = chainEl('chain-wild');
@@ -6727,7 +6743,7 @@ async function chainFinish() {
 function chainScore() {
   const g = G_chain, T = chainT(), orig = g.origKeys ? g.links.filter(l => g.origKeys.has(sameAnswerKey(l.w))).length : 0;
   g.points = g.final * CHAIN_LINK_PTS + orig * CHAIN_ORIG_PTS;
-  chainEl('chain-score').innerHTML = `${escHtml(g.points.toLocaleString(LANG))} <small>${escHtml(T.pts)}</small>`;
+  chainEl('chain-score').textContent = g.points + ' pts';
   chainEl('chain-break').textContent = [T.links(g.final), orig ? T.origN(orig) : '', g.errors ? T.errs(g.errors) : '', g.wilds ? '🃏'.repeat(g.wilds) : ''].filter(Boolean).join(' · ');
 }
 // a day's board for one language: originality (a ✅ word nobody else in that board used) and points, recounted on read
@@ -6752,27 +6768,32 @@ window.chainBoard = async (lang) => {
   const rows = chainRank(entries), me = recapName();
   if (lang === g.lang) { const mine = rows.find(r => r.k === me); g.origKeys = mine ? mine.orig : new Set(); chainScore(); chainRender(); }
   g.boardRows = rows;
-  const box = chainEl('chain-board');
-  box.innerHTML = rows.length ? rows.slice(0, 20).map((r, i) =>
-    `<div class="daily-lb-row chain-lb-row" onclick="chainShowWords(${i})"${r.k === me ? ' style="border:1.5px solid var(--border-strong)"' : ''}><span class="daily-lb-rank">${i + 1}</span><span class="daily-lb-name">${escHtml(String(r.e.name || r.k).slice(0, 40))}${r.e.wild ? ' ' + '🃏'.repeat(r.e.wild === true ? 1 : Math.min(CHAIN_WILDS, recapNum(r.e.wild))) : ''}</span>`
-    + `<span class="daily-lb-orig">${recapNum(r.e.score)} 🔗${r.orig.size ? ' · ' + r.orig.size + ' ✨' : ''}</span><span class="daily-lb-score">${escHtml(r.pts.toLocaleString(LANG))}</span></div><div class="chain-lb-words" id="chain-words-${i}" style="display:none"></div>`).join('')
-    : `<div class="chain-msg soft">${escHtml(T.nobody)}</div>`;
+  const box = chainEl('chain-board'), medals = ['🥇', '🥈', '🥉'], ranks = [];
+  { let r = 0, prev = null; rows.forEach((x, i) => { if (x.pts !== prev) { r++; prev = x.pts; } ranks[i] = r; }); }
+  box.innerHTML = rows.length ? rows.slice(0, 20).map((r, i) => {
+    const wild = r.e.wild ? ' ' + '🃏'.repeat(r.e.wild === true ? 1 : Math.min(CHAIN_WILDS, recapNum(r.e.wild))) : '';
+    return `<div class="daily-lb-row chain-lb-row${r.k === me ? ' daily-lb-me' : ''}" id="chain-row-${i}" onclick="chainShowWords(${i})">`
+      + `<span class="daily-lb-rank">${medals[ranks[i] - 1] || ranks[i]}</span><span class="daily-lb-name">${escHtml(String(r.e.name || r.k).slice(0, 40))}${wild}</span>`
+      + `<span class="daily-lb-score">${r.pts} pts</span>${r.orig.size ? `<span class="daily-lb-speed">(+${r.orig.size * CHAIN_ORIG_PTS}✨)</span>` : ''}<span class="daily-lb-chevron">▶</span></div>`
+      + `<div class="daily-lb-answers" id="chain-words-${i}"></div>`; }).join('')
+    : `<div class="lb-empty">${escHtml(T.nobody)}</div>`;
 };
-// tap a row: that player's chain (✨ on the originals), only once you have played that language's chain today
+// tap a row: that player's chain like the daily's answer panel (✨ on the originals), only once you have played that language today
 window.chainShowWords = (i) => {
-  const g = G_chain, T = chainT(), r = g && g.boardRows && g.boardRows[i], box = chainEl('chain-words-' + i);
+  const g = G_chain, T = chainT(), r = g && g.boardRows && g.boardRows[i], box = chainEl('chain-words-' + i), row = chainEl('chain-row-' + i);
   if (!r || !box) return;
-  if (box.style.display !== 'none') { box.style.display = 'none'; return; }
+  if (box.classList.contains('open')) { box.classList.remove('open'); row && row.classList.remove('expanded'); return; }
   box.innerHTML = chainPlayedLang(g, g.boardLang)
-    ? (r.words.map(w => `<span class="${r.orig.has(sameAnswerKey(w)) ? 'o' : ''}">${escHtml(w)}${r.orig.has(sameAnswerKey(w)) ? ' ✨' : ''}</span>`).join(' → ') || '—')
-    : `<span class="chain-msg soft">${escHtml(T.onlyPlayed)}</span>`;
-  box.style.display = 'block';
+    ? (r.words.map(w => { const o = r.orig.has(sameAnswerKey(w));
+        return `<div class="daily-lb-answer-row"><span class="daily-lb-answer-val">${escHtml(w)}</span><span class="daily-lb-answer-ai">✅</span><span class="daily-lb-answer-pts">+${CHAIN_LINK_PTS}</span>${o ? `<span class="daily-lb-orig">+${CHAIN_ORIG_PTS}✨</span>` : ''}</div>`; }).join('') || `<div class="lb-empty">—</div>`)
+    : `<div class="lb-empty">${escHtml(T.onlyPlayed)}</div>`;
+  box.classList.add('open'); row && row.classList.add('expanded');
 };
 window.shareChain = async () => {
   const g = G_chain, T = chainT(); if (!g || g.final == null) return;
   const head = `🔗 ${g.mode === 'daily' ? T.daily + ' · ' + recapDate(g.key) : T.title} · ${g.cat} · ${g.letter.toUpperCase()}`;
   const bar = (g.seq || '').slice(0, 40).replace(/o/g, '🟩').replace(/x/g, '🟥');
-  const text = [head, `${(g.points || g.final * CHAIN_LINK_PTS).toLocaleString(LANG)} ${T.pts} · ` + chainEl('chain-break').textContent, bar, 'jugarenfamilia.es'].filter(Boolean).join('\n');
+  const text = [head, `${g.points || g.final * CHAIN_LINK_PTS} pts · ` + chainEl('chain-break').textContent, bar, 'jugarenfamilia.es'].filter(Boolean).join('\n');
   if (navigator.share) { try { await navigator.share({ text }); return; } catch (e) { if (e.name === 'AbortError') return; } }
   try { await navigator.clipboard.writeText(text); toast(T.copied); } catch (e) { window.open('https://wa.me/?text=' + encodeURIComponent(text), '_blank'); }
 };
@@ -9204,7 +9225,7 @@ setTimeout(() => updateDailyButtonDate(), 350);
 // Version freshness check — silently reload if a newer version is deployed
 // Runs once on load; does nothing if already on latest or if fetch fails
 (function() {
-  const RUNNING = 'v261226.425-tmp';
+  const RUNNING = 'v261226.426-tmp';
   if (sessionStorage.getItem('alto_ver_checked') === RUNNING) return; // already checked this session
   sessionStorage.setItem('alto_ver_checked', RUNNING);
   fetch(location.href, { cache: 'no-cache' })
@@ -9228,7 +9249,7 @@ syncMyGroups(); // registered + verified name: bring in groups from the name's o
 </script>
 <footer style="text-align:center;padding:1.5rem 1rem 2rem;font-family:'Special Elite',monospace;font-size:11px;color:#b0a090;letter-spacing:2px;border-top:1px dashed #d4c9b0;margin-top:2rem">
   <div style="margin-bottom:4px">JUGARENFAMILIA.ES · ¡ALTO!</div>
-  <div style="font-size: 11px;opacity:0.5">v261226.425-tmp</div>
+  <div style="font-size: 11px;opacity:0.5">v261226.426-tmp</div>
   <div id="copyright"></div>
 </footer>
 <script>document.getElementById("copyright").textContent = "© " + new Date().getFullYear() + " JugarEnFamilia.es — Todos los derechos reservados";</script>
