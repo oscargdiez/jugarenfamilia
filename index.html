@@ -1806,7 +1806,7 @@ window.setLang = function(lang) {
 window.applyLang = function() {
   try { renderNews(); } catch(e) { /* NEWS not initialised yet during early startup: the init call renders it */ }
   try { if (document.getElementById('s-home')?.classList.contains('on')) maybeShowRecap(); } catch(e) { /* v419: recap label in the new language */ }
-  try { document.getElementById('btn-chain-text').textContent = chainT().btn; document.getElementById('btn-chain-practice-text').textContent = chainT().practice; document.getElementById('lbl-chain-sub').textContent = chainT().sub; } catch(e) { /* v420, v425 */ }
+  try { document.getElementById('btn-chain-text').textContent = chainT().btn; document.getElementById('btn-chain-practice-text').textContent = chainT().practice; updateChainButton(); } catch(e) { /* v420, v425 */ }
   function s(id, txt, ph) {
     const el = document.getElementById(id);
     if (!el) return;
@@ -5159,6 +5159,7 @@ function updateDailyButtonDate() {
     if (btn) btn.style.opacity = '1';
   }
   if (!played && sub && chilledRule(key)) sub.textContent = chilledT().badge; // v401
+  updateChainButton();
 }
 
 // Fetch which langs the current player has played today — device-independent.
@@ -5168,6 +5169,7 @@ async function fetchPlayedState(safeName) {
   if (!safeName) return;
   const key = getDailyKey();
   _playedLangs = {}; // reset cache for this name
+  chainFetchPlayed(safeName);
   try {
     const playedSnap = await get(ref(db, 'names/' + safeName + '/played/' + key));
     const playedVal = playedSnap.exists() ? playedSnap.val() : {};
@@ -6556,19 +6558,19 @@ const CHAIN_CATS = {
 // starting letters: common ones only (no Ñ, Q, X, Y, Z, K, W, J...)
 const CHAIN_LETTERS = { es: 'ABCDEFGLMNOPRST', en: 'ABCDEFGHLMNPRST', fr: 'ABCDEFGLMNPRST' };
 const CHAIN_T = {
-  es: { btn: 'La cadena', sub: 'BETA · UNA CADENA AL DÍA', title: 'La cadena', daily: 'Cadena del día', practice: 'Práctica', start: 'Empezar →', startsWith: 'empieza por', checking: 'comprobando…',
+  es: { btn: 'La cadena', beta: 'BETA', sub: 'UNA CADENA AL DÍA', subDone: '✅ ¡Hecho! Ver puntuación', subRun: '⏳ Toca para seguir', title: 'La cadena', daily: 'Cadena del día', practice: 'Práctica', start: 'Empezar →', startsWith: 'empieza por', checking: 'comprobando…',
         rules: 'Tienes 2 minutos. La primera palabra empieza por esta letra; cada una de las siguientes, por la última letra de la anterior. Cada error te quita 5 segundos. Dos comodines por partida: también vale la penúltima letra.',
         short: 'Muy corta', same: x => `«${x}» ya está en la cadena`, unsaved: 'Sin conexión: se guardará cuando vuelvas a abrir La cadena', wrong: L => `Tiene que empezar por ${L}`, repeat: 'Ya está en la cadena', wait: 'Espera: comprobando la anterior', bad: w => `«${w}» no vale · −5 s`,
         wild: (L, n) => `${'🃏'.repeat(n)} Comodín: también vale la ${L}`, wrongWild: (L, P) => `Tiene que empezar por ${L} (o ${P} con comodín)`, links: n => n === 1 ? '1 eslabón' : `${n} eslabones`, errs: n => n === 1 ? '1 error' : `${n} errores`,
         time: 'Se acabó el tiempo', quit: 'Partida terminada', again: 'Otra vez', share: 'Compartir', copied: 'Copiado ✓', played: 'Ya has jugado la cadena de hoy',
         yours: 'tu cadena', leave: '¿Salir? Se acaba tu cadena de hoy.', pts: 'pts', origN: n => `${n} ✨`, onlyPlayed: 'Juega la cadena de hoy en ese idioma para ver sus palabras', nobody: 'Nadie ha jugado todavía', ph: 'escribe aquí' },
-  en: { btn: 'The chain', sub: 'BETA · ONE CHAIN A DAY', title: 'The chain', daily: 'Daily chain', practice: 'Practice', start: 'Start →', startsWith: 'starts with', checking: 'checking…',
+  en: { btn: 'The chain', beta: 'BETA', sub: 'ONE CHAIN A DAY', subDone: '✅ Done! See score', subRun: '⏳ Tap to continue', title: 'The chain', daily: 'Daily chain', practice: 'Practice', start: 'Start →', startsWith: 'starts with', checking: 'checking…',
         rules: 'You have 2 minutes. The first word starts with this letter; each next one starts with the last letter of the one before. Each mistake costs 5 seconds. Two jokers per game: the second-to-last letter works too.',
         short: 'Too short', same: x => `“${x}” is already in the chain`, unsaved: 'No connection: it will be saved when you open The chain again', wrong: L => `It must start with ${L}`, repeat: 'Already in the chain', wait: 'Wait: checking the last one', bad: w => `“${w}” doesn't count · −5 s`,
         wild: (L, n) => `${'🃏'.repeat(n)} Joker: ${L} works too`, wrongWild: (L, P) => `It must start with ${L} (or ${P} with a joker)`, links: n => n === 1 ? '1 link' : `${n} links`, errs: n => n === 1 ? '1 mistake' : `${n} mistakes`,
         time: 'Time is up', quit: 'Game over', again: 'Again', share: 'Share', copied: 'Copied ✓', played: "You've already played today's chain",
         yours: 'your chain', leave: "Leave? Today's chain ends here.", pts: 'pts', origN: n => `${n} ✨`, onlyPlayed: "Play today's chain in that language to see their words", nobody: 'Nobody has played yet', ph: 'type here' },
-  fr: { btn: 'La chaîne', sub: 'BÊTA · UNE CHAÎNE PAR JOUR', title: 'La chaîne', daily: 'Chaîne du jour', practice: 'Pratique', start: 'Commencer →', startsWith: 'commence par', checking: 'vérification…',
+  fr: { btn: 'La chaîne', beta: 'BÊTA', sub: 'UNE CHAÎNE PAR JOUR', subDone: '✅ Fait\u00a0! Voir le score', subRun: '⏳ Touche pour continuer', title: 'La chaîne', daily: 'Chaîne du jour', practice: 'Pratique', start: 'Commencer →', startsWith: 'commence par', checking: 'vérification…',
         rules: "Tu as 2 minutes. Le premier mot commence par cette lettre ; chacun des suivants, par la dernière lettre du précédent. Chaque erreur coûte 5 secondes. Deux jokers par partie : l'avant-dernière lettre marche aussi.",
         short: 'Trop court', same: x => `« ${x} » est déjà dans la chaîne`, unsaved: 'Pas de connexion : elle sera enregistrée quand tu rouvriras La chaîne', wrong: L => `Il doit commencer par ${L}`, repeat: 'Déjà dans la chaîne', wait: 'Attends : vérification du précédent', bad: w => `« ${w} » ne compte pas · −5 s`,
         wild: (L, n) => `${'🃏'.repeat(n)} Joker : ${L} marche aussi`, wrongWild: (L, P) => `Il doit commencer par ${L} (ou ${P} avec un joker)`, links: n => n === 1 ? '1 maillon' : `${n} maillons`, errs: n => n === 1 ? '1 erreur' : `${n} erreurs`,
@@ -6625,6 +6627,24 @@ async function chainSend(path, entry) {
 }
 async function chainFlush() { await Promise.all(Object.entries(chainUnsaved()).map(([path, entry]) => chainSend(path, entry))); }
 const chainClock = ms => { const s = Math.max(0, Math.ceil(ms / 1000)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
+// v431 (Oscar): the home button says when today's chain is played or half-finished, like the daily's. BETA stays in front.
+let _chainPlayed = {}, _chainBtnTimer = null; // {me, key, es, en, fr}: played on any device
+function updateChainButton() {
+  const sub = document.getElementById('lbl-chain-sub'), btn = document.getElementById('btn-chain');
+  if (!sub || !btn) return;
+  const T = chainT(), lang = CHAIN_CATS[LANG] ? LANG : 'es', key = getDailyKey(), mark = chainMark({ key, lang });
+  const left = mark && mark.run ? Math.min(Number(mark.run.deadline) - Date.now() || 0, CHAIN_GAME_MS) : 0;
+  const running = left > 0, played = !running && (!!mark || (_chainPlayed.key === key && !!_chainPlayed[lang]));
+  sub.textContent = T.beta + ' · ' + (running ? T.subRun : played ? T.subDone : T.sub);
+  btn.style.opacity = played ? '0.75' : '1';
+  clearTimeout(_chainBtnTimer);
+  if (running) _chainBtnTimer = setTimeout(updateChainButton, left + 100); // the time runs out while on the home page
+}
+async function chainFetchPlayed(me) {
+  const key = getDailyKey(), o = _chainPlayed = { me, key };
+  await Promise.all(['es', 'en', 'fr'].map(async l => { try { o[l] = (await get(ref(db, `chain/${key}/${l}/${me}/score`))).exists(); } catch (e) {} }));
+  if (_chainPlayed === o) updateChainButton();
+}
 let _chainOpening = false;
 window.openChain = async (mode = 'daily') => {
   let name = '', me = '';
@@ -6687,6 +6707,7 @@ window.closeChain = () => {
   if (G_chain && !G_chain.ended && G_chain.deadline) chainEnd('quit');
   chainStop();
   chainEl('chain-ov').style.display = 'none'; document.body.classList.remove('chain-open');
+  updateChainButton();
 };
 // the ¡Alto! logo while La cadena is open: home, like the daily; a daily chain in progress asks first (it is your one try)
 window.chainLogoClick = () => {
@@ -8952,7 +8973,7 @@ function scheduleNameCheck(name) {
   pill.style.display = 'none';
   _claimState = null;
   // Reset played cache immediately so buttons don't show stale state for old name
-  _playedLangs = {};
+  _playedLangs = {}; _chainPlayed = {};
   updateDailyButtonDate();
   if (!name || name.length < 2) return;
   _claimDebounceTimer = setTimeout(() => {
@@ -9308,7 +9329,7 @@ setTimeout(() => updateDailyButtonDate(), 350);
 // Version freshness check — silently reload if a newer version is deployed
 // Runs once on load; does nothing if already on latest or if fetch fails
 (function() {
-  const RUNNING = 'v261226.430';
+  const RUNNING = 'v261226.431';
   if (sessionStorage.getItem('alto_ver_checked') === RUNNING) return; // already checked this session
   sessionStorage.setItem('alto_ver_checked', RUNNING);
   fetch(location.href, { cache: 'no-cache' })
@@ -9332,7 +9353,7 @@ syncMyGroups(); // registered + verified name: bring in groups from the name's o
 </script>
 <footer style="text-align:center;padding:1.5rem 1rem 2rem;font-family:'Special Elite',monospace;font-size:11px;color:#b0a090;letter-spacing:2px;border-top:1px dashed #d4c9b0;margin-top:2rem">
   <div style="margin-bottom:4px">JUGARENFAMILIA.ES · ¡ALTO!</div>
-  <div style="font-size: 11px;opacity:0.5">v261226.430</div>
+  <div style="font-size: 11px;opacity:0.5">v261226.431</div>
   <div id="copyright"></div>
 </footer>
 <script>document.getElementById("copyright").textContent = "© " + new Date().getFullYear() + " JugarEnFamilia.es — Todos los derechos reservados";</script>
