@@ -6554,19 +6554,19 @@ const CHAIN_LETTERS = { es: 'ABCDEFGLMNOPRST', en: 'ABCDEFGHLMNPRST', fr: 'ABCDE
 const CHAIN_T = {
   es: { btn: 'La cadena', sub: 'BETA · UNA CADENA AL DÍA', title: 'La cadena', daily: 'Cadena del día', practice: 'Práctica', start: 'Empezar →', startsWith: 'empieza por', checking: 'comprobando…',
         rules: 'Tienes 2 minutos. La primera palabra empieza por esta letra; cada una de las siguientes, por la última letra de la anterior. Cada error te quita 5 segundos. Dos comodines por partida: también vale la penúltima letra.',
-        short: 'Muy corta', wrong: L => `Tiene que empezar por ${L}`, repeat: 'Ya está en la cadena', wait: 'Espera: comprobando la anterior', bad: w => `«${w}» no vale · −5 s`,
+        short: 'Muy corta', same: x => `«${x}» ya está en la cadena`, unsaved: 'Sin conexión: se guardará cuando vuelvas a abrir La cadena', wrong: L => `Tiene que empezar por ${L}`, repeat: 'Ya está en la cadena', wait: 'Espera: comprobando la anterior', bad: w => `«${w}» no vale · −5 s`,
         wild: (L, n) => `${'🃏'.repeat(n)} Comodín: también vale la ${L}`, wrongWild: (L, P) => `Tiene que empezar por ${L} (o ${P} con comodín)`, links: n => n === 1 ? '1 eslabón' : `${n} eslabones`, errs: n => n === 1 ? '1 error' : `${n} errores`,
         time: 'Se acabó el tiempo', quit: 'Partida terminada', again: 'Otra vez', share: 'Compartir', copied: 'Copiado ✓', played: 'Ya has jugado la cadena de hoy',
         yours: 'tu cadena', leave: '¿Salir? Se acaba tu cadena de hoy.', pts: 'pts', origN: n => `${n} ✨`, onlyPlayed: 'Juega la cadena de hoy en ese idioma para ver sus palabras', nobody: 'Nadie ha jugado todavía', ph: 'escribe aquí' },
   en: { btn: 'The chain', sub: 'BETA · ONE CHAIN A DAY', title: 'The chain', daily: 'Daily chain', practice: 'Practice', start: 'Start →', startsWith: 'starts with', checking: 'checking…',
         rules: 'You have 2 minutes. The first word starts with this letter; each next one starts with the last letter of the one before. Each mistake costs 5 seconds. Two jokers per game: the second-to-last letter works too.',
-        short: 'Too short', wrong: L => `It must start with ${L}`, repeat: 'Already in the chain', wait: 'Wait: checking the last one', bad: w => `“${w}” doesn't count · −5 s`,
+        short: 'Too short', same: x => `“${x}” is already in the chain`, unsaved: 'No connection: it will be saved when you open The chain again', wrong: L => `It must start with ${L}`, repeat: 'Already in the chain', wait: 'Wait: checking the last one', bad: w => `“${w}” doesn't count · −5 s`,
         wild: (L, n) => `${'🃏'.repeat(n)} Joker: ${L} works too`, wrongWild: (L, P) => `It must start with ${L} (or ${P} with a joker)`, links: n => n === 1 ? '1 link' : `${n} links`, errs: n => n === 1 ? '1 mistake' : `${n} mistakes`,
         time: 'Time is up', quit: 'Game over', again: 'Again', share: 'Share', copied: 'Copied ✓', played: "You've already played today's chain",
         yours: 'your chain', leave: "Leave? Today's chain ends here.", pts: 'pts', origN: n => `${n} ✨`, onlyPlayed: "Play today's chain in that language to see their words", nobody: 'Nobody has played yet', ph: 'type here' },
   fr: { btn: 'La chaîne', sub: 'BÊTA · UNE CHAÎNE PAR JOUR', title: 'La chaîne', daily: 'Chaîne du jour', practice: 'Pratique', start: 'Commencer →', startsWith: 'commence par', checking: 'vérification…',
         rules: "Tu as 2 minutes. Le premier mot commence par cette lettre ; chacun des suivants, par la dernière lettre du précédent. Chaque erreur coûte 5 secondes. Deux jokers par partie : l'avant-dernière lettre marche aussi.",
-        short: 'Trop court', wrong: L => `Il doit commencer par ${L}`, repeat: 'Déjà dans la chaîne', wait: 'Attends : vérification du précédent', bad: w => `« ${w} » ne compte pas · −5 s`,
+        short: 'Trop court', same: x => `« ${x} » est déjà dans la chaîne`, unsaved: 'Pas de connexion : elle sera enregistrée quand tu rouvriras La chaîne', wrong: L => `Il doit commencer par ${L}`, repeat: 'Déjà dans la chaîne', wait: 'Attends : vérification du précédent', bad: w => `« ${w} » ne compte pas · −5 s`,
         wild: (L, n) => `${'🃏'.repeat(n)} Joker : ${L} marche aussi`, wrongWild: (L, P) => `Il doit commencer par ${L} (ou ${P} avec un joker)`, links: n => n === 1 ? '1 maillon' : `${n} maillons`, errs: n => n === 1 ? '1 erreur' : `${n} erreurs`,
         time: 'Temps écoulé', quit: 'Partie terminée', again: 'Encore', share: 'Partager', copied: 'Copié ✓', played: 'Tu as déjà joué la chaîne du jour',
         yours: 'ta chaîne', leave: 'Quitter ? Ta chaîne du jour se termine.', pts: 'pts', origN: n => `${n} ✨`, onlyPlayed: 'Joue la chaîne du jour dans cette langue pour voir ses mots', nobody: "Personne n'a encore joué", ph: 'écris ici' },
@@ -6574,6 +6574,16 @@ const CHAIN_T = {
 const chainT = () => CHAIN_T[LANG] || CHAIN_T.es;
 // letters of an answer, no accents (Ñ = N), for the first / last letter
 const chainLetters = w => claimSafeName(String(w || '').replace(/œ/gi, 'oe').replace(/æ/gi, 'ae')).replace(/[^a-z]/g, '');
+// v429 (Oscar, 26 Dec): the same noun can't be used twice (araña roja → araña amarilla → … would never end). The noun is
+// the first word in ES/FR and the last one in EN; leading articles don't count. Cities are free (San, Santa, New, City…).
+const CHAIN_FREE_NOUN = ['Ciudad', 'City', 'Ville'];
+const CHAIN_ARTICLES = { es: ['el', 'la', 'los', 'las', 'un', 'una'], en: ['the', 'a', 'an'], fr: ['le', 'la', 'les', 'l', 'un', 'une'] };
+function chainNoun(w, lang, cat) { // the word as typed ('' = this category is free)
+  if (CHAIN_FREE_NOUN.includes(cat)) return '';
+  const parts = String(w || '').split(/[\s'’\-]+/).filter(x => chainLetters(x));
+  while (parts.length > 1 && (CHAIN_ARTICLES[lang] || []).includes(chainLetters(parts[0]))) parts.shift();
+  return (lang === 'en' ? parts[parts.length - 1] : parts[0]) || '';
+}
 let G_chain = null;
 function chainEl(id) { return document.getElementById(id); }
 function chainPick(mode) {
@@ -6588,11 +6598,43 @@ function chainShow(part) {
   chainEl('chain-list').style.display = part === 'play' ? 'block' : 'none';
 }
 function chainMarkKey(g) { return 'alto_chain_' + g.key + '_' + g.lang; }
+function chainMark(g) { try { return JSON.parse(localStorage.getItem(chainMarkKey(g)) || 'null'); } catch (e) { return null; } }
+// v429: the daily chain is kept on the phone after every answer, so a reload carries on (the clock keeps running)
+function chainKeep(g) {
+  if (g.mode !== 'daily' || g.ended) return;
+  const run = { me: g.me, name: g.name, links: g.links, bad: g.bad, need: g.need, errors: g.errors, seq: g.seq, wilds: g.wilds, deadline: g.deadline };
+  try { localStorage.setItem(chainMarkKey(g), JSON.stringify({ score: 0, started: true, run })); } catch (e) {}
+}
+// v429: a finished daily chain waits on the phone until Firebase has it. The first entry for a name wins (one try).
+const CHAIN_UNSAVED = 'alto_chain_unsaved', CHAIN_SAVE_MS = 5000;
+function chainUnsaved() { try { const o = JSON.parse(localStorage.getItem(CHAIN_UNSAVED) || '{}'); return o && typeof o === 'object' ? o : {}; } catch (e) { return {}; } }
+function chainSetUnsaved(path, entry) {
+  const o = chainUnsaved(); if (entry) o[path] = entry; else delete o[path];
+  try { localStorage.setItem(CHAIN_UNSAVED, JSON.stringify(o)); } catch (e) {}
+}
+async function chainSend(path, entry) {
+  try {
+    // offline, Firebase waits instead of failing: stop waiting after 5 s
+    await Promise.race([runTransaction(ref(db, path), cur => cur ? undefined : entry), new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), CHAIN_SAVE_MS))]);
+    chainSetUnsaved(path, null); return true;
+  } catch (e) { console.warn('[chain] not saved', e?.message); return false; }
+}
+async function chainFlush() { await Promise.all(Object.entries(chainUnsaved()).map(([path, entry]) => chainSend(path, entry))); }
 const chainClock = ms => { const s = Math.max(0, Math.ceil(ms / 1000)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
+let _chainOpening = false;
 window.openChain = async (mode = 'daily') => {
+  let name = '', me = '';
+  if (mode === 'daily') { // v429: a name, and the PIN if it is reserved, like the daily
+    if (_chainOpening) return;
+    name = (document.getElementById('inp-name')?.value || '').trim(); me = claimSafeName(name);
+    if (!me) { toast(t('toastName')); return; }
+    if (!nameCharsOk(name)) return;
+    _chainOpening = true;
+    try { if (!(await nameGateOk(name, 'inp-name', () => window.openChain()))) return; } finally { _chainOpening = false; }
+  }
   chainStop();
   const T = chainT(), pick = chainPick(mode);
-  G_chain = { mode, ...pick, links: [], bad: [], need: pick.letter, errors: 0, seq: '', pending: null, wilds: 0, ended: false, saved: false, deadline: 0, timer: null };
+  G_chain = { mode, ...pick, me, name, links: [], bad: [], need: pick.letter, errors: 0, seq: '', pending: null, wilds: 0, ended: false, saved: false, deadline: 0, timer: null };
   chainEl('chain-title').textContent = T.title;
   const dateTxt = mode === 'daily' ? getDailyDateString() : T.practice; // the daily's date format
   chainEl('chain-sub').textContent = dateTxt; chainEl('chain-play-date').textContent = dateTxt;
@@ -6613,15 +6655,22 @@ window.openChain = async (mode = 'daily') => {
   chainEl('chain-list').innerHTML = '';
   chainShow('intro');
   chainEl('chain-ov').style.display = 'block'; chainEl('chain-ov').scrollTop = 0; document.body.classList.add('chain-open');
+  const go = chainEl('chain-go'); go.disabled = false;
   if (mode !== 'daily') return;
-  // one try a day: a mark on this phone, or an entry saved under this name
-  let done = null;
-  try { done = JSON.parse(localStorage.getItem(chainMarkKey(G_chain)) || 'null'); } catch (e) {}
-  const me = recapName();
+  const g = G_chain, mark = chainMark(g);
+  if (mark && mark.run && Array.isArray(mark.run.links)) { chainResume(mark.run); chainFlush(); return; }
+  // one try a day: a mark on this phone, or an entry saved under this name (the button waits for the answer)
+  go.disabled = true;
+  await chainFlush(); // a chain that couldn't be saved before
+  let done = mark;
   // the saved entry has the words (for ✨ and your chain); the phone's mark is the fallback without a connection
-  if (me) { try { const saved = (await get(ref(db, `chain/${G_chain.key}/${G_chain.lang}/${me}`))).val(); if (saved) done = saved; } catch (e) {} }
-  if (done && G_chain && G_chain.mode === 'daily') {
-    const g = G_chain;
+  try {
+    const saved = await Promise.race([get(ref(db, `chain/${g.key}/${g.lang}/${me}`)), new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), CHAIN_SAVE_MS))]);
+    if (saved.val()) done = saved.val();
+  } catch (e) {}
+  if (G_chain !== g) return;
+  go.disabled = false;
+  if (done) {
     g.ended = true; g.saved = true; g.final = recapNum(done.score); g.errors = recapNum(done.errors);
     g.wilds = done.wild === true ? 1 : recapNum(done.wild);
     g.links = Array.isArray(done.words) ? done.words.map(w => ({ w: String(w) })) : [];
@@ -6645,15 +6694,26 @@ function chainStop() { if (G_chain && G_chain.timer) { clearInterval(G_chain.tim
 function chainMsg(text, soft) { const m = chainEl('chain-msg'); m.textContent = text || ''; m.classList.toggle('soft', !!soft); }
 window.chainStart = () => {
   const g = G_chain; if (!g || g.deadline || g.ended) return;
-  if (g.mode === 'daily') { try { localStorage.setItem(chainMarkKey(g), JSON.stringify({ score: 0, started: true })); } catch (e) {} }
+  g.deadline = Date.now() + CHAIN_GAME_MS;
+  chainKeep(g);
+  chainPlay();
+};
+function chainPlay() {
+  const g = G_chain;
   chainEl('chain-cat').textContent = g.cat;
   chainShow('play');
   const inp = chainEl('chain-inp'); inp.value = ''; inp.disabled = false; inp.focus();
   chainMsg('');
-  g.deadline = Date.now() + CHAIN_GAME_MS;
   chainRender(); chainTick();
-  g.timer = setInterval(chainTick, 200);
-};
+  if (!g.ended) g.timer = setInterval(chainTick, 200);
+}
+// v429: after a reload, the chain as it was; if the time ran out meanwhile, it ends with the links it had
+function chainResume(run) {
+  const g = G_chain;
+  Object.assign(g, { me: run.me || g.me, name: run.name || g.name, links: run.links, bad: Array.isArray(run.bad) ? run.bad : [], need: run.need || g.letter,
+    errors: recapNum(run.errors), seq: String(run.seq || ''), wilds: recapNum(run.wilds), deadline: Math.min(Number(run.deadline) || 1, Date.now() + CHAIN_GAME_MS) });
+  chainPlay();
+}
 function chainTick() {
   const g = G_chain; if (!g || g.ended || !g.deadline) return;
   const left = Math.max(0, g.deadline - Date.now()), f = chainEl('chain-bar-fill');
@@ -6695,6 +6755,8 @@ window.chainSubmit = () => {
   const first = chainLetters(w)[0], pen = chainPen(g);
   if (first !== g.need && first !== pen) { chainMsg(pen ? T.wrongWild(g.need.toUpperCase(), pen.toUpperCase()) : T.wrong(g.need.toUpperCase()), true); return; }
   if (g.links.some(l => sameAnswerKey(l.w) === sameAnswerKey(w))) { chainMsg(T.repeat, true); return; }
+  const noun = chainNoun(w, g.lang, g.cat), nounKey = chainLetters(noun);
+  if (nounKey && g.links.some(l => chainLetters(chainNoun(l.w, g.lang, g.cat)) === nounKey)) { chainMsg(T.same(noun), true); return; }
   g.pending = { w, letter: first, wild: first !== g.need, t0: Date.now() };
   inp.value = ''; chainMsg(T.checking, true); inp.focus();
   chainRender();
@@ -6724,6 +6786,7 @@ async function chainJudge(p) {
     g.need = chainLetters(p.w).slice(-1);
     chainMsg('');
   }
+  chainKeep(g);
   chainRender(); chainTick();
 }
 function chainEnd(why) {
@@ -6742,10 +6805,15 @@ async function chainFinish() {
   chainScore();
   chainEl('chain-why').textContent = g.why === 'time' ? T.time : T.quit;
   if (g.mode === 'daily') {
-    try { localStorage.setItem(chainMarkKey(g), JSON.stringify({ score: g.final, errors: g.errors })); } catch (e) {}
-    const name = (document.getElementById('inp-name')?.value || localStorage.getItem('alto_name') || '').trim(), me = recapName();
-    if (me && !name.startsWith('__')) {
-      try { await set(ref(db, `chain/${g.key}/${g.lang}/${me}`), { name: name.slice(0, 40), score: g.final, errors: g.errors, wild: g.wilds, cat: g.cat, letter: g.letter, words: g.links.slice(0, 80).map(l => l.w.slice(0, 40)), ts: Date.now() }); } catch (e) { console.warn('[chain] not saved', e?.message); }
+    const entry = { name: g.name.slice(0, 40), score: g.final, errors: g.errors, wild: g.wilds, cat: g.cat, letter: g.letter, words: g.links.slice(0, 80).map(l => l.w.slice(0, 40)), ts: Date.now() };
+    try { localStorage.setItem(chainMarkKey(g), JSON.stringify({ score: g.final, errors: g.errors, wild: g.wilds, words: entry.words })); } catch (e) {}
+    if (g.me && !g.name.startsWith('__')) {
+      const path = `chain/${g.key}/${g.lang}/${g.me}`;
+      chainSetUnsaved(path, entry);
+      let ok = await chainSend(path, entry);
+      if (!ok) { await new Promise(r => setTimeout(r, 1500)); ok = await chainSend(path, entry); }
+      if (G_chain !== g) return;
+      if (!ok) chainEl('chain-why').textContent = T.unsaved;
     }
     chainBoard(g.lang);
   }
@@ -6766,7 +6834,7 @@ function chainRank(entries) {
     return { k, e, words, orig, pts: recapNum(e.score) * CHAIN_LINK_PTS + orig.size * CHAIN_ORIG_PTS };
   }).sort((a, b) => b.pts - a.pts || recapNum(b.e.score) - recapNum(a.e.score) || recapNum(a.e.errors) - recapNum(b.e.errors) || (a.e.ts || 0) - (b.e.ts || 0));
 }
-function chainPlayedLang(g, lang) { try { return !!localStorage.getItem('alto_chain_' + g.key + '_' + lang); } catch (e) { return false; } }
+function chainPlayedLang(g, lang) { const m = chainMark({ key: g.key, lang }); return (lang === g.lang && g.ended) || !!(m && !m.run); } // a chain still going (reload) doesn't count
 window.chainBoard = async (lang) => {
   const g = G_chain, T = chainT(); if (!g || g.mode !== 'daily') return;
   lang = ['es', 'en', 'fr'].includes(lang) ? lang : g.lang;
@@ -6776,7 +6844,7 @@ window.chainBoard = async (lang) => {
   let entries = [];
   try { entries = Object.entries((await get(ref(db, `chain/${g.key}/${lang}`))).val() || {}).filter(([k, e]) => e && typeof e === 'object'); } catch (e) {}
   if (G_chain !== g || g.boardLang !== lang) return;
-  const rows = chainRank(entries), me = recapName();
+  const rows = chainRank(entries), me = g.me;
   if (lang === g.lang) { const mine = rows.find(r => r.k === me); g.origKeys = mine ? mine.orig : new Set(); chainScore(); chainRender(); }
   g.boardRows = rows;
   const box = chainEl('chain-board'), medals = ['🥇', '🥈', '🥉'], ranks = [];
@@ -9236,7 +9304,7 @@ setTimeout(() => updateDailyButtonDate(), 350);
 // Version freshness check — silently reload if a newer version is deployed
 // Runs once on load; does nothing if already on latest or if fetch fails
 (function() {
-  const RUNNING = 'v261226.428-tmp';
+  const RUNNING = 'v261226.429-tmp';
   if (sessionStorage.getItem('alto_ver_checked') === RUNNING) return; // already checked this session
   sessionStorage.setItem('alto_ver_checked', RUNNING);
   fetch(location.href, { cache: 'no-cache' })
@@ -9260,7 +9328,7 @@ syncMyGroups(); // registered + verified name: bring in groups from the name's o
 </script>
 <footer style="text-align:center;padding:1.5rem 1rem 2rem;font-family:'Special Elite',monospace;font-size:11px;color:#b0a090;letter-spacing:2px;border-top:1px dashed #d4c9b0;margin-top:2rem">
   <div style="margin-bottom:4px">JUGARENFAMILIA.ES · ¡ALTO!</div>
-  <div style="font-size: 11px;opacity:0.5">v261226.428-tmp</div>
+  <div style="font-size: 11px;opacity:0.5">v261226.429-tmp</div>
   <div id="copyright"></div>
 </footer>
 <script>document.getElementById("copyright").textContent = "© " + new Date().getFullYear() + " JugarEnFamilia.es — Todos los derechos reservados";</script>
