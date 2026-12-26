@@ -179,6 +179,7 @@ body.iphone-mode #chain-ov { position: absolute; }
 .chain-item .chain-st { font-size: 13px; flex-shrink: 0; }
 .chain-item.start .chain-w { color: var(--ink-muted); }
 .chain-item.bad .chain-w { color: var(--red); text-decoration: line-through; }
+.chain-item.bad .chain-st { font-family: 'Special Elite', monospace; color: var(--red); } /* v428: ❌ −5 s, only while playing */
 .recap-close { position: absolute; top: 8px; right: 8px; font-family: 'Special Elite', monospace; font-size: 16px; line-height: 1; padding: 4px 8px; background: transparent; border: 0; cursor: pointer; }
 .news-item .news-text { flex: 1; min-width: 0; }
 .news-item .news-close { flex-shrink: 0; font-family: 'Special Elite', monospace; font-size: 13px; line-height: 1; padding: 4px 8px; background: transparent; border: none; color: var(--ink-muted); cursor: pointer; }
@@ -256,6 +257,10 @@ button.green {
 }
 button.green:hover { background: #fef3ea; border-color: #c4621a; }
 button.green:active { opacity: .85; }
+/* v427 La cadena: the daily's orange style, in a muted ink blue */
+button.blue { background: var(--paper); color: #2f6690; border-color: #6b9ac4; }
+button.blue:hover { background: #edf3f9; border-color: #2f6690; }
+button.blue:active { opacity: .85; }
 #btn-practice:hover { background: var(--paper-dark); }
 #btn-practice:active { opacity: .8; }
 button.stop-btn {
@@ -1121,7 +1126,10 @@ document.addEventListener('DOMContentLoaded', function() {
       </div>
       <!-- v425 La cadena + its Práctica, a row like the daily's (19px home-button exception) -->
       <div style="display:flex;gap:6px;align-items:flex-start;margin-top:8px">
-        <button id="btn-chain" onclick="openChain()" style="flex:1;font-size:19px;padding:14px;line-height:1;border:1.5px solid var(--border);border-radius:var(--radius);background:transparent;font-family:'Caveat',cursive;font-weight:400;cursor:pointer;color:var(--ink)"><span style="font-size:17px">🔗</span> <span id="btn-chain-text">La cadena</span></button>
+        <div style="flex:1;display:flex;flex-direction:column;gap:0">
+          <button id="btn-chain" onclick="openChain()" class="blue" style="width:100%;font-size:19px;padding:14px;line-height:1;font-weight:400"><span style="font-size:17px">🔗</span> <span id="btn-chain-text">La cadena</span></button>
+          <div style="font-family:'Special Elite',monospace;font-size:11px;color:var(--ink-muted);text-align:center;letter-spacing:1px;margin:2px 0 0" id="lbl-chain-sub">BETA · UNA CADENA AL DÍA</div>
+        </div>
         <button id="btn-chain-practice" onclick="openChain('practice')" style="flex:0 0 auto;font-size:19px;padding:14px 8px;line-height:1;border:1.5px solid var(--border);border-radius:var(--radius);background:transparent;font-family:'Caveat',cursive;font-weight:400;cursor:pointer;white-space:nowrap;color:var(--ink)"><span style="font-size:17px">✏️</span> <span id="btn-chain-practice-text">Práctica</span></button>
       </div>
     </div>
@@ -1798,7 +1806,7 @@ window.setLang = function(lang) {
 window.applyLang = function() {
   try { renderNews(); } catch(e) { /* NEWS not initialised yet during early startup: the init call renders it */ }
   try { if (document.getElementById('s-home')?.classList.contains('on')) maybeShowRecap(); } catch(e) { /* v419: recap label in the new language */ }
-  try { document.getElementById('btn-chain-text').textContent = chainT().btn; document.getElementById('btn-chain-practice-text').textContent = chainT().practice; } catch(e) { /* v420, v425 */ }
+  try { document.getElementById('btn-chain-text').textContent = chainT().btn; document.getElementById('btn-chain-practice-text').textContent = chainT().practice; document.getElementById('lbl-chain-sub').textContent = chainT().sub; } catch(e) { /* v420, v425 */ }
   function s(id, txt, ph) {
     const el = document.getElementById(id);
     if (!el) return;
@@ -6544,19 +6552,19 @@ const CHAIN_CATS = {
 // starting letters: common ones only (no Ñ, Q, X, Y, Z, K, W, J...)
 const CHAIN_LETTERS = { es: 'ABCDEFGLMNOPRST', en: 'ABCDEFGHLMNPRST', fr: 'ABCDEFGLMNPRST' };
 const CHAIN_T = {
-  es: { btn: 'La cadena', title: 'La cadena', daily: 'Cadena del día', practice: 'Práctica', start: 'Empezar →', startsWith: 'empieza por', checking: 'comprobando…',
+  es: { btn: 'La cadena', sub: 'BETA · UNA CADENA AL DÍA', title: 'La cadena', daily: 'Cadena del día', practice: 'Práctica', start: 'Empezar →', startsWith: 'empieza por', checking: 'comprobando…',
         rules: 'Tienes 2 minutos. La primera palabra empieza por esta letra; cada una de las siguientes, por la última letra de la anterior. Cada error te quita 5 segundos. Dos comodines por partida: también vale la penúltima letra.',
         short: 'Muy corta', wrong: L => `Tiene que empezar por ${L}`, repeat: 'Ya está en la cadena', wait: 'Espera: comprobando la anterior', bad: w => `«${w}» no vale · −5 s`,
         wild: (L, n) => `${'🃏'.repeat(n)} Comodín: también vale la ${L}`, wrongWild: (L, P) => `Tiene que empezar por ${L} (o ${P} con comodín)`, links: n => n === 1 ? '1 eslabón' : `${n} eslabones`, errs: n => n === 1 ? '1 error' : `${n} errores`,
         time: 'Se acabó el tiempo', quit: 'Partida terminada', again: 'Otra vez', share: 'Compartir', copied: 'Copiado ✓', played: 'Ya has jugado la cadena de hoy',
         yours: 'tu cadena', leave: '¿Salir? Se acaba tu cadena de hoy.', pts: 'pts', origN: n => `${n} ✨`, onlyPlayed: 'Juega la cadena de hoy en ese idioma para ver sus palabras', nobody: 'Nadie ha jugado todavía', ph: 'escribe aquí' },
-  en: { btn: 'The chain', title: 'The chain', daily: 'Daily chain', practice: 'Practice', start: 'Start →', startsWith: 'starts with', checking: 'checking…',
+  en: { btn: 'The chain', sub: 'BETA · ONE CHAIN A DAY', title: 'The chain', daily: 'Daily chain', practice: 'Practice', start: 'Start →', startsWith: 'starts with', checking: 'checking…',
         rules: 'You have 2 minutes. The first word starts with this letter; each next one starts with the last letter of the one before. Each mistake costs 5 seconds. Two jokers per game: the second-to-last letter works too.',
         short: 'Too short', wrong: L => `It must start with ${L}`, repeat: 'Already in the chain', wait: 'Wait: checking the last one', bad: w => `“${w}” doesn't count · −5 s`,
         wild: (L, n) => `${'🃏'.repeat(n)} Joker: ${L} works too`, wrongWild: (L, P) => `It must start with ${L} (or ${P} with a joker)`, links: n => n === 1 ? '1 link' : `${n} links`, errs: n => n === 1 ? '1 mistake' : `${n} mistakes`,
         time: 'Time is up', quit: 'Game over', again: 'Again', share: 'Share', copied: 'Copied ✓', played: "You've already played today's chain",
         yours: 'your chain', leave: "Leave? Today's chain ends here.", pts: 'pts', origN: n => `${n} ✨`, onlyPlayed: "Play today's chain in that language to see their words", nobody: 'Nobody has played yet', ph: 'type here' },
-  fr: { btn: 'La chaîne', title: 'La chaîne', daily: 'Chaîne du jour', practice: 'Entraînement', start: 'Commencer →', startsWith: 'commence par', checking: 'vérification…',
+  fr: { btn: 'La chaîne', sub: 'BÊTA · UNE CHAÎNE PAR JOUR', title: 'La chaîne', daily: 'Chaîne du jour', practice: 'Pratique', start: 'Commencer →', startsWith: 'commence par', checking: 'vérification…',
         rules: "Tu as 2 minutes. Le premier mot commence par cette lettre ; chacun des suivants, par la dernière lettre du précédent. Chaque erreur coûte 5 secondes. Deux jokers par partie : l'avant-dernière lettre marche aussi.",
         short: 'Trop court', wrong: L => `Il doit commencer par ${L}`, repeat: 'Déjà dans la chaîne', wait: 'Attends : vérification du précédent', bad: w => `« ${w} » ne compte pas · −5 s`,
         wild: (L, n) => `${'🃏'.repeat(n)} Joker : ${L} marche aussi`, wrongWild: (L, P) => `Il doit commencer par ${L} (ou ${P} avec un joker)`, links: n => n === 1 ? '1 maillon' : `${n} maillons`, errs: n => n === 1 ? '1 erreur' : `${n} erreurs`,
@@ -6584,7 +6592,7 @@ const chainClock = ms => { const s = Math.max(0, Math.ceil(ms / 1000)); return M
 window.openChain = async (mode = 'daily') => {
   chainStop();
   const T = chainT(), pick = chainPick(mode);
-  G_chain = { mode, ...pick, links: [], need: pick.letter, errors: 0, seq: '', pending: null, wilds: 0, ended: false, saved: false, deadline: 0, timer: null };
+  G_chain = { mode, ...pick, links: [], bad: [], need: pick.letter, errors: 0, seq: '', pending: null, wilds: 0, ended: false, saved: false, deadline: 0, timer: null };
   chainEl('chain-title').textContent = T.title;
   const dateTxt = mode === 'daily' ? getDailyDateString() : T.practice; // the daily's date format
   chainEl('chain-sub').textContent = dateTxt; chainEl('chain-play-date').textContent = dateTxt;
@@ -6657,10 +6665,13 @@ function chainTick() {
 function chainRender() {
   const g = G_chain, T = chainT();
   chainEl('chain-letter').textContent = g.need.toUpperCase();
-  const rows = g.links.map(l => ({ w: l.w, st: g.origKeys && g.origKeys.has(sameAnswerKey(l.w)) ? 'orig' : 'ok' }));
+  // v428 (Oscar): while playing, each ❌ stays in the list where it happened (red, crossed out); results and ranking stay ✅ only
+  const rows = [];
+  g.links.forEach((l, i) => { if (!g.ended) g.bad.filter(b => b.at === i).forEach(b => rows.push({ w: b.w, st: 'bad' })); rows.push({ w: l.w, st: g.origKeys && g.origKeys.has(sameAnswerKey(l.w)) ? 'orig' : 'ok' }); });
+  if (!g.ended) g.bad.filter(b => b.at === g.links.length).forEach(b => rows.push({ w: b.w, st: 'bad' }));
   if (g.pending) rows.push({ w: g.pending.w, st: 'wait' });
   // newest first, so the input above never moves
-  chainEl('chain-list').innerHTML = rows.reverse().map(l => `<div class="chain-item"><span class="chain-w">${escHtml(l.w)}</span><span class="chain-st">${l.st === 'wait' ? '⏳' : l.st === 'orig' ? '✨' : '✅'}</span></div>`).join('');
+  chainEl('chain-list').innerHTML = rows.reverse().map(l => `<div class="chain-item${l.st === 'bad' ? ' bad' : ''}"><span class="chain-w">${escHtml(l.w)}</span><span class="chain-st">${l.st === 'wait' ? '⏳' : l.st === 'orig' ? '✨' : l.st === 'bad' ? '❌ −5 s' : '✅'}</span></div>`).join('');
   chainEl('chain-res-list').innerHTML = g.ended ? g.links.map(l => { const o = g.origKeys && g.origKeys.has(sameAnswerKey(l.w));
     return `<div class="daily-result-row chain-res-row"><span class="daily-result-word">${escHtml(l.w)}</span><span class="daily-result-ai">✅</span><span class="daily-result-pts">+${CHAIN_LINK_PTS}</span><span class="daily-result-orig">${o ? '+' + CHAIN_ORIG_PTS + '✨' : ''}</span></div>`; }).join('')
     || `<div class="lb-empty">—</div>` : '';
@@ -6705,7 +6716,7 @@ async function chainJudge(p) {
   g.deadline += Math.max(0, Date.now() - p.t0 - CHAIN_FREE_WAIT_MS); // a slow check costs nobody time
   g.pending = null;
   if (v === 'invalid') {
-    g.errors++; g.seq += 'x'; g.deadline -= CHAIN_BAD_MS;
+    g.errors++; g.seq += 'x'; g.deadline -= CHAIN_BAD_MS; g.bad.push({ w: p.w, at: g.links.length });
     chainMsg(chainT().bad(p.w), false);
   } else {
     g.links.push({ w: p.w, letter: p.letter }); g.seq += 'o';
@@ -9225,7 +9236,7 @@ setTimeout(() => updateDailyButtonDate(), 350);
 // Version freshness check — silently reload if a newer version is deployed
 // Runs once on load; does nothing if already on latest or if fetch fails
 (function() {
-  const RUNNING = 'v261226.426-tmp';
+  const RUNNING = 'v261226.428-tmp';
   if (sessionStorage.getItem('alto_ver_checked') === RUNNING) return; // already checked this session
   sessionStorage.setItem('alto_ver_checked', RUNNING);
   fetch(location.href, { cache: 'no-cache' })
@@ -9249,7 +9260,7 @@ syncMyGroups(); // registered + verified name: bring in groups from the name's o
 </script>
 <footer style="text-align:center;padding:1.5rem 1rem 2rem;font-family:'Special Elite',monospace;font-size:11px;color:#b0a090;letter-spacing:2px;border-top:1px dashed #d4c9b0;margin-top:2rem">
   <div style="margin-bottom:4px">JUGARENFAMILIA.ES · ¡ALTO!</div>
-  <div style="font-size: 11px;opacity:0.5">v261226.426-tmp</div>
+  <div style="font-size: 11px;opacity:0.5">v261226.428-tmp</div>
   <div id="copyright"></div>
 </footer>
 <script>document.getElementById("copyright").textContent = "© " + new Date().getFullYear() + " JugarEnFamilia.es — Todos los derechos reservados";</script>
