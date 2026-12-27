@@ -146,7 +146,7 @@ h1 { font-family: 'Caveat', cursive; font-size: 32px; font-weight: 700; color: v
 .recap-lbl { font-family: 'Special Elite', monospace; font-size: 13px; color: var(--ink-muted); }
 .recap-val { font-family: 'Caveat', cursive; font-size: 20px; }
 /* v421 La cadena: a full page laid out like the daily (timer bar, letter, inputs and ranking rows are the daily's) */
-.chain-page { position: fixed; inset: 50px 0 0 0; z-index: 250; overflow-y: auto; -webkit-overflow-scrolling: touch; background: var(--paper);
+.chain-page { position: fixed; inset: 50px 0 0 0; z-index: 250; overflow-y: scroll; -webkit-overflow-scrolling: touch; background: var(--paper);
   background-image: repeating-linear-gradient(0deg, transparent, transparent 31px, var(--paper-line) 31px, var(--paper-line) 32px); }
 .page.chain-inner { padding-top: 4px; } /* the daily's screens start 4px under the bar */
 body.iphone-mode #chain-ov { position: absolute; }
@@ -409,6 +409,10 @@ body.screen-home #shell-logo, body.screen-welcome #shell-logo { visibility: hidd
 /* Show flags on home/welcome — absolutely positioned over logo slot at content edge */
 body.screen-home #shell-flags, body.screen-welcome #shell-flags { display: flex !important; position: absolute; left: 1.25rem; }
 /* v426 La cadena opens over home: the bar shows the ¡Alto! logo (back home), like on the daily, and no flags */
+/* v434: one scrollbar, always there (like the daily), so a short or long ranking never shifts the page; home's own is
+   hidden behind and its width (--sb, 0 on phones) kept so the top bar doesn't move either */
+html body.chain-open:not(.iphone-mode) { overflow: hidden; }
+html body.chain-open:not(.iphone-mode) #shell-header { padding-right: var(--sb, 0px); }
 html body.chain-open #shell-flags { display: none !important; }
 html body.chain-open #shell-help-btn { display: none !important; } /* v433: the ❓ is about ¡Alto!; La cadena's rules are on its countdown and in the home ❓ */
 html body.chain-open #shell-logo { visibility: visible; pointer-events: auto; }
@@ -6621,6 +6625,7 @@ function chainShow(part) {
   chainEl('chain-head').style.display = part === 'play' ? 'none' : 'block';
   chainEl('chain-list').style.display = part === 'play' ? 'block' : 'none';
   if (!document.body.classList.contains('chain-open')) { // v433: the page opens when there is something to show, not during the countdown
+    document.body.style.setProperty('--sb', (window.innerWidth - document.documentElement.clientWidth) + 'px');
     chainEl('chain-ov').style.display = 'block'; chainEl('chain-ov').scrollTop = 0; document.body.classList.add('chain-open');
   }
 }
@@ -9376,7 +9381,7 @@ setTimeout(() => updateDailyButtonDate(), 350);
 // Version freshness check — silently reload if a newer version is deployed
 // Runs once on load; does nothing if already on latest or if fetch fails
 (function() {
-  const RUNNING = 'v261227.433-tmp';
+  const RUNNING = 'v261227.434-tmp';
   if (sessionStorage.getItem('alto_ver_checked') === RUNNING) return; // already checked this session
   sessionStorage.setItem('alto_ver_checked', RUNNING);
   fetch(location.href, { cache: 'no-cache' })
@@ -9400,7 +9405,7 @@ syncMyGroups(); // registered + verified name: bring in groups from the name's o
 </script>
 <footer style="text-align:center;padding:1.5rem 1rem 2rem;font-family:'Special Elite',monospace;font-size:11px;color:#b0a090;letter-spacing:2px;border-top:1px dashed #d4c9b0;margin-top:2rem">
   <div style="margin-bottom:4px">JUGARENFAMILIA.ES · ¡ALTO!</div>
-  <div style="font-size: 11px;opacity:0.5">v261227.433-tmp</div>
+  <div style="font-size: 11px;opacity:0.5">v261227.434-tmp</div>
   <div id="copyright"></div>
 </footer>
 <script>document.getElementById("copyright").textContent = "© " + new Date().getFullYear() + " JugarEnFamilia.es — Todos los derechos reservados";</script>
