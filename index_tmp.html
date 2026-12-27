@@ -826,10 +826,6 @@ button.lb-star:hover { background: transparent; }
 #cd-cancel { display: none; position: absolute; top: calc(6px + env(safe-area-inset-top, 0px)); left: 6px; min-height: 44px; padding: 0 14px;
   border: none; background: transparent; font-family: 'Special Elite', monospace; font-size: 13px; color: var(--ink-muted); cursor: pointer; }
 #countdown-overlay.daily #cd-cancel { display: block; }
-/* v433 La cadena: its three rules stay together under the number for the whole countdown */
-#countdown-overlay.chain #countdown-tips { height: auto; bottom: 8%; max-width: 400px; padding: 0 12px; }
-#countdown-overlay.chain #countdown-tips p { position: static; opacity: 1; margin-bottom: 10px; text-wrap: balance; }
-@media (max-height: 680px) { #countdown-overlay.chain #countdown-tips { position: static; margin: 18px auto 0; } } /* short phones: right under the number, never over ¡VAMOS! */
 @media (prefers-reduced-motion: reduce) { #countdown-tips p { transition: none; } }
 /* ── Confetti ── */
 .confetti-stage { position: fixed; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 998; overflow: hidden; }
@@ -2549,6 +2545,7 @@ const HELP = {
          ["note", "✏️ Práctica: letra al azar, intentos sin límite, no cuenta para la clasificación."],
          ['hr'],
          ["h", "🔗 La cadena — tú solo (beta)"],
+         ["s", "🎯", "Haz la cadena más larga que puedas con palabras distintas de una misma categoría"],
          ["s", "🔗", "Cada palabra empieza por la última letra de la anterior. La categoría y la primera letra son iguales para todos"],
          ["s", "⏱️", "Tienes 2 minutos. Cada error quita 5 segundos"],
          ["s", "🃏", "2 comodines por partida: también vale la penúltima letra"],
@@ -2593,6 +2590,7 @@ const HELP = {
          ["note", "✏️ Practice: random letter, unlimited tries, doesn't count for the leaderboard."],
          ['hr'],
          ["h", "🔗 The chain — on your own (beta)"],
+         ["s", "🎯", "Make the longest chain you can with different words from the same category"],
          ["s", "🔗", "Each word starts with the last letter of the one before. The category and the first letter are the same for everyone"],
          ["s", "⏱️", "You have 2 minutes. Each mistake costs 5 seconds"],
          ["s", "🃏", "2 jokers per game: the second-to-last letter works too"],
@@ -2637,6 +2635,7 @@ const HELP = {
          ["note", "✏️ Pratique : lettre au hasard, essais illimités, ne compte pas pour le classement."],
          ['hr'],
          ["h", "🔗 La chaîne — en solo (bêta)"],
+         ["s", "🎯", "Fais la plus longue chaîne possible avec des mots différents d'une même catégorie"],
          ["s", "🔗", "Chaque mot commence par la dernière lettre du précédent. La catégorie et la première lettre sont les mêmes pour tous"],
          ["s", "⏱️", "Tu as 2 minutes. Chaque erreur coûte 5 secondes"],
          ["s", "🃏", "2 jokers par partie : l'avant-dernière lettre marche aussi"],
@@ -3030,7 +3029,14 @@ const TIPS = {
         M5: '¿Dudas con una respuesta? 📖 busca en Wikipedia y 🤖 opina',
         M6: 'Si alguien se queda colgado, el anfitrión puede seguir sin él',
         M7: 'Hoy decide la mayoría: vota 👎 las respuestas que no valen',
-        M8: 'Guarda la partida en un grupo y llevad la cuenta de quién gana más' },
+        M8: 'Guarda la partida en un grupo y llevad la cuenta de quién gana más',
+        C0: "Haz la cadena más larga de respuestas que empiecen por la última letra de la anterior",
+        C1: "Cada error quita 5 segundos",
+        C2: "Tienes 2 comodines: también vale la penúltima letra",
+        C3: "Un error no rompe la cadena: prueba otra palabra con la misma letra",
+        C4: "Piensa en cómo termina tu palabra: hay letras muy difíciles",
+        C5: "Cambiar el adjetivo no vale: cuenta como la misma palabra",
+        C6: "Una palabra que nadie más pone hoy suma +50 ✨" },
   en: { R1: "Spelling counts, but accents and capitals don't",
         R2: 'People: first name and surname, or a famous surname. “Pablo” alone doesn\'t count',
         R3: "It must be exactly that category: a TV series isn't a film",
@@ -3046,7 +3052,14 @@ const TIPS = {
         M5: 'Not sure about an answer? 📖 searches Wikipedia and 🤖 gives its view',
         M6: 'If someone gets stuck, the host can go on without them',
         M7: "Today the majority decides: vote 👎 on answers that don't count",
-        M8: 'Save the game in a group and keep score of who wins most' },
+        M8: 'Save the game in a group and keep score of who wins most',
+        C0: "Make the longest chain of answers, each starting with the last letter of the one before",
+        C1: "Each mistake costs 5 seconds",
+        C2: "You have 2 jokers: the second-to-last letter works too",
+        C3: "A mistake doesn't break the chain: try another word with the same letter",
+        C4: "Think about how your word ends: some letters are very hard",
+        C5: "Changing the adjective doesn't help: it counts as the same word",
+        C6: "A word nobody else writes today adds +50 ✨" },
   fr: { R1: "L'orthographe compte, mais pas les accents ni les majuscules",
         R2: 'Personnes\u00a0: prénom et nom, ou un nom célèbre. «\u00a0Pablo\u00a0» seul ne compte pas',
         R3: "Exactement cette catégorie\u00a0: une série télé n'est pas un film",
@@ -3062,7 +3075,14 @@ const TIPS = {
         M5: 'Un doute sur une réponse\u00a0? 📖 cherche sur Wikipédia et 🤖 donne son avis',
         M6: "Si quelqu'un est bloqué, l'hôte peut continuer sans lui",
         M7: 'Aujourd\'hui, la majorité décide\u00a0: vote 👎 pour les réponses qui ne comptent pas',
-        M8: 'Enregistre la partie dans un groupe et comptez qui gagne le plus' },
+        M8: 'Enregistre la partie dans un groupe et comptez qui gagne le plus',
+        C0: "Fais la plus longue chaîne de réponses commençant par la dernière lettre de la précédente",
+        C1: "Chaque erreur coûte 5 secondes",
+        C2: "Tu as 2 jokers\u00a0: l'avant-dernière lettre marche aussi",
+        C3: "Une erreur ne casse pas la chaîne\u00a0: essaie un autre mot avec la même lettre",
+        C4: "Pense à la fin de ton mot\u00a0: certaines lettres sont très difficiles",
+        C5: "Changer l'adjectif ne marche pas\u00a0: c'est le même mot",
+        C6: "Un mot que personne d'autre n'écrit aujourd'hui\u00a0: +50 ✨" },
 };
 const TIP_RULES = ['R1', 'R2', 'R3', 'R4'];
 // Random from the pool, never the one shown last for this pool on this device
@@ -3078,6 +3098,17 @@ function dailyCountdownTips() {
   if (G_daily.practiceMode) return [pickTip([...TIP_RULES, 'E1', 'E2'], 'practice')];
   if (chilledRule(G_daily.key)) return [chilledT().cd, pickTip(TIP_RULES, 'rule')];
   return [pickTip(TIP_RULES, 'rule'), pickTip(['E1', 'E2', 'E3', 'E4'], 'strategy')];
+}
+// v435 La cadena: the daily chain = the basic rule, then a random tip; Práctica (5 s) = one: the rule the first 3 times on
+// this phone, then a random one (no ✨ there)
+const CHAIN_TIPS = ['C1', 'C2', 'C3', 'C4', 'C5'];
+function chainCountdownTips(mode) {
+  const rule = (TIPS[LANG] || TIPS.es).C0;
+  if (mode === 'daily') return [rule, pickTip([...CHAIN_TIPS, 'C6'], 'chain')];
+  let n = 0; try { n = Number(localStorage.getItem('alto_tip_chain_n')) || 0; } catch (e) {}
+  if (n >= 3) return [pickTip(CHAIN_TIPS, 'chain')];
+  try { localStorage.setItem('alto_tip_chain_n', n + 1); } catch (e) {}
+  return [rule];
 }
 function multiCountdownTips(room) {
   room = room || {};
@@ -6581,19 +6612,16 @@ const CHAIN_CATS = {
 const CHAIN_LETTERS = { es: 'ABCDEFGLMNOPRST', en: 'ABCDEFGHLMNPRST', fr: 'ABCDEFGLMNPRST' };
 const CHAIN_T = {
   es: { btn: 'La cadena', beta: 'BETA', sub: 'UNA CADENA AL DÍA', subDone: '✅ ¡Hecho! Ver puntuación', subRun: '⏳ Toca para seguir', title: 'La cadena', daily: 'Cadena del día', practice: 'Práctica', startsWith: 'empieza por', checking: 'comprobando…',
-        rules: ["🔗 Cada palabra empieza por la última letra de la anterior", "⏱️ 2 minutos · cada error quita 5 segundos", "🃏 2 comodines: también vale la penúltima letra"],
         short: 'Muy corta', same: x => `«${x}» ya está en la cadena`, unsaved: 'Sin conexión: se guardará cuando vuelvas a abrir La cadena', wrong: L => `Tiene que empezar por ${L}`, repeat: 'Ya está en la cadena', wait: 'Espera: comprobando la anterior', bad: w => `«${w}» no vale · −5 s`,
         wild: (L, n) => `${'🃏'.repeat(n)} Comodín: también vale la ${L}`, wrongWild: (L, P) => `Tiene que empezar por ${L} (o ${P} con comodín)`, links: n => n === 1 ? '1 eslabón' : `${n} eslabones`, errs: n => n === 1 ? '1 error' : `${n} errores`,
         time: 'Se acabó el tiempo', quit: 'Partida terminada', again: 'Otra vez', share: 'Compartir', copied: 'Copiado ✓', played: 'Ya has jugado la cadena de hoy',
         yours: 'tu cadena', leave: '¿Salir? Se acaba tu cadena de hoy.', pts: 'pts', origN: n => `${n} ✨`, onlyPlayed: 'Juega la cadena de hoy en ese idioma para ver sus palabras', nobody: 'Nadie ha jugado todavía', ph: 'escribe aquí' },
   en: { btn: 'The chain', beta: 'BETA', sub: 'ONE CHAIN A DAY', subDone: '✅ Done! See score', subRun: '⏳ Tap to continue', title: 'The chain', daily: 'Daily chain', practice: 'Practice', startsWith: 'starts with', checking: 'checking…',
-        rules: ["🔗 Each word starts with the last letter of the one before", "⏱️ 2 minutes · each mistake costs 5 seconds", "🃏 2 jokers: the second-to-last letter works too"],
         short: 'Too short', same: x => `“${x}” is already in the chain`, unsaved: 'No connection: it will be saved when you open The chain again', wrong: L => `It must start with ${L}`, repeat: 'Already in the chain', wait: 'Wait: checking the last one', bad: w => `“${w}” doesn't count · −5 s`,
         wild: (L, n) => `${'🃏'.repeat(n)} Joker: ${L} works too`, wrongWild: (L, P) => `It must start with ${L} (or ${P} with a joker)`, links: n => n === 1 ? '1 link' : `${n} links`, errs: n => n === 1 ? '1 mistake' : `${n} mistakes`,
         time: 'Time is up', quit: 'Game over', again: 'Again', share: 'Share', copied: 'Copied ✓', played: "You've already played today's chain",
         yours: 'your chain', leave: "Leave? Today's chain ends here.", pts: 'pts', origN: n => `${n} ✨`, onlyPlayed: "Play today's chain in that language to see their words", nobody: 'Nobody has played yet', ph: 'type here' },
   fr: { btn: 'La chaîne', beta: 'BÊTA', sub: 'UNE CHAÎNE PAR JOUR', subDone: '✅ Fait\u00a0! Voir le score', subRun: '⏳ Touche pour continuer', title: 'La chaîne', daily: 'Chaîne du jour', practice: 'Pratique', startsWith: 'commence par', checking: 'vérification…',
-        rules: ["🔗 Chaque mot commence par la dernière lettre du précédent", "⏱️ 2 minutes · chaque erreur coûte 5 secondes", "🃏 2 jokers\u00a0: l'avant-dernière lettre marche aussi"],
         short: 'Trop court', same: x => `« ${x} » est déjà dans la chaîne`, unsaved: 'Pas de connexion : elle sera enregistrée quand tu rouvriras La chaîne', wrong: L => `Il doit commencer par ${L}`, repeat: 'Déjà dans la chaîne', wait: 'Attends : vérification du précédent', bad: w => `« ${w} » ne compte pas · −5 s`,
         wild: (L, n) => `${'🃏'.repeat(n)} Joker : ${L} marche aussi`, wrongWild: (L, P) => `Il doit commencer par ${L} (ou ${P} avec un joker)`, links: n => n === 1 ? '1 maillon' : `${n} maillons`, errs: n => n === 1 ? '1 erreur' : `${n} erreurs`,
         time: 'Temps écoulé', quit: 'Partie terminée', again: 'Encore', share: 'Partager', copied: 'Copié ✓', played: 'Tu as déjà joué la chaîne du jour',
@@ -6728,7 +6756,7 @@ function chainShowPlayed(g, done) {
   chainEl('chain-why').textContent = chainT().played;
   chainShow('end'); chainRender(); chainBoard(g.lang);
 }
-// v433 (Oscar): the same countdown as ¡Alto! (10 s, Práctica 5) with the rules on it. The category and the letter are only
+// v433 (Oscar): the same countdown as ¡Alto! (10 s, Práctica 5), with its own tips. The category and the letter are only
 // seen when the clock starts. Cancelar: nothing saved, the daily chain can be played later.
 const CHAIN_CD_DAILY = 10, CHAIN_CD_PRACTICE = 5;
 let _chainCdTimer = null;
@@ -6737,7 +6765,7 @@ function chainCountdown(secs) {
   let n = secs;
   const tick = () => { num.textContent = n; num.style.animation = 'none'; num.offsetHeight; num.style.animation = 'cdPop 1s ease-out both'; };
   document.getElementById('countdown-label').textContent = t('getReady') || '¡VAMOS!';
-  setCountdownTips(chainT().rules, 0); // 0: no rotation
+  setCountdownTips(chainCountdownTips(G_chain.mode), secs); // v435: like ¡Alto!'s
   document.getElementById('cd-cancel').textContent = CD_CANCEL_T[LANG] || CD_CANCEL_T.es;
   o.classList.add('open', 'daily', 'chain');
   tick();
@@ -6748,7 +6776,7 @@ function chainCountdown(secs) {
 }
 function chainStopCountdown() {
   if (!_chainCdTimer) return;
-  clearInterval(_chainCdTimer); _chainCdTimer = null;
+  clearInterval(_chainCdTimer); _chainCdTimer = null; clearTimeout(G_tipTimer);
   document.getElementById('countdown-overlay').classList.remove('open', 'daily', 'chain');
 }
 window.cdCancel = () => {
@@ -9381,7 +9409,7 @@ setTimeout(() => updateDailyButtonDate(), 350);
 // Version freshness check — silently reload if a newer version is deployed
 // Runs once on load; does nothing if already on latest or if fetch fails
 (function() {
-  const RUNNING = 'v261227.434-tmp';
+  const RUNNING = 'v261227.436-tmp';
   if (sessionStorage.getItem('alto_ver_checked') === RUNNING) return; // already checked this session
   sessionStorage.setItem('alto_ver_checked', RUNNING);
   fetch(location.href, { cache: 'no-cache' })
@@ -9405,7 +9433,7 @@ syncMyGroups(); // registered + verified name: bring in groups from the name's o
 </script>
 <footer style="text-align:center;padding:1.5rem 1rem 2rem;font-family:'Special Elite',monospace;font-size:11px;color:#b0a090;letter-spacing:2px;border-top:1px dashed #d4c9b0;margin-top:2rem">
   <div style="margin-bottom:4px">JUGARENFAMILIA.ES · ¡ALTO!</div>
-  <div style="font-size: 11px;opacity:0.5">v261227.434-tmp</div>
+  <div style="font-size: 11px;opacity:0.5">v261227.436-tmp</div>
   <div id="copyright"></div>
 </footer>
 <script>document.getElementById("copyright").textContent = "© " + new Date().getFullYear() + " JugarEnFamilia.es — Todos los derechos reservados";</script>
