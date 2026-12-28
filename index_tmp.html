@@ -166,9 +166,26 @@ body.iphone-mode #chain-ov { position: absolute; }
 .chain-msg.soft { color: var(--ink-muted); }
 #chain-time { font-variant-numeric: tabular-nums; }
 .chain-form button { flex: 0 0 auto; font-size: 20px; padding: 6px 14px; }
-.chain-msg { min-height: 18px; font-family: 'Special Elite', monospace; font-size: 13px; color: var(--red); text-align: center; margin: 6px 0 0; }
+.chain-msg { min-height: 22px; font-family: 'Special Elite', monospace; font-size: 13px; color: var(--red); text-align: center; margin: 6px 0 0; }
+.chain-msg.big { font-size: 16px; text-wrap: balance; }
 .chain-meta { display: flex; justify-content: space-between; align-items: center; gap: 8px; min-height: 24px; margin-top: 6px; font-family: 'Special Elite', monospace; font-size: 13px; color: var(--ink-muted); }
-#chain-wild { font-family: 'Special Elite', monospace; font-size: 13px; color: var(--ink-muted); text-align: center; margin-top: 8px; }
+/* v438 (Oscar): the joker letter in an orange square beside the big one, which never moves; the last word shows both letters
+   in the same colours. Sizes are existing slots (32, 13, 16) */
+.chain-letters { position: relative; display: flow-root; --joker: #e08a00; }
+#chain-joker { position: absolute; left: calc(50% + 52px); top: 0; width: 84px; display: none; flex-direction: column; align-items: center; gap: 6px; }
+#chain-joker-lbl { font-family: 'Special Elite', monospace; font-size: 13px; color: var(--ink-sec); line-height: 1; white-space: nowrap; margin-top: 4px; }
+#chain-joker svg { display: block; border-radius: 8px; overflow: visible; }
+#chain-joker rect { fill: none; stroke: var(--joker); stroke-width: 1.5; }
+#chain-joker text { font-family: 'Caveat', cursive; font-weight: 700; font-size: 32px; fill: var(--joker); }
+.chain-w .cl-last { color: var(--red); font-weight: 700; }
+.chain-w .cl-pen { color: #e08a00; font-weight: 700; }
+.chain-fly { position: fixed; left: 0; top: 0; z-index: 5; pointer-events: none; font-family: 'Caveat', cursive; font-weight: 700; font-size: 32px; line-height: 1; color: #e08a00; text-shadow: 0 0 10px rgba(224,138,0,0.55); }
+.chain-clock { display: flex; align-items: baseline; gap: 6px; font-size: 16px; color: var(--ink); }
+.chain-clock.hit { color: var(--red); }
+#chain-loss { font-weight: 700; }
+.chain-meta span { white-space: nowrap; }
+@media (max-width: 360px) { .chain-clock.hit [aria-hidden] { display: none; } } /* small phones: room for −5 s */
+body.chain-playing .theme-rain { display: none; } /* nothing falls over the letters while the clock runs */
 .chain-sum { text-align: right; font-family: 'Special Elite', monospace; font-size: 11px; color: var(--ink-muted); padding-top: 6px; }
 .chain-list { margin-top: 12px; }
 .chain-item { display: flex; align-items: center; gap: 8px; padding: 6px 0; border-bottom: 1px solid var(--border); }
@@ -1151,8 +1168,11 @@ document.addEventListener('DOMContentLoaded', function() {
       <div id="chain-play" style="display:none">
         <div class="chain-playhead"><span class="lbl" id="chain-play-label">La cadena</span><span class="chain-date" id="chain-play-date"></span></div>
         <div class="daily-timer-bar"><div class="daily-timer-bar-fill" id="chain-bar-fill" style="width:100%"></div></div>
-        <div class="chain-meta"><span id="chain-count"></span><span id="chain-errs"></span><span id="chain-time"></span></div>
-        <div class="chain-letter" id="chain-letter">A</div>
+        <div class="chain-meta"><span id="chain-count"></span><span id="chain-errs"></span><span class="chain-clock" id="chain-clock"><span id="chain-loss"></span><span aria-hidden="true">⏱️</span><span id="chain-time"></span></span></div>
+        <div class="chain-letters">
+          <div class="chain-letter" id="chain-letter">A</div>
+          <div id="chain-joker"><span id="chain-joker-lbl"></span><svg width="46" height="46" viewBox="0 0 46 46" aria-hidden="true"><rect x="1" y="1" width="44" height="44" rx="8"/><text id="chain-joker-l" x="23" y="33"></text></svg></div>
+        </div>
         <div class="chain-cat" id="chain-cat"></div>
         <div class="card">
           <form class="daily-cat-row chain-form" onsubmit="event.preventDefault(); chainSubmit()">
@@ -1161,7 +1181,6 @@ document.addEventListener('DOMContentLoaded', function() {
           </form>
         </div>
         <div class="chain-msg" id="chain-msg"></div>
-        <div id="chain-wild" style="display:none"></div>
       </div>
       <div id="chain-end" style="display:none">
         <div class="card" style="margin-bottom:1rem">
@@ -2548,7 +2567,7 @@ const HELP = {
          ["s", "🎯", "Haz la cadena más larga que puedas con palabras distintas de una misma categoría"],
          ["s", "🔗", "Cada palabra empieza por la última letra de la anterior. La categoría y la primera letra son iguales para todos"],
          ["s", "⏱️", "Tienes 2 minutos. Cada error quita 5 segundos"],
-         ["s", "🃏", "2 comodines por partida: también vale la penúltima letra"],
+         ["s", "🃏", "2 comodines por partida: también vale la letra naranja, la penúltima de tu última palabra"],
          ["s", "🔁", "No se repite: con «araña» en la cadena, «araña roja» no vale (en Ciudad da igual: San José, San Sebastián)"],
          ["pts", "Puntos:", [["Cada eslabón", "100 pts"], ["Única (nadie más la puso hoy)", "+50 pts ✨"]]],
          ["note", "✏️ Una cadena al día por nombre e idioma. Práctica: sin límite, no cuenta para la clasificación."],
@@ -2593,7 +2612,7 @@ const HELP = {
          ["s", "🎯", "Make the longest chain you can with different words from the same category"],
          ["s", "🔗", "Each word starts with the last letter of the one before. The category and the first letter are the same for everyone"],
          ["s", "⏱️", "You have 2 minutes. Each mistake costs 5 seconds"],
-         ["s", "🃏", "2 jokers per game: the second-to-last letter works too"],
+         ["s", "🃏", "2 jokers per game: the orange letter works too, the second-to-last of your last word"],
          ["s", "🔁", "No repeats: with “ant” in the chain, “red ant” doesn't count (cities are free: Kansas City, Mexico City)"],
          ["pts", "Points:", [["Each link", "100 pts"], ["Unique (nobody else wrote it today)", "+50 pts ✨"]]],
          ["note", "✏️ One chain a day per name and language. Practice: unlimited, doesn't count for the leaderboard."],
@@ -2638,7 +2657,7 @@ const HELP = {
          ["s", "🎯", "Fais la plus longue chaîne possible avec des mots différents d'une même catégorie"],
          ["s", "🔗", "Chaque mot commence par la dernière lettre du précédent. La catégorie et la première lettre sont les mêmes pour tous"],
          ["s", "⏱️", "Tu as 2 minutes. Chaque erreur coûte 5 secondes"],
-         ["s", "🃏", "2 jokers par partie : l'avant-dernière lettre marche aussi"],
+         ["s", "🃏", "2 jokers par partie\u00a0: la lettre orange marche aussi, l'avant-dernière de ton dernier mot"],
          ["s", "🔁", "Pas de répétition : avec « araignée » dans la chaîne, « araignée rouge » ne compte pas (les villes sont libres : Saint-Denis, Saint-Malo)"],
          ["pts", "Points :", [["Chaque maillon", "100 pts"], ["Unique (personne d'autre ne l'a mis aujourd'hui)", "+50 pts ✨"]]],
          ["note", "✏️ Une chaîne par jour, par nom et par langue. Pratique : sans limite, ne compte pas pour le classement."],
@@ -3032,7 +3051,7 @@ const TIPS = {
         M8: 'Guarda la partida en un grupo y llevad la cuenta de quién gana más',
         C0: "Haz la cadena más larga de respuestas que empiecen por la última letra de la anterior",
         C1: "Cada error quita 5 segundos",
-        C2: "Tienes 2 comodines: también vale la penúltima letra",
+        C2: "Tienes 2 comodines: también vale la letra naranja",
         C3: "Un error no rompe la cadena: prueba otra palabra con la misma letra",
         C4: "Piensa en cómo termina tu palabra: hay letras muy difíciles",
         C5: "Cambiar el adjetivo no vale: cuenta como la misma palabra",
@@ -3055,7 +3074,7 @@ const TIPS = {
         M8: 'Save the game in a group and keep score of who wins most',
         C0: "Make the longest chain of answers, each starting with the last letter of the one before",
         C1: "Each mistake costs 5 seconds",
-        C2: "You have 2 jokers: the second-to-last letter works too",
+        C2: "You have 2 jokers: the orange letter works too",
         C3: "A mistake doesn't break the chain: try another word with the same letter",
         C4: "Think about how your word ends: some letters are very hard",
         C5: "Changing the adjective doesn't help: it counts as the same word",
@@ -3078,7 +3097,7 @@ const TIPS = {
         M8: 'Enregistre la partie dans un groupe et comptez qui gagne le plus',
         C0: "Fais la plus longue chaîne de réponses commençant par la dernière lettre de la précédente",
         C1: "Chaque erreur coûte 5 secondes",
-        C2: "Tu as 2 jokers\u00a0: l'avant-dernière lettre marche aussi",
+        C2: "Tu as 2 jokers\u00a0: la lettre orange marche aussi",
         C3: "Une erreur ne casse pas la chaîne\u00a0: essaie un autre mot avec la même lettre",
         C4: "Pense à la fin de ton mot\u00a0: certaines lettres sont très difficiles",
         C5: "Changer l'adjectif ne marche pas\u00a0: c'est le même mot",
@@ -6612,18 +6631,18 @@ const CHAIN_CATS = {
 const CHAIN_LETTERS = { es: 'ABCDEFGLMNOPRST', en: 'ABCDEFGHLMNPRST', fr: 'ABCDEFGLMNPRST' };
 const CHAIN_T = {
   es: { btn: 'La cadena', beta: 'BETA', sub: 'UNA CADENA AL DÍA', subDone: '✅ ¡Hecho! Ver puntuación', subRun: '⏳ Toca para seguir', title: 'La cadena', daily: 'Cadena del día', practice: 'Práctica', startsWith: 'empieza por', checking: 'comprobando…',
-        short: 'Muy corta', same: x => `«${x}» ya está en la cadena`, unsaved: 'Sin conexión: se guardará cuando vuelvas a abrir La cadena', wrong: L => `Tiene que empezar por ${L}`, repeat: 'Ya está en la cadena', wait: 'Espera: comprobando la anterior', bad: w => `«${w}» no vale · −5 s`,
-        wild: (L, n) => `${'🃏'.repeat(n)} Comodín: también vale la ${L}`, wrongWild: (L, P) => `Tiene que empezar por ${L} (o ${P} con comodín)`, links: n => n === 1 ? '1 eslabón' : `${n} eslabones`, errs: n => n === 1 ? '1 error' : `${n} errores`,
+        short: 'Muy corta', same: x => `«${x}» ya está en la cadena`, unsaved: 'Sin conexión: se guardará cuando vuelvas a abrir La cadena', wrong: L => `Tiene que empezar por ${L}`, repeat: 'Ya está en la cadena', wait: 'Espera: comprobando la anterior', bad: w => `❌ «${w}» no vale: −5 segundos`,
+        joker: n => `comodín ×${n}`, jokerUsed: n => n ? `🃏 Has usado un comodín: te queda ${n}` : '🃏 Has usado un comodín: no te quedan más', jokersOf: (n, m) => `🃏 ${n} de ${m} comodines`, wrongWild: (L, P) => `Tiene que empezar por ${L} (o ${P} con comodín)`, links: n => n === 1 ? '1 eslabón' : `${n} eslabones`, errs: n => n === 1 ? '1 error' : `${n} errores`,
         time: 'Se acabó el tiempo', quit: 'Partida terminada', again: 'Otra vez', share: 'Compartir', copied: 'Copiado ✓', played: 'Ya has jugado la cadena de hoy',
         yours: 'tu cadena', leave: '¿Salir? Se acaba tu cadena de hoy.', pts: 'pts', origN: n => `${n} ✨`, onlyPlayed: 'Juega la cadena de hoy en ese idioma para ver sus palabras', nobody: 'Nadie ha jugado todavía', ph: 'escribe aquí' },
   en: { btn: 'The chain', beta: 'BETA', sub: 'ONE CHAIN A DAY', subDone: '✅ Done! See score', subRun: '⏳ Tap to continue', title: 'The chain', daily: 'Daily chain', practice: 'Practice', startsWith: 'starts with', checking: 'checking…',
-        short: 'Too short', same: x => `“${x}” is already in the chain`, unsaved: 'No connection: it will be saved when you open The chain again', wrong: L => `It must start with ${L}`, repeat: 'Already in the chain', wait: 'Wait: checking the last one', bad: w => `“${w}” doesn't count · −5 s`,
-        wild: (L, n) => `${'🃏'.repeat(n)} Joker: ${L} works too`, wrongWild: (L, P) => `It must start with ${L} (or ${P} with a joker)`, links: n => n === 1 ? '1 link' : `${n} links`, errs: n => n === 1 ? '1 mistake' : `${n} mistakes`,
+        short: 'Too short', same: x => `“${x}” is already in the chain`, unsaved: 'No connection: it will be saved when you open The chain again', wrong: L => `It must start with ${L}`, repeat: 'Already in the chain', wait: 'Wait: checking the last one', bad: w => `❌ “${w}” doesn't count: −5 seconds`,
+        joker: n => `joker ×${n}`, jokerUsed: n => n ? `🃏 You used a joker: ${n} left` : '🃏 You used a joker: none left', jokersOf: (n, m) => `🃏 ${n} of ${m} jokers`, wrongWild: (L, P) => `It must start with ${L} (or ${P} with a joker)`, links: n => n === 1 ? '1 link' : `${n} links`, errs: n => n === 1 ? '1 mistake' : `${n} mistakes`,
         time: 'Time is up', quit: 'Game over', again: 'Again', share: 'Share', copied: 'Copied ✓', played: "You've already played today's chain",
         yours: 'your chain', leave: "Leave? Today's chain ends here.", pts: 'pts', origN: n => `${n} ✨`, onlyPlayed: "Play today's chain in that language to see their words", nobody: 'Nobody has played yet', ph: 'type here' },
   fr: { btn: 'La chaîne', beta: 'BÊTA', sub: 'UNE CHAÎNE PAR JOUR', subDone: '✅ Fait\u00a0! Voir le score', subRun: '⏳ Touche pour continuer', title: 'La chaîne', daily: 'Chaîne du jour', practice: 'Pratique', startsWith: 'commence par', checking: 'vérification…',
-        short: 'Trop court', same: x => `« ${x} » est déjà dans la chaîne`, unsaved: 'Pas de connexion : elle sera enregistrée quand tu rouvriras La chaîne', wrong: L => `Il doit commencer par ${L}`, repeat: 'Déjà dans la chaîne', wait: 'Attends : vérification du précédent', bad: w => `« ${w} » ne compte pas · −5 s`,
-        wild: (L, n) => `${'🃏'.repeat(n)} Joker : ${L} marche aussi`, wrongWild: (L, P) => `Il doit commencer par ${L} (ou ${P} avec un joker)`, links: n => n === 1 ? '1 maillon' : `${n} maillons`, errs: n => n === 1 ? '1 erreur' : `${n} erreurs`,
+        short: 'Trop court', same: x => `« ${x} » est déjà dans la chaîne`, unsaved: 'Pas de connexion : elle sera enregistrée quand tu rouvriras La chaîne', wrong: L => `Il doit commencer par ${L}`, repeat: 'Déjà dans la chaîne', wait: 'Attends : vérification du précédent', bad: w => `❌ «\u00a0${w}\u00a0» ne compte pas\u00a0: −5\u00a0s`,
+        joker: n => `joker ×${n}`, jokerUsed: n => n ? `🃏 Tu as utilisé un joker\u00a0: il t'en reste ${n}` : "🃏 Tu as utilisé un joker\u00a0: il n'en reste plus", jokersOf: (n, m) => `🃏 ${n} sur ${m} jokers`, wrongWild: (L, P) => `Il doit commencer par ${L} (ou ${P} avec un joker)`, links: n => n === 1 ? '1 maillon' : `${n} maillons`, errs: n => n === 1 ? '1 erreur' : `${n} erreurs`,
         time: 'Temps écoulé', quit: 'Partie terminée', again: 'Encore', share: 'Partager', copied: 'Copié ✓', played: 'Tu as déjà joué la chaîne du jour',
         yours: 'ta chaîne', leave: 'Quitter ? Ta chaîne du jour se termine.', pts: 'pts', origN: n => `${n} ✨`, onlyPlayed: 'Joue la chaîne du jour dans cette langue pour voir ses mots', nobody: "Personne n'a encore joué", ph: 'écris ici' },
 };
@@ -6646,12 +6665,16 @@ function chainPick(mode) {
   const L = CHAIN_CATS[LANG] ? LANG : 'es', key = getDailyKey();
   const rnd = mode === 'daily' ? mulberry32(dailySeed(key, L) ^ 0x5c4a1) : Math.random;
   const cat = CHAIN_CATS[L][Math.floor(rnd() * CHAIN_CATS[L].length)], letters = CHAIN_LETTERS[L];
-  return { lang: L, key, cat, letter: letters[Math.floor(rnd() * letters.length)].toLowerCase() };
+  const letter = letters[Math.floor(rnd() * letters.length)].toLowerCase();
+  // v438 (Oscar): a joker letter for the first word too, the same for everyone that day (a third draw: category and letter stay as they were)
+  const others = [...letters.toLowerCase()].filter(x => x !== letter);
+  return { lang: L, key, cat, letter, joker0: others[Math.floor(rnd() * others.length)] };
 }
 function chainShow(part) {
   for (const p of ['play', 'end']) chainEl('chain-' + p).style.display = p === part ? 'block' : 'none';
   chainEl('chain-head').style.display = part === 'play' ? 'none' : 'block';
   chainEl('chain-list').style.display = part === 'play' ? 'block' : 'none';
+  document.body.classList.toggle('chain-playing', part === 'play');
   if (!document.body.classList.contains('chain-open')) { // v433: the page opens when there is something to show, not during the countdown
     document.body.style.setProperty('--sb', (window.innerWidth - document.documentElement.clientWidth) + 'px');
     chainEl('chain-ov').style.display = 'block'; chainEl('chain-ov').scrollTop = 0; document.body.classList.add('chain-open');
@@ -6786,7 +6809,7 @@ window.cdCancel = () => {
 window.closeChain = () => {
   if (G_chain && !G_chain.ended && G_chain.deadline) chainEnd('quit');
   chainStop();
-  chainEl('chain-ov').style.display = 'none'; document.body.classList.remove('chain-open');
+  chainEl('chain-ov').style.display = 'none'; document.body.classList.remove('chain-open', 'chain-playing');
   updateChainButton();
 };
 // the ¡Alto! logo while La cadena is open: home, like the daily; a daily chain in progress asks first (it is your one try)
@@ -6796,7 +6819,7 @@ window.chainLogoClick = () => {
   closeChain();
 };
 function chainStop() { chainStopCountdown(); if (G_chain && G_chain.timer) { clearInterval(G_chain.timer); G_chain.timer = null; } }
-function chainMsg(text, soft) { const m = chainEl('chain-msg'); m.textContent = text || ''; m.classList.toggle('soft', !!soft); }
+function chainMsg(text, soft, big) { const m = chainEl('chain-msg'); m.textContent = text || ''; m.classList.toggle('soft', !!soft); m.classList.toggle('big', !!big); }
 window.chainStart = () => {
   const g = G_chain; if (!g || g.deadline || g.ended) return;
   g.deadline = Date.now() + CHAIN_GAME_MS;
@@ -6808,9 +6831,9 @@ function chainPlay() {
   chainEl('chain-cat').textContent = g.cat;
   chainShow('play');
   const inp = chainEl('chain-inp'); inp.value = ''; inp.disabled = false; inp.focus();
-  chainMsg('');
+  chainMsg(''); chainLoss(false);
   chainRender(); chainTick();
-  if (!g.ended) g.timer = setInterval(chainTick, 200);
+  if (!g.ended) { g.timer = setInterval(chainTick, 200); chainGlow(0); }
 }
 // v429: after a reload, the chain as it was; if the time ran out meanwhile, it ends with the links it had
 function chainResume(run) {
@@ -6832,22 +6855,69 @@ function chainRender() {
   chainEl('chain-letter').textContent = g.need.toUpperCase();
   // v428 (Oscar): while playing, each ❌ stays in the list where it happened (red, crossed out); results and ranking stay ✅ only
   const rows = [];
-  g.links.forEach((l, i) => { if (!g.ended) g.bad.filter(b => b.at === i).forEach(b => rows.push({ w: b.w, st: 'bad' })); rows.push({ w: l.w, st: g.origKeys && g.origKeys.has(sameAnswerKey(l.w)) ? 'orig' : 'ok' }); });
+  g.links.forEach((l, i) => { if (!g.ended) g.bad.filter(b => b.at === i).forEach(b => rows.push({ w: b.w, st: 'bad' })); rows.push({ w: l.w, st: g.origKeys && g.origKeys.has(sameAnswerKey(l.w)) ? 'orig' : 'ok', wild: l.wild, last: i === g.links.length - 1 }); });
   if (!g.ended) g.bad.filter(b => b.at === g.links.length).forEach(b => rows.push({ w: b.w, st: 'bad' }));
   if (g.pending) rows.push({ w: g.pending.w, st: 'wait' });
   // newest first, so the input above never moves
-  chainEl('chain-list').innerHTML = rows.reverse().map(l => `<div class="chain-item${l.st === 'bad' ? ' bad' : ''}"><span class="chain-w">${escHtml(l.w)}</span><span class="chain-st">${l.st === 'wait' ? '⏳' : l.st === 'orig' ? '✨' : l.st === 'bad' ? '❌ −5 s' : '✅'}</span></div>`).join('');
+  chainEl('chain-list').innerHTML = rows.reverse().map(l => `<div class="chain-item${l.st === 'bad' ? ' bad' : ''}"><span class="chain-w">${l.last && !g.ended ? chainMarked(l.w, !!chainPen(g)) : escHtml(l.w)}</span><span class="chain-st">${l.wild ? '🃏 ' : ''}${l.st === 'wait' ? '⏳' : l.st === 'orig' ? '✨' : l.st === 'bad' ? '❌ −5 s' : '✅'}</span></div>`).join('');
   chainEl('chain-res-list').innerHTML = g.ended ? g.links.map(l => { const o = g.origKeys && g.origKeys.has(sameAnswerKey(l.w));
     return `<div class="daily-result-row chain-res-row"><span class="daily-result-word">${escHtml(l.w)}</span><span class="daily-result-ai">✅</span><span class="daily-result-pts">+${CHAIN_LINK_PTS}</span><span class="daily-result-orig">${o ? '+' + CHAIN_ORIG_PTS + '✨' : ''}</span></div>`; }).join('')
     || `<div class="lb-empty">—</div>` : '';
   chainEl('chain-count').textContent = T.links(g.links.length);
-  chainEl('chain-errs').textContent = g.errors ? T.errs(g.errors) : '';
-  const pen = chainPen(g), w = chainEl('chain-wild');
-  if (pen && !g.ended && !g.pending) { w.textContent = T.wild(pen.toUpperCase(), CHAIN_WILDS - g.wilds); w.style.display = 'block'; } else w.style.display = 'none';
+  chainEl('chain-errs').textContent = g.errors ? '❌ ' + T.errs(g.errors) : '';
+  const pen = g.ended ? '' : chainPen(g);
+  chainEl('chain-joker').style.display = pen ? 'flex' : 'none';
+  if (pen) { chainEl('chain-joker-lbl').textContent = T.joker(CHAIN_WILDS - g.wilds); chainJokerLetter(pen.toUpperCase()); }
 }
-// the joker letter now: the second-to-last letter of the last answer, if a joker is left and it is a different letter
+// the letter exactly in the middle of its square: measured, because a handwritten J or M isn't centred in its own width
+function chainJokerLetter(L) {
+  const el = chainEl('chain-joker-l'); el.textContent = L;
+  let x = 23, y = 33, anchor = 'middle';
+  try {
+    const c = document.createElement('canvas').getContext('2d'); c.font = "700 32px Caveat, cursive";
+    const m = c.measureText(L), l = m.actualBoundingBoxLeft, r = m.actualBoundingBoxRight, a = m.actualBoundingBoxAscent, d = m.actualBoundingBoxDescent;
+    if ([l, r, a, d].every(Number.isFinite)) { anchor = 'start'; x = 23 - (r - l) / 2; y = 23 + (a - d) / 2; }
+  } catch (e) {}
+  el.setAttribute('text-anchor', anchor); el.setAttribute('x', x); el.setAttribute('y', y);
+}
+// the last word with its last letter red (the next one's first) and, while a joker can be used, the one before it orange
+function chainMarked(w, pen) {
+  const ch = [...String(w)], at = [];
+  for (let i = ch.length - 1; i >= 0 && at.length < 2; i--) if (chainLetters(ch[i])) at.push(i);
+  return ch.map((c, i) => i === at[0] ? `<span class="cl-last">${escHtml(c)}</span>`
+    : pen && i === at[1] && chainLetters(ch[at[0]]).length === 1 ? `<span class="cl-pen">${escHtml(c)}</span>` : escHtml(c)).join('');
+}
+// v438: the orange letter goes up from the word to its square, which glows. Only for show: the joker already counts
+const CHAIN_FLY_MS = 650;
+const chainCalm = () => !Element.prototype.animate || (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
+function chainGlow(delay) {
+  if (chainCalm()) return;
+  chainEl('chain-joker').querySelector('svg').animate([{ boxShadow: '0 0 0 0 rgba(224,138,0,0)' }, { boxShadow: '0 0 14px 5px rgba(224,138,0,0.55)' }, { boxShadow: '0 0 0 0 rgba(224,138,0,0)' }], { duration: 700, delay, easing: 'ease-out' });
+}
+function chainFly() {
+  document.querySelectorAll('.chain-fly').forEach(e => e.remove());
+  const from = document.querySelector('#chain-list .cl-pen'), to = chainEl('chain-joker-l');
+  if (!from || chainCalm()) return;
+  const a = from.getBoundingClientRect(), b = chainEl('chain-joker').querySelector('svg').getBoundingClientRect();
+  const f = document.createElement('span'); f.className = 'chain-fly'; f.textContent = to.textContent; f.setAttribute('aria-hidden', 'true');
+  chainEl('chain-ov').appendChild(f);
+  const o = f.getBoundingClientRect(), pos = (q, k) => `translate(${q.left + q.width / 2 - o.left - o.width / 2}px, ${q.top + q.height / 2 - o.top - o.height / 2}px) scale(${k})`;
+  to.animate([{ opacity: 0 }, { opacity: 0, offset: 0.99 }, { opacity: 1 }], { duration: CHAIN_FLY_MS });
+  const an = f.animate([{ transform: pos(a, 0.6) }, { transform: pos(b, 1) }], { duration: CHAIN_FLY_MS, easing: 'ease-in-out', fill: 'forwards' });
+  an.onfinish = an.oncancel = () => f.remove();
+  chainGlow(CHAIN_FLY_MS - 100);
+}
+// "−5 s" in red beside the clock for 2 seconds
+let _chainLossTimer = null;
+function chainLoss(on) {
+  clearTimeout(_chainLossTimer);
+  chainEl('chain-loss').textContent = on ? '−5 s' : ''; chainEl('chain-clock').classList.toggle('hit', on);
+  if (on) _chainLossTimer = setTimeout(() => chainLoss(false), 2000);
+}
+// the joker letter now: the second-to-last letter of the last answer (before the first one, the day's), if a joker is
+// left and it is a different letter
 function chainPen(g) {
-  const last = g.links[g.links.length - 1], pen = last ? chainLetters(last.w).slice(-2, -1) : '';
+  const last = g.links[g.links.length - 1], pen = last ? chainLetters(last.w).slice(-2, -1) : g.joker0;
   return g.wilds < CHAIN_WILDS && pen && pen !== g.need ? pen : '';
 }
 window.chainSubmit = () => {
@@ -6884,15 +6954,16 @@ async function chainJudge(p) {
   g.pending = null;
   if (v === 'invalid') {
     g.errors++; g.seq += 'x'; g.deadline -= CHAIN_BAD_MS; g.bad.push({ w: p.w, at: g.links.length });
-    chainMsg(chainT().bad(p.w), false);
+    chainMsg(chainT().bad(p.w), false, true); chainLoss(true);
   } else {
-    g.links.push({ w: p.w, letter: p.letter }); g.seq += 'o';
+    g.links.push(p.wild ? { w: p.w, letter: p.letter, wild: true } : { w: p.w, letter: p.letter }); g.seq += 'o';
     if (p.wild) g.wilds++; // a joker is spent only on a ✅
     g.need = chainLetters(p.w).slice(-1);
-    chainMsg('');
+    chainMsg(p.wild ? chainT().jokerUsed(CHAIN_WILDS - g.wilds) : '', true);
   }
   chainKeep(g);
   chainRender(); chainTick();
+  if (v !== 'invalid' && !g.ended) chainFly();
 }
 function chainEnd(why) {
   const g = G_chain; if (!g || g.ended) return;
@@ -6928,7 +6999,7 @@ function chainScore() {
   const g = G_chain, T = chainT(), orig = g.origKeys ? g.links.filter(l => g.origKeys.has(sameAnswerKey(l.w))).length : 0;
   g.points = g.final * CHAIN_LINK_PTS + orig * CHAIN_ORIG_PTS;
   chainEl('chain-score').textContent = g.points + ' pts';
-  chainEl('chain-break').textContent = [T.links(g.final), orig ? T.origN(orig) : '', g.errors ? T.errs(g.errors) : '', g.wilds ? '🃏'.repeat(g.wilds) : ''].filter(Boolean).join(' · ');
+  chainEl('chain-break').textContent = [T.links(g.final), orig ? T.origN(orig) : '', g.errors ? T.errs(g.errors) : '', T.jokersOf(Math.min(g.wilds, CHAIN_WILDS), CHAIN_WILDS)].filter(Boolean).join(' · ');
 }
 // a day's board for one language: originality (a ✅ word nobody else in that board used) and points, recounted on read
 function chainRank(entries) {
@@ -9409,7 +9480,7 @@ setTimeout(() => updateDailyButtonDate(), 350);
 // Version freshness check — silently reload if a newer version is deployed
 // Runs once on load; does nothing if already on latest or if fetch fails
 (function() {
-  const RUNNING = 'v261227.436-tmp';
+  const RUNNING = 'v261228.438-tmp';
   if (sessionStorage.getItem('alto_ver_checked') === RUNNING) return; // already checked this session
   sessionStorage.setItem('alto_ver_checked', RUNNING);
   fetch(location.href, { cache: 'no-cache' })
@@ -9433,7 +9504,7 @@ syncMyGroups(); // registered + verified name: bring in groups from the name's o
 </script>
 <footer style="text-align:center;padding:1.5rem 1rem 2rem;font-family:'Special Elite',monospace;font-size:11px;color:#b0a090;letter-spacing:2px;border-top:1px dashed #d4c9b0;margin-top:2rem">
   <div style="margin-bottom:4px">JUGARENFAMILIA.ES · ¡ALTO!</div>
-  <div style="font-size: 11px;opacity:0.5">v261227.436-tmp</div>
+  <div style="font-size: 11px;opacity:0.5">v261228.438-tmp</div>
   <div id="copyright"></div>
 </footer>
 <script>document.getElementById("copyright").textContent = "© " + new Date().getFullYear() + " JugarEnFamilia.es — Todos los derechos reservados";</script>
