@@ -185,6 +185,7 @@ body.iphone-mode #chain-ov { position: absolute; }
 #chain-loss { font-weight: 700; }
 .chain-meta span { white-space: nowrap; }
 @media (max-width: 360px) { .chain-clock.hit [aria-hidden] { display: none; } } /* small phones: room for −5 s */
+body.chain-open #urgency-overlay { z-index: 251; } /* v440: over the page */
 body.chain-playing .theme-rain { display: none; } /* nothing falls over the letters while the clock runs */
 .chain-sum { text-align: right; font-family: 'Special Elite', monospace; font-size: 11px; color: var(--ink-muted); padding-top: 6px; }
 .chain-list { margin-top: 12px; }
@@ -2453,7 +2454,7 @@ window.show = function(id) {
   document.getElementById('s-'+id).classList.add('on');
   G.screen = id;
   if (id !== 'home' && id !== 'daily-result') stopThemeRain(); // v389: rain only on home and the daily result
-  if (id === 'daily-result' && G_themeRainMode === 'ambient') stopThemeRain(); // v391
+  if (id === 'daily-result') { try { themeRainOn(); } catch (e) {} } // v440 (Oscar): on the result all the time, like home
   if (id === 'home') { try { maybeThemeRain('home', getDailyKey()); } catch (e) {} try { maybeShowRecap(); } catch (e) {} }
   if (id !== 'home') { try { closeRecap(); } catch (e) {} try { if (document.getElementById('chain-ov')?.style.display !== 'none') closeChain(); } catch (e) {} }
   // Show timer bubble only on playing/daily-play screens
@@ -3674,6 +3675,7 @@ function initDaily() {
 
 
 function startDailyTimer() {
+  stopThemeRain(); // v440: it falls during the countdown, not while playing
   G_daily.startTimestamp = Date.now();
   clearInterval(G_daily.timerInterval);
   const fill = document.getElementById('daily-timer-fill');
@@ -3728,6 +3730,7 @@ function startDailyCountdown() {
   const lblEl   = document.getElementById('countdown-label');
   if (!overlay || !numEl) { startDailyTimer(); setTimeout(() => document.getElementById('daily-inp-0')?.focus(), 50); return; }
 
+  try { maybeThemeRain('home', getDailyKey()); } catch (e) {} // v440
   if (lblEl) lblEl.textContent = t('getReady') || '¡VAMOS!';
   let n = G_daily.practiceMode ? 5 : 10; // practice starts quicker (v365); the daily keeps 10
   setCountdownTips(dailyCountdownTips(), n); // v401/v402
@@ -6100,7 +6103,7 @@ function spawnTimerFloat(t, urgent) {
   el.textContent = t;
   // Random X: favour left and right edges, avoid center
   const x = Math.random() < 0.5 ? 5 + Math.random() * 25 : 70 + Math.random() * 25;
-  el.style.left = x + 'vw';
+  el.style.left = String(t).includes(':') ? `min(${x}vw, calc(100vw - 112px))` : x + 'vw'; // "1:45" (La cadena) is wider: never cut
   stage.appendChild(el);
   setTimeout(() => el.remove(), 3100);
 }
@@ -6675,6 +6678,7 @@ function chainShow(part) {
   chainEl('chain-head').style.display = part === 'play' ? 'none' : 'block';
   chainEl('chain-list').style.display = part === 'play' ? 'block' : 'none';
   document.body.classList.toggle('chain-playing', part === 'play');
+  if (part === 'play') stopThemeRain(); else themeRainOn();
   if (!document.body.classList.contains('chain-open')) { // v433: the page opens when there is something to show, not during the countdown
     document.body.style.setProperty('--sb', (window.innerWidth - document.documentElement.clientWidth) + 'px');
     chainEl('chain-ov').style.display = 'block'; chainEl('chain-ov').scrollTop = 0; document.body.classList.add('chain-open');
@@ -6809,7 +6813,7 @@ window.cdCancel = () => {
 window.closeChain = () => {
   if (G_chain && !G_chain.ended && G_chain.deadline) chainEnd('quit');
   chainStop();
-  chainEl('chain-ov').style.display = 'none'; document.body.classList.remove('chain-open', 'chain-playing');
+  chainEl('chain-ov').style.display = 'none'; document.body.classList.remove('chain-open', 'chain-playing'); themeRainOn();
   updateChainButton();
 };
 // the ¡Alto! logo while La cadena is open: home, like the daily; a daily chain in progress asks first (it is your one try)
@@ -6818,7 +6822,7 @@ window.chainLogoClick = () => {
   if (g && g.mode === 'daily' && g.deadline && !g.ended && !confirm(chainT().leave)) return;
   closeChain();
 };
-function chainStop() { chainStopCountdown(); if (G_chain && G_chain.timer) { clearInterval(G_chain.timer); G_chain.timer = null; } }
+function chainStop() { chainStopCountdown(); chainFloatsOff(); if (G_chain && G_chain.timer) { clearInterval(G_chain.timer); G_chain.timer = null; } }
 function chainMsg(text, soft, big) { const m = chainEl('chain-msg'); m.textContent = text || ''; m.classList.toggle('soft', !!soft); m.classList.toggle('big', !!big); }
 window.chainStart = () => {
   const g = G_chain; if (!g || g.deadline || g.ended) return;
@@ -6842,12 +6846,24 @@ function chainResume(run) {
     errors: recapNum(run.errors), seq: String(run.seq || ''), wilds: recapNum(run.wilds), deadline: Math.min(Number(run.deadline) || 1, Date.now() + CHAIN_GAME_MS) });
   chainPlay();
 }
+// v440: the daily's flying seconds (one every 7 s at the start, one a second at the end) and red pulse in the last 10 s
+function chainFloats(g, left) {
+  const now = Date.now();
+  if (left > 0 && now >= (g.nextFloat || 0) && !document.hidden) { spawnTimerFloat(chainClock(left), left <= 10000); g.nextFloat = now + 1000 + 6000 * left / CHAIN_GAME_MS; }
+  if (g.pulse !== (left <= 10000)) { g.pulse = left <= 10000; setUrgencyPulse(g.pulse); }
+}
+function chainFloatsOff() {
+  if (!G_chain || !G_chain.nextFloat) return;
+  setUrgencyPulse(false); G_chain.nextFloat = 0; G_chain.pulse = false;
+  document.querySelectorAll('.timer-float').forEach(e => e.remove());
+}
 function chainTick() {
   const g = G_chain; if (!g || g.ended || !g.deadline) return;
   const left = Math.max(0, g.deadline - Date.now()), f = chainEl('chain-bar-fill');
   f.style.width = (left / CHAIN_GAME_MS * 100) + '%';
   f.classList.toggle('low', left < CHAIN_LOW_MS);
   chainEl('chain-time').textContent = chainClock(left);
+  chainFloats(g, left);
   if (left <= 0 && !g.pending) chainEnd('time'); // a pending answer is judged first: it may give time back or count
 }
 function chainRender() {
@@ -7168,11 +7184,14 @@ function launchThemeRain(pieces, mode, ms) {
     batch();
     const started = Date.now();
     G_themeRainTimer = setInterval(() => {
-      if (Date.now() - started >= (ms || 4000)) { clearInterval(G_themeRainTimer); G_themeRainTimer = null; G_themeRainMode = null; return; }
+      if (Date.now() - started >= (ms || 4000)) { clearInterval(G_themeRainTimer); G_themeRainTimer = null; G_themeRainMode = null; themeRainOn(); return; }
       batch();
     }, 500);
   }
 }
+// v440 (Oscar): same rules in the daily and La cadena: rain on the countdown and on the result (all the time), never while
+// playing. Starts it if nothing is falling; other screens (rooms) never rain.
+function themeRainOn() { if (!G_themeRainMode && ['home', 'daily-result'].includes(G.screen)) maybeThemeRain('home', getDailyKey()); }
 function stopThemeRain() {
   if (G_themeRainTimer) { clearInterval(G_themeRainTimer); G_themeRainTimer = null; }
   G_themeRainMode = null;
@@ -9480,7 +9499,7 @@ setTimeout(() => updateDailyButtonDate(), 350);
 // Version freshness check — silently reload if a newer version is deployed
 // Runs once on load; does nothing if already on latest or if fetch fails
 (function() {
-  const RUNNING = 'v261228.438-tmp';
+  const RUNNING = 'v261228.440-tmp';
   if (sessionStorage.getItem('alto_ver_checked') === RUNNING) return; // already checked this session
   sessionStorage.setItem('alto_ver_checked', RUNNING);
   fetch(location.href, { cache: 'no-cache' })
@@ -9504,7 +9523,7 @@ syncMyGroups(); // registered + verified name: bring in groups from the name's o
 </script>
 <footer style="text-align:center;padding:1.5rem 1rem 2rem;font-family:'Special Elite',monospace;font-size:11px;color:#b0a090;letter-spacing:2px;border-top:1px dashed #d4c9b0;margin-top:2rem">
   <div style="margin-bottom:4px">JUGARENFAMILIA.ES · ¡ALTO!</div>
-  <div style="font-size: 11px;opacity:0.5">v261228.438-tmp</div>
+  <div style="font-size: 11px;opacity:0.5">v261228.440-tmp</div>
   <div id="copyright"></div>
 </footer>
 <script>document.getElementById("copyright").textContent = "© " + new Date().getFullYear() + " JugarEnFamilia.es — Todos los derechos reservados";</script>
