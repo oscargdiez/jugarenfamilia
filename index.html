@@ -7033,13 +7033,14 @@ function chainRank(entries) {
     return { k, e, words, orig, pts: recapNum(e.score) * CHAIN_LINK_PTS + orig.size * CHAIN_ORIG_PTS };
   }).sort((a, b) => b.pts - a.pts || recapNum(b.e.score) - recapNum(a.e.score) || recapNum(a.e.errors) - recapNum(b.e.errors) || (a.e.ts || 0) - (b.e.ts || 0));
 }
-function chainPlayedLang(g, lang) { const m = chainMark({ key: g.key, lang }); return (lang === g.lang && g.ended) || !!(m && !m.run); } // a chain still going (reload) doesn't count
+function chainPlayedLang(g, lang) { const m = chainMark({ key: g.key, lang }); return (lang === g.lang && g.ended) || !!(m && (!m.run || !(Number(m.run.deadline) > Date.now()))); } // a chain still going (reload) doesn't count; one whose time ran out does (v445)
 // v443 (Oscar): past days in the ranking, like the daily's ◀ ▶. g.boardDay = the day on screen (null = the day of this
 // chain); your own card above never changes. Past words are always open; today's only once you have played that language
 const CHAIN_FIRST_DAY = '2026-12-26';
 function chainBoardDay(g) { return g.boardDay || g.key; }
 function chainDayOpen(g, day, lang) {
   if (day < getDailyKey()) return true;
+  if (g.mineIn && g.mineIn[day + '/' + lang]) return true; // v445: my entry is in that ranking (played on another device)
   if (day === g.key) return chainPlayedLang(g, lang);
   const m = chainMark({ key: day, lang }); return !!(m && !m.run); // midnight went by with the result open
 }
@@ -7068,6 +7069,7 @@ window.chainBoard = async (lang) => {
   let entries = [];
   try { entries = Object.entries((await get(ref(db, `chain/${day}/${lang}`))).val() || {}).filter(([k, e]) => e && typeof e === 'object'); } catch (e) {}
   if (G_chain !== g || g.boardLang !== lang || chainBoardDay(g) !== day) return;
+  if (entries.some(([k]) => k === g.me)) (g.mineIn = g.mineIn || {})[day + '/' + lang] = true;
   // that day's category and letter; for a language still to play today they would be a head start
   const c0 = (entries.find(([, e]) => e.cat && e.letter) || [])[1], line = chainEl('chain-day-cat'), showCat = !!c0 && chainDayOpen(g, day, lang);
   line.textContent = showCat ? `${String(c0.cat).slice(0, 40)} · ${String(c0.letter).slice(0, 1).toUpperCase()}` : ''; line.style.display = showCat ? 'block' : 'none';
@@ -9534,7 +9536,7 @@ setTimeout(() => updateDailyButtonDate(), 350);
 // Version freshness check — silently reload if a newer version is deployed
 // Runs once on load; does nothing if already on latest or if fetch fails
 (function() {
-  const RUNNING = 'v261230.444';
+  const RUNNING = 'v261230.445';
   if (sessionStorage.getItem('alto_ver_checked') === RUNNING) return; // already checked this session
   sessionStorage.setItem('alto_ver_checked', RUNNING);
   fetch(location.href, { cache: 'no-cache' })
@@ -9558,7 +9560,7 @@ syncMyGroups(); // registered + verified name: bring in groups from the name's o
 </script>
 <footer style="text-align:center;padding:1.5rem 1rem 2rem;font-family:'Special Elite',monospace;font-size:11px;color:#b0a090;letter-spacing:2px;border-top:1px dashed #d4c9b0;margin-top:2rem">
   <div style="margin-bottom:4px">JUGARENFAMILIA.ES · ¡ALTO!</div>
-  <div style="font-size: 11px;opacity:0.5">v261230.444</div>
+  <div style="font-size: 11px;opacity:0.5">v261230.445</div>
   <div id="copyright"></div>
 </footer>
 <script>document.getElementById("copyright").textContent = "© " + new Date().getFullYear() + " JugarEnFamilia.es — Todos los derechos reservados";</script>
