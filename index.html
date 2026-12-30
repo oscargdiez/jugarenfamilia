@@ -3229,6 +3229,10 @@ function dailyUpdateAltoBtn() {
 
 // v412: the expired news (Monet, chilled weekend) removed; Christmas news 23-25 Dec.
 const NEWS = [
+  { id: '2026-12-31-multi', type: 'info', from: '2026-12-31', until: '2027-01-01',
+    es: '🎲 ¿Un Alto en multijugador? Pulsa «Crear sala»',
+    en: '🎲 A multiplayer Alto? Tap “Create room”',
+    fr: '🎲 Un Alto en multijoueur\u00a0? Appuie sur «\u00a0Créer une salle\u00a0»' },
   { id: '2026-12-26-cadena', type: 'info', from: '2026-12-26', until: '2026-12-30',
     es: '🔗 Nuevo: La cadena, un juego de 2 minutos',
     en: '🔗 New: The chain, a 2-minute game',
@@ -9536,7 +9540,7 @@ setTimeout(() => updateDailyButtonDate(), 350);
 // Version freshness check — silently reload if a newer version is deployed
 // Runs once on load; does nothing if already on latest or if fetch fails
 (function() {
-  const RUNNING = 'v261230.445';
+  const RUNNING = 'v261230.446';
   if (sessionStorage.getItem('alto_ver_checked') === RUNNING) return; // already checked this session
   sessionStorage.setItem('alto_ver_checked', RUNNING);
   fetch(location.href, { cache: 'no-cache' })
@@ -9560,7 +9564,7 @@ syncMyGroups(); // registered + verified name: bring in groups from the name's o
 </script>
 <footer style="text-align:center;padding:1.5rem 1rem 2rem;font-family:'Special Elite',monospace;font-size:11px;color:#b0a090;letter-spacing:2px;border-top:1px dashed #d4c9b0;margin-top:2rem">
   <div style="margin-bottom:4px">JUGARENFAMILIA.ES · ¡ALTO!</div>
-  <div style="font-size: 11px;opacity:0.5">v261230.445</div>
+  <div style="font-size: 11px;opacity:0.5">v261230.446</div>
   <div id="copyright"></div>
 </footer>
 <script>document.getElementById("copyright").textContent = "© " + new Date().getFullYear() + " JugarEnFamilia.es — Todos los derechos reservados";</script>
