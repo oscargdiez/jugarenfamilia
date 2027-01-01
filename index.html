@@ -277,6 +277,29 @@ button.green:active { opacity: .85; }
 button.blue { background: var(--paper); color: #2f6690; border-color: #6b9ac4; }
 button.blue:hover { background: #edf3f9; border-color: #2f6690; }
 button.blue:active { opacity: .85; }
+/* v448 home (Oscar): a soft tint for each game, no solid fill: orange ¡Alto!, blue La cadena, red multiplayer */
+button.redline { background: #fdf0ee; color: var(--red); border-color: #d98880; }
+button.redline:hover { background: #fae3df; border-color: var(--red); }
+button.redline:active { opacity: .85; }
+#btn-daily { background: #fef3ea; } #btn-daily:hover { background: #fde8d6; }
+#btn-chain { background: #edf3f9; } #btn-chain:hover { background: #dfeaf4; }
+#btn-daily, #btn-chain { white-space: nowrap; }
+@media (max-width: 359px) { /* small phones: the name and the date on one line, without the icon */
+  #btn-daily, #btn-chain { padding-left: 4px !important; padding-right: 4px !important; }
+  #btn-daily .home-ico, #btn-chain .home-ico { display: none; }
+}
+/* v447 the emoji: a button beside the name that opens the grid */
+#btn-emoji { flex: 0 0 auto; display: flex; align-items: center; gap: 4px; padding: 5px 8px; border: 1.5px solid var(--border); border-radius: 8px; line-height: 1; }
+#btn-emoji #selected-emoji { font-size: 24px; margin: 0; line-height: 1; }
+#btn-emoji .emoji-arrow { font-size: 11px; color: var(--ink-muted); }
+#btn-emoji[aria-expanded="true"] { background: var(--paper-dark); }
+#btn-emoji[aria-expanded="true"] .emoji-arrow { transform: rotate(180deg); }
+#s-home .emoji-grid { margin: 0 0 12px; padding: 6px 4px; border: 1px dashed var(--border); border-radius: 8px; }
+@media (max-width: 389px) { #s-home .emoji-grid { padding: 4px 0; border-width: 1px 0; border-radius: 0; gap: 2px 0; } } /* small phones: all the width for the emojis */
+#claim-row { display: flex; justify-content: flex-end; }
+#claim-row #claim-pill { margin: -6px 0 8px; }
+.home-sub { font-family: 'Special Elite', monospace; font-size: 11px; color: var(--ink-muted); text-align: center; letter-spacing: 1px; margin: 2px 0 0; }
+.home-sub:empty { display: none; }
 #btn-practice:hover { background: var(--paper-dark); }
 #btn-practice:active { opacity: .8; }
 button.stop-btn {
@@ -1126,21 +1149,22 @@ document.addEventListener('DOMContentLoaded', function() {
   </div>
   <div class="card">
     <div style="display:flex;gap:8px;align-items:center;margin-bottom:14px">
+      <button type="button" id="btn-emoji" onclick="toggleEmojiGrid()" aria-expanded="false" aria-controls="emoji-grid"><span class="emoji-display" id="selected-emoji">🎲</span><span class="emoji-arrow" aria-hidden="true">▾</span></button>
       <input type="text" id="inp-name" placeholder="María..." maxlength="20" autocomplete="nickname" inputmode="text" style="flex:1;margin-bottom:0">
+    </div>
+    <div id="claim-row">
       <button id="claim-pill" onclick="claimOpen()" tabindex="-1">
         <span id="claim-pill-badge"></span>
       </button>
     </div>
-    <p class="lbl" id="lbl-choose-emoji" style="display:none">elige tu emoji <span class="emoji-display" id="selected-emoji">🎲</span></p>
-    <div class="emoji-grid" id="emoji-grid"></div>
-    <div style="margin-top:14px;display:flex;flex-direction:column;gap:8px">
-      <button class="pri" onclick="createRoom()" style="width:100%;font-size:20px;padding:14px" id="btn-create">🎲 Clásico. Crear sala →</button>
-      <div style="font-family:'Special Elite',monospace;font-size:11px;color:var(--ink-muted);text-align:center;letter-spacing:1px;margin:-2px 0 2px" id="lbl-create-sub">MULTIJUGADOR · CON FAMILIA Y AMIGOS</div>
+    <div class="emoji-grid" id="emoji-grid" style="display:none"></div>
+    <div style="display:flex;flex-direction:column;gap:8px">
+      <p class="lbl" style="margin:0"><span id="lbl-home-daily">reto diario individual</span></p>
       <div style="display:flex;gap:6px;align-items:flex-start">
         <div style="flex:1;display:flex;flex-direction:column;gap:0">
           <!-- 19px exception to 6-slot font system: needed to fit Daily+Practice on one line on small iPhone screens -->
-          <button onclick="startDailyChallenge()" class="green" style="width:100%;font-size:19px;padding:14px;line-height:1;font-weight:400" id="btn-daily"><span style="font-size:17px">📅</span> <span id="btn-daily-text">Reto diario · cargando…</span></button>
-          <div style="font-family:'Special Elite',monospace;font-size:11px;color:var(--ink-muted);text-align:center;letter-spacing:1px;margin:2px 0 0" id="lbl-daily-sub">TÚ CONTRA EL MUNDO · UN RETO POR DÍA</div>
+          <button onclick="startDailyChallenge()" class="green" style="width:100%;font-size:19px;padding:14px;line-height:1;font-weight:400" id="btn-daily"><span class="home-ico" style="font-size:17px">📅</span> <span id="btn-daily-text">¡Alto!</span></button>
+          <div class="home-sub" id="lbl-daily-sub"></div>
 
         </div>
         <button onclick="startPractice()" style="flex:0 0 auto;font-size:19px;padding:14px 8px;line-height:1;border:1.5px solid var(--border);border-radius:var(--radius);background:transparent;font-family:'Caveat',cursive;font-weight:400;cursor:pointer;white-space:nowrap" id="btn-practice"><span style="font-size:17px">✏️</span> <span id="btn-practice-text">Práctica</span></button>
@@ -1148,12 +1172,18 @@ document.addEventListener('DOMContentLoaded', function() {
       <!-- v425 La cadena + its Práctica, a row like the daily's (19px home-button exception) -->
       <div style="display:flex;gap:6px;align-items:flex-start;margin-top:8px">
         <div style="flex:1;display:flex;flex-direction:column;gap:0">
-          <button id="btn-chain" onclick="openChain()" class="blue" style="width:100%;font-size:19px;padding:14px;line-height:1;font-weight:400"><span style="font-size:17px">🔗</span> <span id="btn-chain-text">La cadena</span></button>
-          <div style="font-family:'Special Elite',monospace;font-size:11px;color:var(--ink-muted);text-align:center;letter-spacing:1px;margin:2px 0 0" id="lbl-chain-sub">BETA · UNA CADENA AL DÍA</div>
+          <button id="btn-chain" onclick="openChain()" class="blue" style="width:100%;font-size:19px;padding:14px;line-height:1;font-weight:400"><span class="home-ico" style="font-size:17px">🔗</span> <span id="btn-chain-text">La cadena</span></button>
+          <div class="home-sub" id="lbl-chain-sub">BETA</div>
         </div>
         <button id="btn-chain-practice" onclick="openChain('practice')" style="flex:0 0 auto;font-size:19px;padding:14px 8px;line-height:1;border:1.5px solid var(--border);border-radius:var(--radius);background:transparent;font-family:'Caveat',cursive;font-weight:400;cursor:pointer;white-space:nowrap;color:var(--ink)"><span style="font-size:17px">✏️</span> <span id="btn-chain-practice-text">Práctica</span></button>
       </div>
     </div>
+  </div>
+  <!-- v447 multiplayer: its own card, under the daily games -->
+  <div class="card" id="home-multi">
+    <p class="lbl" id="lbl-home-multi" style="margin-bottom:8px">multijugador</p>
+    <button class="redline" onclick="createRoom()" style="width:100%;font-size:20px;padding:14px" id="btn-create">🎲 ¡Alto! · Crear sala →</button>
+    <div class="home-sub" id="lbl-create-sub" style="margin-top:6px">CON FAMILIA Y AMIGOS · CADA UNO EN SU MÓVIL</div>
   </div>
   <!-- News: one-line messages under the main card, filled from NEWS by renderNews(); hidden when empty -->
   <div id="news-card" class="news-list" style="display:none"></div>
@@ -1600,7 +1630,7 @@ const T = {
   es: {
     yourName: 'tu nombre', namePlaceholder: 'Nombre...',
     chooseEmoji: 'elige tu emoji',
-    createRoom: '🎲 Clásico. Crear sala', join: 'Unirse',
+    createRoom: '🎲 ¡Alto! · Crear sala', join: 'Unirse',
     roomCode: 'código de sala',
     enter: 'Entrar',
     noReg: 'SIN REGISTRO · SIN DESCARGAS · GRATIS',
@@ -1654,8 +1684,8 @@ const T = {
     aiValidation: '🤖 Asistente Robot', aiRelajado: '🟢 Relajada', aiEstricto: '🔴 Estricta', aiSpelling: '✏️ Permitir faltas de ortografía', aiYes: 'Sí', aiNo: 'No', modeHost: '👑 Normal', modeDemocratic: '🗳️ Democrático', invalidated: 'anulada', winnerLine: '{name} {emoji} gana con {pts} puntos!', qjCodeLabel: 'sala:', gcInside: '✅ ESTÁS DENTRO', inviteMore: '+ ¿Quieres invitar a alguien más?', getReady: '¡VAMOS!',
     toastBack: 'Volviendo como', notFoundWord: '📭 No se encontró', didYouMean: '¿Quisiste decir', noDefinition: '📭 Sin definición para',
     waMsg: '¡Juega conmigo al ¡Alto! 🎮 Únete aquí:',
-    createSub: 'MULTIJUGADOR · CON FAMILIA Y AMIGOS', configLabel: '⚙️ Configuración', leaveRoom2: 'Salir de la sala',
-    dailySub: 'TÚ CONTRA EL MUNDO · UN RETO POR DÍA',
+    createSub: 'CON FAMILIA Y AMIGOS · CADA UNO EN SU MÓVIL', homeDaily: 'reto diario individual', homeMulti: 'multijugador', configLabel: '⚙️ Configuración', leaveRoom2: 'Salir de la sala',
+   
     rulesTitle: 'Reglas del juego',
     shellLeave: '¿Salir de la partida?',
     shellLeaveConfirm: 'Perderás tu progreso en esta ronda.',
@@ -1664,7 +1694,7 @@ const T = {
   en: {
     yourName: 'your name', namePlaceholder: 'Name...',
     chooseEmoji: 'choose your emoji',
-    createRoom: '🎲 Classic. Create room', join: 'Join',
+    createRoom: '🎲 ¡Alto! · Create room', join: 'Join',
     roomCode: 'room code',
     enter: 'Enter',
     noReg: 'NO SIGN UP · NO DOWNLOAD · FREE',
@@ -1718,8 +1748,8 @@ const T = {
     aiValidation: '🤖 Robot Assistant', aiRelajado: '🟢 Relaxed', aiEstricto: '🔴 Strict', aiSpelling: '✏️ Allow spelling mistakes', aiYes: 'Yes', aiNo: 'No', modeHost: '👑 Normal', modeDemocratic: '🗳️ Democratic', invalidated: 'invalid', winnerLine: '{name} {emoji} wins with {pts} points!', qjCodeLabel: 'room:', gcInside: "✅ YOU'RE IN", inviteMore: '+ Want to invite someone?', getReady: "LET'S GO!",
     toastBack: 'Rejoining as', notFoundWord: '📭 Not found', didYouMean: 'Did you mean', noDefinition: '📭 No definition for',
     waMsg: 'Play ¡Alto! with me 🎮 Join here:',
-    createSub: 'MULTIPLAYER · WITH FAMILY & FRIENDS', configLabel: '⚙️ Settings', leaveRoom2: 'Leave room',
-    dailySub: 'YOU VS THE WORLD · ONE CHALLENGE A DAY',
+    createSub: 'WITH FAMILY & FRIENDS · EACH ON THEIR PHONE', homeDaily: 'solo daily challenge', homeMulti: 'multiplayer', configLabel: '⚙️ Settings', leaveRoom2: 'Leave room',
+   
     rulesTitle: 'How to play',
     shellLeave: 'Leave the game?',
     shellLeaveConfirm: 'You will lose your progress this round.',
@@ -1728,7 +1758,7 @@ const T = {
   fr: {
     yourName: 'ton prénom', namePlaceholder: 'Prénom...',
     chooseEmoji: 'choisis ton emoji',
-    createRoom: '🎲 Classique. Créer une salle', join: 'Rejoindre',
+    createRoom: '🎲 ¡Alto! · Créer une salle', join: 'Rejoindre',
     roomCode: 'code de la salle',
     enter: 'Entrer',
     noReg: 'SANS INSCRIPTION · SANS TÉLÉCHARGEMENT · GRATUIT',
@@ -1782,8 +1812,8 @@ const T = {
     aiValidation: '🤖 Assistant Robot', aiRelajado: '🟢 Détendue', aiEstricto: '🔴 Stricte', aiSpelling: '✏️ Autoriser les fautes d\'orthographe', aiYes: 'Oui', aiNo: 'Non', modeHost: '👑 Normal', modeDemocratic: '🗳️ Démocratique', invalidated: 'annulée', winnerLine: '{name} {emoji} gagne avec {pts} points!', qjCodeLabel: 'salle:', gcInside: '✅ VOUS ÊTES DEDANS', inviteMore: "+ Inviter quelqu'un d'autre?", getReady: "C'EST PARTI!",
     toastBack: 'Reconnexion en tant que', notFoundWord: '📭 Introuvable', didYouMean: 'Vouliez-vous dire', noDefinition: '📭 Aucune définition pour',
     waMsg: 'Joue au ¡Alto! avec moi 🎮 Rejoins ici:',
-    createSub: 'MULTIJOUEUR · EN FAMILLE ET ENTRE AMIS', configLabel: '⚙️ Paramètres', leaveRoom2: 'Quitter la salle',
-    dailySub: 'TOI CONTRE LE MONDE · UN DÉFI PAR JOUR',
+    createSub: 'EN FAMILLE OU ENTRE AMIS · CHACUN SUR SON MOBILE', homeDaily: 'défi du jour en solo', homeMulti: 'multijoueur', configLabel: '⚙️ Paramètres', leaveRoom2: 'Quitter la salle',
+   
     rulesTitle: 'Règles du jeu',
     shellLeave: 'Quitter la partie?',
     shellLeaveConfirm: 'Tu perdras ta progression dans ce tour.',
@@ -1826,7 +1856,7 @@ window.setLang = function(lang) {
 window.applyLang = function() {
   try { renderNews(); } catch(e) { /* NEWS not initialised yet during early startup: the init call renders it */ }
   try { if (document.getElementById('s-home')?.classList.contains('on')) maybeShowRecap(); } catch(e) { /* v419: recap label in the new language */ }
-  try { document.getElementById('btn-chain-text').textContent = chainT().btn; document.getElementById('btn-chain-practice-text').textContent = chainT().practice; updateChainButton(); } catch(e) { /* v420, v425 */ }
+  try { document.getElementById('btn-chain-practice-text').textContent = chainT().practice; updateChainButton(); } catch(e) { /* v420, v425 */ }
   function s(id, txt, ph) {
     const el = document.getElementById(id);
     if (!el) return;
@@ -1835,7 +1865,7 @@ window.applyLang = function() {
   }
   // Home
   s('inp-name', null, t('namePlaceholder'));
-  s('lbl-choose-emoji', t('chooseEmoji') + ' ');
+  document.getElementById('btn-emoji').setAttribute('aria-label', t('chooseEmoji'));
   s('btn-create', t('createRoom') + ' →');
   s('btn-enter', t('enter'));
   s('footer-noreg', t('noReg'));
@@ -1961,7 +1991,7 @@ window.applyLang = function() {
   if (typeof applyQuickJoinLang === 'function') applyQuickJoinLang();
   // Shell header strings
   s('lbl-create-sub', t('createSub'));
-  s('lbl-daily-sub', t('dailySub'));
+  s('lbl-home-daily', t('homeDaily')); s('lbl-home-multi', t('homeMulti'));
   s('help-panel-title', t('rulesTitle'));
   // Daily button date
   updateDailyButtonDate();
@@ -2414,6 +2444,19 @@ function buildEmojiGrid() {
   }
 }
 
+// v449 (Oscar): the grid is open for everyone; only who closes it with the button finds it closed next time (kept on the phone)
+function setEmojiGrid(open) {
+  const g = document.getElementById('emoji-grid'), b = document.getElementById('btn-emoji');
+  if (!g || !b) return;
+  g.style.display = open ? 'grid' : 'none'; b.setAttribute('aria-expanded', open ? 'true' : 'false');
+}
+function initEmojiGrid() { let v = ''; try { v = localStorage.getItem('alto_emoji_grid') || ''; } catch (e) {} setEmojiGrid(v !== 'closed'); }
+window.toggleEmojiGrid = () => {
+  const open = document.getElementById('emoji-grid').style.display === 'none';
+  setEmojiGrid(open);
+  try { localStorage.setItem('alto_emoji_grid', open ? 'open' : 'closed'); } catch (e) {}
+};
+
 function applyEmojiHighlight(idx) {
   document.querySelectorAll('.emoji-opt').forEach(el => el.className = 'emoji-opt');
   // Highlight in home grid
@@ -2459,6 +2502,7 @@ window.show = function(id) {
   document.querySelectorAll('.screen').forEach(s => s.classList.remove('on'));
   document.getElementById('s-'+id).classList.add('on');
   G.screen = id;
+  if (id === 'home') initEmojiGrid(); // v447
   if (id !== 'home' && id !== 'daily-result') stopThemeRain(); // v389: rain only on home and the daily result
   if (id === 'daily-result') { try { themeRainOn(); } catch (e) {} } // v440 (Oscar): on the result all the time, like home
   if (id === 'home') { try { maybeThemeRain('home', getDailyKey()); } catch (e) {} try { maybeShowRecap(); } catch (e) {} }
@@ -5224,7 +5268,6 @@ function updateDailyButtonDate() {
   // Fallback: same-device localStorage (available immediately before async fetch resolves)
   const played = !!_playedLangs[LANG] || !!localStorage.getItem('alto_daily_' + key + '_' + LANG);
 
-  const labels = { es:'Reto diario', en:'Daily challenge', fr:'Défi du jour' };
   const doneLabels = {
     es:'✅ ¡Hecho! Ver puntuación',
     en:'✅ Done! See score',
@@ -5233,14 +5276,14 @@ function updateDailyButtonDate() {
     pt:'✅ Já jogaste hoje · Ver pontuação'
   };
 
-  const label = labels[LANG] || labels.es;
-  span.textContent = label + ' · ' + getDailyDateString(true);
+  span.textContent = '¡Alto! · ' + getDailyDateString(true); // v448 (Oscar): the date stays on both buttons, so nobody gets lost
+  const ch = document.getElementById('btn-chain-text'); if (ch) ch.textContent = chainT().btn + ' · ' + getDailyDateString(true);
 
   if (played) {
     if (sub) sub.textContent = doneLabels[LANG] || doneLabels.es;
     if (btn) btn.style.opacity = '0.75';
   } else {
-    if (sub) sub.textContent = t('dailySub'); // v432: was emptied here, so weekdays showed nothing
+    if (sub) sub.textContent = ''; // v447: the card's title says it
     if (btn) btn.style.opacity = '1';
   }
   if (!played && sub && chilledRule(key)) sub.textContent = chilledT().badge; // v401
@@ -6643,17 +6686,17 @@ const CHAIN_CATS = {
 // starting letters: common ones only (no Ñ, Q, X, Y, Z, K, W, J...)
 const CHAIN_LETTERS = { es: 'ABCDEFGLMNOPRST', en: 'ABCDEFGHLMNPRST', fr: 'ABCDEFGLMNPRST' };
 const CHAIN_T = {
-  es: { btn: 'La cadena', beta: 'BETA', sub: 'UNA CADENA AL DÍA', subDone: '✅ ¡Hecho! Ver puntuación', subRun: '⏳ Toca para seguir', title: 'La cadena', daily: 'Cadena del día', practice: 'Práctica', startsWith: 'empieza por', checking: 'comprobando…',
+  es: { btn: 'La cadena', beta: 'BETA', subDone: '✅ ¡Hecho! Ver puntuación', subRun: '⏳ Toca para seguir', title: 'La cadena', daily: 'Cadena del día', practice: 'Práctica', startsWith: 'empieza por', checking: 'comprobando…',
         short: 'Muy corta', same: x => `«${x}» ya está en la cadena`, unsaved: 'Sin conexión: se guardará cuando vuelvas a abrir La cadena', wrong: L => `Tiene que empezar por ${L}`, repeat: 'Ya está en la cadena', wait: 'Espera: comprobando la anterior', bad: w => `❌ «${w}» no vale: −5 segundos`,
         joker: n => `comodín ×${n}`, jokerUsed: n => n ? `🃏 Has usado un comodín: te queda ${n}` : '🃏 Has usado un comodín: no te quedan más', jokersOf: (n, m) => `🃏 ${n} de ${m} comodines`, wrongWild: (L, P) => `Tiene que empezar por ${L} (o ${P} con comodín)`, links: n => n === 1 ? '1 eslabón' : `${n} eslabones`, errs: n => n === 1 ? '1 error' : `${n} errores`,
         time: 'Se acabó el tiempo', quit: 'Partida terminada', again: 'Otra vez', share: 'Compartir', copied: 'Copiado ✓', played: 'Ya has jugado la cadena de hoy',
         yours: 'tu cadena', leave: '¿Salir? Se acaba tu cadena de hoy.', pts: 'pts', origN: n => `${n} ✨`, onlyPlayed: 'Juega la cadena de hoy en ese idioma para ver sus palabras', nobody: 'Nadie ha jugado todavía', nobodyDay: 'Nadie jugó ese día en este idioma', ph: 'escribe aquí' },
-  en: { btn: 'The chain', beta: 'BETA', sub: 'ONE CHAIN A DAY', subDone: '✅ Done! See score', subRun: '⏳ Tap to continue', title: 'The chain', daily: 'Daily chain', practice: 'Practice', startsWith: 'starts with', checking: 'checking…',
+  en: { btn: 'The chain', beta: 'BETA', subDone: '✅ Done! See score', subRun: '⏳ Tap to continue', title: 'The chain', daily: 'Daily chain', practice: 'Practice', startsWith: 'starts with', checking: 'checking…',
         short: 'Too short', same: x => `“${x}” is already in the chain`, unsaved: 'No connection: it will be saved when you open The chain again', wrong: L => `It must start with ${L}`, repeat: 'Already in the chain', wait: 'Wait: checking the last one', bad: w => `❌ “${w}” doesn't count: −5 seconds`,
         joker: n => `joker ×${n}`, jokerUsed: n => n ? `🃏 You used a joker: ${n} left` : '🃏 You used a joker: none left', jokersOf: (n, m) => `🃏 ${n} of ${m} jokers`, wrongWild: (L, P) => `It must start with ${L} (or ${P} with a joker)`, links: n => n === 1 ? '1 link' : `${n} links`, errs: n => n === 1 ? '1 mistake' : `${n} mistakes`,
         time: 'Time is up', quit: 'Game over', again: 'Again', share: 'Share', copied: 'Copied ✓', played: "You've already played today's chain",
         yours: 'your chain', leave: "Leave? Today's chain ends here.", pts: 'pts', origN: n => `${n} ✨`, onlyPlayed: "Play today's chain in that language to see their words", nobody: 'Nobody has played yet', nobodyDay: 'Nobody played in this language that day', ph: 'type here' },
-  fr: { btn: 'La chaîne', beta: 'BÊTA', sub: 'UNE CHAÎNE PAR JOUR', subDone: '✅ Fait\u00a0! Voir le score', subRun: '⏳ Touche pour continuer', title: 'La chaîne', daily: 'Chaîne du jour', practice: 'Pratique', startsWith: 'commence par', checking: 'vérification…',
+  fr: { btn: 'La chaîne', beta: 'BÊTA', subDone: '✅ Fait\u00a0! Voir le score', subRun: '⏳ Touche pour continuer', title: 'La chaîne', daily: 'Chaîne du jour', practice: 'Pratique', startsWith: 'commence par', checking: 'vérification…',
         short: 'Trop court', same: x => `« ${x} » est déjà dans la chaîne`, unsaved: 'Pas de connexion : elle sera enregistrée quand tu rouvriras La chaîne', wrong: L => `Il doit commencer par ${L}`, repeat: 'Déjà dans la chaîne', wait: 'Attends : vérification du précédent', bad: w => `❌ «\u00a0${w}\u00a0» ne compte pas\u00a0: −5\u00a0s`,
         joker: n => `joker ×${n}`, jokerUsed: n => n ? `🃏 Tu as utilisé un joker\u00a0: il t'en reste ${n}` : "🃏 Tu as utilisé un joker\u00a0: il n'en reste plus", jokersOf: (n, m) => `🃏 ${n} sur ${m} jokers`, wrongWild: (L, P) => `Il doit commencer par ${L} (ou ${P} avec un joker)`, links: n => n === 1 ? '1 maillon' : `${n} maillons`, errs: n => n === 1 ? '1 erreur' : `${n} erreurs`,
         time: 'Temps écoulé', quit: 'Partie terminée', again: 'Encore', share: 'Partager', copied: 'Copié ✓', played: 'Tu as déjà joué la chaîne du jour',
@@ -6726,7 +6769,7 @@ function updateChainButton() {
   const T = chainT(), lang = CHAIN_CATS[LANG] ? LANG : 'es', key = getDailyKey(), mark = chainMark({ key, lang });
   const left = mark && mark.run ? Math.min(Number(mark.run.deadline) - Date.now() || 0, CHAIN_GAME_MS) : 0;
   const running = left > 0, played = !running && (!!mark || (_chainPlayed.key === key && !!_chainPlayed[lang]));
-  sub.textContent = T.beta + ' · ' + (running ? T.subRun : played ? T.subDone : T.sub);
+  sub.textContent = T.beta + (running ? ' · ' + T.subRun : played ? ' · ' + T.subDone : '');
   btn.style.opacity = played ? '0.75' : '1';
   clearTimeout(_chainBtnTimer);
   if (running) _chainBtnTimer = setTimeout(updateChainButton, left + 100); // the time runs out while on the home page
@@ -9530,6 +9573,7 @@ buildEmojiGrid();
 applyLang();
 document.querySelectorAll('.lang-btn').forEach(b => b.classList.toggle('active', b.getAttribute('onclick').includes("'"+LANG+"'")));
 try { const s=readSession(sessionStorage) || readSession(localStorage) || {}; const _n=document.getElementById('inp-name'); if(_n && !_n.value) { if(s.name) _n.value=s.name; else { const _saved=localStorage.getItem('alto_name'); if(_saved) _n.value=_saved; } } if(_n && _n.value) scheduleNameCheck(_n.value); } catch(e){}
+initEmojiGrid(); // v447
 tryRestore();
 // v389: themed-day rain when the app opens on the home screen (a restored room switches screen and stops it)
 try { if (document.getElementById('s-home')?.classList.contains('on')) maybeThemeRain('home', getDailyKey()); } catch(e){}
@@ -9540,7 +9584,7 @@ setTimeout(() => updateDailyButtonDate(), 350);
 // Version freshness check — silently reload if a newer version is deployed
 // Runs once on load; does nothing if already on latest or if fetch fails
 (function() {
-  const RUNNING = 'v261230.446';
+  const RUNNING = 'v270101.450';
   if (sessionStorage.getItem('alto_ver_checked') === RUNNING) return; // already checked this session
   sessionStorage.setItem('alto_ver_checked', RUNNING);
   fetch(location.href, { cache: 'no-cache' })
@@ -9564,7 +9608,7 @@ syncMyGroups(); // registered + verified name: bring in groups from the name's o
 </script>
 <footer style="text-align:center;padding:1.5rem 1rem 2rem;font-family:'Special Elite',monospace;font-size:11px;color:#b0a090;letter-spacing:2px;border-top:1px dashed #d4c9b0;margin-top:2rem">
   <div style="margin-bottom:4px">JUGARENFAMILIA.ES · ¡ALTO!</div>
-  <div style="font-size: 11px;opacity:0.5">v261230.446</div>
+  <div style="font-size: 11px;opacity:0.5">v270101.450</div>
   <div id="copyright"></div>
 </footer>
 <script>document.getElementById("copyright").textContent = "© " + new Date().getFullYear() + " JugarEnFamilia.es — Todos los derechos reservados";</script>
