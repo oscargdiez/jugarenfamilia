@@ -277,10 +277,17 @@ button.green:active { opacity: .85; }
 button.blue { background: var(--paper); color: #2f6690; border-color: #6b9ac4; }
 button.blue:hover { background: #edf3f9; border-color: #2f6690; }
 button.blue:active { opacity: .85; }
-/* v447 home: the multiplayer button, outlined in red (the daily is the red one now) */
-button.redline { background: transparent; color: var(--red); border-color: var(--red); }
-button.redline:hover { background: var(--red-light); }
+/* v448 home (Oscar): a soft tint for each game, no solid fill: orange ¡Alto!, blue La cadena, red multiplayer */
+button.redline { background: #fdf0ee; color: var(--red); border-color: #d98880; }
+button.redline:hover { background: #fae3df; border-color: var(--red); }
 button.redline:active { opacity: .85; }
+#btn-daily { background: #fef3ea; } #btn-daily:hover { background: #fde8d6; }
+#btn-chain { background: #edf3f9; } #btn-chain:hover { background: #dfeaf4; }
+#btn-daily, #btn-chain { white-space: nowrap; }
+@media (max-width: 359px) { /* small phones: the name and the date on one line, without the icon */
+  #btn-daily, #btn-chain { padding-left: 4px !important; padding-right: 4px !important; }
+  #btn-daily .home-ico, #btn-chain .home-ico { display: none; }
+}
 /* v447 the emoji: a button beside the name that opens the grid */
 #btn-emoji { flex: 0 0 auto; display: flex; align-items: center; gap: 4px; padding: 5px 8px; border: 1.5px solid var(--border); border-radius: 8px; line-height: 1; }
 #btn-emoji #selected-emoji { font-size: 24px; margin: 0; line-height: 1; }
@@ -1152,11 +1159,11 @@ document.addEventListener('DOMContentLoaded', function() {
     </div>
     <div class="emoji-grid" id="emoji-grid" style="display:none"></div>
     <div style="display:flex;flex-direction:column;gap:8px">
-      <p class="lbl" style="margin:0"><span id="lbl-home-daily">reto diario individual</span> · <span id="lbl-home-date"></span></p>
+      <p class="lbl" style="margin:0"><span id="lbl-home-daily">reto diario individual</span></p>
       <div style="display:flex;gap:6px;align-items:flex-start">
         <div style="flex:1;display:flex;flex-direction:column;gap:0">
           <!-- 19px exception to 6-slot font system: needed to fit Daily+Practice on one line on small iPhone screens -->
-          <button onclick="startDailyChallenge()" class="pri" style="width:100%;font-size:19px;padding:14px;line-height:1;font-weight:400" id="btn-daily"><span style="font-size:17px">📅</span> <span id="btn-daily-text">¡Alto!</span></button>
+          <button onclick="startDailyChallenge()" class="green" style="width:100%;font-size:19px;padding:14px;line-height:1;font-weight:400" id="btn-daily"><span class="home-ico" style="font-size:17px">📅</span> <span id="btn-daily-text">¡Alto!</span></button>
           <div class="home-sub" id="lbl-daily-sub"></div>
 
         </div>
@@ -1165,7 +1172,7 @@ document.addEventListener('DOMContentLoaded', function() {
       <!-- v425 La cadena + its Práctica, a row like the daily's (19px home-button exception) -->
       <div style="display:flex;gap:6px;align-items:flex-start;margin-top:8px">
         <div style="flex:1;display:flex;flex-direction:column;gap:0">
-          <button id="btn-chain" onclick="openChain()" class="blue" style="width:100%;font-size:19px;padding:14px;line-height:1;font-weight:400"><span style="font-size:17px">🔗</span> <span id="btn-chain-text">La cadena</span></button>
+          <button id="btn-chain" onclick="openChain()" class="blue" style="width:100%;font-size:19px;padding:14px;line-height:1;font-weight:400"><span class="home-ico" style="font-size:17px">🔗</span> <span id="btn-chain-text">La cadena</span></button>
           <div class="home-sub" id="lbl-chain-sub">BETA</div>
         </div>
         <button id="btn-chain-practice" onclick="openChain('practice')" style="flex:0 0 auto;font-size:19px;padding:14px 8px;line-height:1;border:1.5px solid var(--border);border-radius:var(--radius);background:transparent;font-family:'Caveat',cursive;font-weight:400;cursor:pointer;white-space:nowrap;color:var(--ink)"><span style="font-size:17px">✏️</span> <span id="btn-chain-practice-text">Práctica</span></button>
@@ -1849,7 +1856,7 @@ window.setLang = function(lang) {
 window.applyLang = function() {
   try { renderNews(); } catch(e) { /* NEWS not initialised yet during early startup: the init call renders it */ }
   try { if (document.getElementById('s-home')?.classList.contains('on')) maybeShowRecap(); } catch(e) { /* v419: recap label in the new language */ }
-  try { document.getElementById('btn-chain-text').textContent = chainT().btn; document.getElementById('btn-chain-practice-text').textContent = chainT().practice; updateChainButton(); } catch(e) { /* v420, v425 */ }
+  try { document.getElementById('btn-chain-practice-text').textContent = chainT().practice; updateChainButton(); } catch(e) { /* v420, v425 */ }
   function s(id, txt, ph) {
     const el = document.getElementById(id);
     if (!el) return;
@@ -5267,8 +5274,8 @@ function updateDailyButtonDate() {
     pt:'✅ Já jogaste hoje · Ver pontuação'
   };
 
-  span.textContent = '¡Alto!'; // v447 (Oscar): the card's title says "reto diario individual" and the date, for both games
-  const date = document.getElementById('lbl-home-date'); if (date) date.textContent = getDailyDateString(true);
+  span.textContent = '¡Alto! · ' + getDailyDateString(true); // v448 (Oscar): the date stays on both buttons, so nobody gets lost
+  const ch = document.getElementById('btn-chain-text'); if (ch) ch.textContent = chainT().btn + ' · ' + getDailyDateString(true);
 
   if (played) {
     if (sub) sub.textContent = doneLabels[LANG] || doneLabels.es;
@@ -9575,7 +9582,7 @@ setTimeout(() => updateDailyButtonDate(), 350);
 // Version freshness check — silently reload if a newer version is deployed
 // Runs once on load; does nothing if already on latest or if fetch fails
 (function() {
-  const RUNNING = 'v270101.447-tmp';
+  const RUNNING = 'v270101.448-tmp';
   if (sessionStorage.getItem('alto_ver_checked') === RUNNING) return; // already checked this session
   sessionStorage.setItem('alto_ver_checked', RUNNING);
   fetch(location.href, { cache: 'no-cache' })
@@ -9599,7 +9606,7 @@ syncMyGroups(); // registered + verified name: bring in groups from the name's o
 </script>
 <footer style="text-align:center;padding:1.5rem 1rem 2rem;font-family:'Special Elite',monospace;font-size:11px;color:#b0a090;letter-spacing:2px;border-top:1px dashed #d4c9b0;margin-top:2rem">
   <div style="margin-bottom:4px">JUGARENFAMILIA.ES · ¡ALTO!</div>
-  <div style="font-size: 11px;opacity:0.5">v270101.447-tmp</div>
+  <div style="font-size: 11px;opacity:0.5">v270101.448-tmp</div>
   <div id="copyright"></div>
 </footer>
 <script>document.getElementById("copyright").textContent = "© " + new Date().getFullYear() + " JugarEnFamilia.es — Todos los derechos reservados";</script>
