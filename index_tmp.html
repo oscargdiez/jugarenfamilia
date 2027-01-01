@@ -2444,15 +2444,18 @@ function buildEmojiGrid() {
   }
 }
 
-// v447 (Oscar): the grid starts closed for who already has a name and an emoji, and open for everyone else
+// v449 (Oscar): the grid is open for everyone; only who closes it with the button finds it closed next time (kept on the phone)
 function setEmojiGrid(open) {
   const g = document.getElementById('emoji-grid'), b = document.getElementById('btn-emoji');
   if (!g || !b) return;
   g.style.display = open ? 'grid' : 'none'; b.setAttribute('aria-expanded', open ? 'true' : 'false');
 }
-function homeHasName() { return !!(document.getElementById('inp-name')?.value || '').trim(); }
-function initEmojiGrid() { let e = ''; try { e = localStorage.getItem('alto_emoji') || ''; } catch (x) {} setEmojiGrid(!(homeHasName() && e)); }
-window.toggleEmojiGrid = () => setEmojiGrid(document.getElementById('emoji-grid').style.display === 'none');
+function initEmojiGrid() { let v = ''; try { v = localStorage.getItem('alto_emoji_grid') || ''; } catch (e) {} setEmojiGrid(v !== 'closed'); }
+window.toggleEmojiGrid = () => {
+  const open = document.getElementById('emoji-grid').style.display === 'none';
+  setEmojiGrid(open);
+  try { localStorage.setItem('alto_emoji_grid', open ? 'open' : 'closed'); } catch (e) {}
+};
 
 function applyEmojiHighlight(idx) {
   document.querySelectorAll('.emoji-opt').forEach(el => el.className = 'emoji-opt');
@@ -2475,7 +2478,6 @@ window.pickEmoji = (idx) => {
   const wbAvatar = document.getElementById('wb-emoji');
   if (wbAvatar) wbAvatar.textContent = e;
   applyEmojiHighlight(idx);
-  if (homeHasName()) setEmojiGrid(false); // chosen: close it (without a name yet it stays, so the page doesn't jump)
 };
 
 
@@ -9582,7 +9584,7 @@ setTimeout(() => updateDailyButtonDate(), 350);
 // Version freshness check — silently reload if a newer version is deployed
 // Runs once on load; does nothing if already on latest or if fetch fails
 (function() {
-  const RUNNING = 'v270101.448-tmp';
+  const RUNNING = 'v270101.449-tmp';
   if (sessionStorage.getItem('alto_ver_checked') === RUNNING) return; // already checked this session
   sessionStorage.setItem('alto_ver_checked', RUNNING);
   fetch(location.href, { cache: 'no-cache' })
@@ -9606,7 +9608,7 @@ syncMyGroups(); // registered + verified name: bring in groups from the name's o
 </script>
 <footer style="text-align:center;padding:1.5rem 1rem 2rem;font-family:'Special Elite',monospace;font-size:11px;color:#b0a090;letter-spacing:2px;border-top:1px dashed #d4c9b0;margin-top:2rem">
   <div style="margin-bottom:4px">JUGARENFAMILIA.ES · ¡ALTO!</div>
-  <div style="font-size: 11px;opacity:0.5">v270101.448-tmp</div>
+  <div style="font-size: 11px;opacity:0.5">v270101.449-tmp</div>
   <div id="copyright"></div>
 </footer>
 <script>document.getElementById("copyright").textContent = "© " + new Date().getFullYear() + " JugarEnFamilia.es — Todos los derechos reservados";</script>
